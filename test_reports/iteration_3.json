@@ -1,0 +1,79 @@
+{
+  "passed": 10,
+  "failed": 0,
+  "bugs": [],
+  "action_items": [],
+  "retest_needed": false,
+  "checks": [
+    {
+      "criterion": "Painel diário e relatório semanal",
+      "name": "overview-weekly-report",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Persisted browser check rerun passed: overview rendered KPI cards and daily progress; report navigation rendered weekly chart and goal card."
+    },
+    {
+      "criterion": "Painel diário e relatório semanal",
+      "name": "test_tscheck_dashboard_logs.py",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "pytest HTTP suite passed (1 test); dashboard/log fixture assertions completed against the running API."
+    },
+    {
+      "criterion": "Registrar ligação e venda",
+      "name": "register-call-and-sale",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Persisted browser check rerun passed with rerun-safe KPI delta assertions; isolated call and sale entries were saved and updated values were reflected."
+    },
+    {
+      "criterion": "Análise de ligação",
+      "name": "call-analysis-fallback",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Persisted browser check rerun passed with visible summary, missing-points list, interest badge, and next-step recommendation."
+    },
+    {
+      "criterion": "Análise de ligação",
+      "name": "test_tscheck_call_analysis.py",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "pytest HTTP suite passed (1 test); call-analysis response assertions completed against the running API."
+    },
+    {
+      "criterion": "Guia de follow-up WhatsApp",
+      "name": "whatsapp-followup-guide",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Persisted browser check rerun passed with suggestion cards, tactic badge, next step, and copy controls."
+    },
+    {
+      "criterion": "Guia de follow-up WhatsApp",
+      "name": "test_tscheck_whatsapp_analysis.py",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "pytest HTTP suite passed (1 test); WhatsApp analysis response assertions completed against the running API."
+    },
+    {
+      "criterion": "Agenda e tarefas",
+      "name": "agenda-task-completion",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Persisted browser check rerun passed: isolated task was completed and reopened through the status control."
+    },
+    {
+      "criterion": "Agenda e tarefas",
+      "name": "test_tscheck_tasks.py",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "pytest HTTP suite passed (1 test); task create, complete, and reopen assertions completed against the running API."
+    },
+    {
+      "criterion": "Navegação responsiva",
+      "name": "responsive-navigation",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Persisted browser check rerun passed at mobile width across call, WhatsApp, agenda, report, and overview navigation."
+    }
+  ]
+}

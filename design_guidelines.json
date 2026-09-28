@@ -1,0 +1,169 @@
+{
+  "app_name": "VendasFlow AI - Copiloto do Vendedor",
+  "language": "pt-BR",
+  "app_type": "hybrid_fullstack",
+  "theme_strategy": {
+    "style": "Painel Profissional Claro, com Azul-Petróleo Deep Accent, Verde de Status e Layout Assegurado de Amplo Espaço (Generous Spacing)",
+    "base_theme": "light",
+    "primary_concept": "Assistente tático de alta velocidade para vendedores em campo ou Inside Sales. O foco visual está na ação imediata (Próximo Passo) e clareza absoluta dos números diários."
+  },
+  "typography": {
+    "font_family_heading": "Manrope, 'Geist Variable', sans-serif",
+    "font_family_body": "'Geist Variable', -apple-system, BlinkMacSystemFont, sans-serif",
+    "font_family_mono": "'JetBrains Mono', 'Fira Code', monospace",
+    "scale": {
+      "h1": "text-3xl sm:text-4xl font-extrabold tracking-tight text-[#0A3A40]",
+      "h2": "text-xl sm:text-2xl font-bold tracking-tight text-[#0F292F]",
+      "h3": "text-lg font-semibold text-[#0F292F]",
+      "h4": "text-base font-medium text-[#1E3A8A]",
+      "body_large": "text-base font-normal leading-relaxed text-[#334155]",
+      "body": "text-sm font-normal leading-relaxed text-[#475569]",
+      "caption": "text-xs font-medium text-[#64748B]",
+      "label": "text-xs font-semibold uppercase tracking-wider text-[#0F5257]"
+    }
+  },
+  "colors": {
+    "petroleum_primary": {
+      "900": "#052226",
+      "800": "#0A3A40",
+      "700": "#0F4C5C",
+      "600": "#13697D",
+      "500": "#1B829B",
+      "100": "#E0F2F7",
+      "50": "#F0F9FA"
+    },
+    "status_green": {
+      "bg": "#ECFDF5",
+      "border": "#A7F3D0",
+      "text": "#047857",
+      "primary": "#10B981",
+      "dark": "#065F46"
+    },
+    "status_warning": {
+      "bg": "#FFFBEB",
+      "border": "#FDE68A",
+      "text": "#B45309",
+      "primary": "#F59E0B"
+    },
+    "status_danger": {
+      "bg": "#FEF2F2",
+      "border": "#FECACA",
+      "text": "#B91C1C",
+      "primary": "#EF4444"
+    },
+    "surfaces": {
+      "page_bg": "#F8FAFC",
+      "card_bg": "#FFFFFF",
+      "sidebar_bg": "#072B30",
+      "sidebar_fg": "#E2E8F0",
+      "border": "#E2E8F0",
+      "subtle_bg": "#F1F5F9"
+    }
+  },
+  "spacing_layout": {
+    "container_padding": "p-4 sm:p-6 lg:p-8 space-y-8",
+    "grid_gap": "gap-6 lg:gap-8",
+    "bento_asymmetry": {
+      "priority_action_hero": "col-span-1 lg:col-span-8 bg-gradient-to-br from-[#0A3A40] to-[#0F4C5C] text-white p-6 sm:p-8 rounded-2xl shadow-md border border-[#13697D]/30",
+      "kpi_sidebar": "col-span-1 lg:col-span-4 space-y-6",
+      "daily_action_grid": "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6",
+      "weekly_report_section": "grid grid-cols-1 lg:grid-cols-12 gap-6"
+    }
+  },
+  "four_core_flows": {
+    "flow_1_analise_ligacao": {
+      "title": "Análise de Ligação & Próximos Passos",
+      "description": "Upload de áudio (MP3/WAV/M4A) ou transcrição rápida com extração de o que faltou falar e orientação imediata.",
+      "components": [
+        "Dropzone de áudio com indicação visual de progresso e simulação de IA em tempo real",
+        "Card 'O que faltou na ligação' em destaque vermelho/amarelo suave",
+        "Card 'Próximo Passo Recomendado' em verde de status com botão de 1-clique para agendar tarefa",
+        "Resumo do Objeções & Nível de Interesse do Cliente (Badges)"
+      ],
+      "data_testids": {
+        "upload_input": "call-audio-upload-input",
+        "analyze_button": "call-analyze-submit-button",
+        "transcript_textarea": "call-transcript-textarea",
+        "missing_points_list": "call-missing-points-list",
+        "next_step_action": "call-next-step-action-button"
+      }
+    },
+    "flow_2_whatsapp_followup": {
+      "title": "Guia de Follow-up WhatsApp",
+      "description": "Upload de screenshot de conversa do WhatsApp com OCR/Visão IA e sugestão de texto de resposta com estratégia recomendada.",
+      "components": [
+        "Upload/Paste de imagem do WhatsApp com preview de alta qualidade",
+        "Visualizador com destaques (Trecho chave identificado)",
+        "Sugestões de Mensagens de Follow-up (Direta, Valor, Urgência Humana)",
+        "Botão 'Copiar Mensagem' com feedback Sonner Toast e 'Criar Lembrete'"
+      ],
+      "data_testids": {
+        "upload_image": "whatsapp-screenshot-upload-input",
+        "analyze_image_button": "whatsapp-analyze-button",
+        "suggested_message": "whatsapp-suggested-message-text",
+        "copy_button": "whatsapp-copy-message-button",
+        "tactic_badge": "whatsapp-tactic-badge"
+      }
+    },
+    "flow_3_painel_diario_relatorio": {
+      "title": "Painel Diário, Registro de Ligações/Vendas & Relatório Semanal",
+      "description": "KPIs diários de alta legibilidade, modal rápido para registrar ligação/venda, metas visuais e taxa de conversão.",
+      "components": [
+        "KPI Cards: Ligações Efetuadas, Vendas Fechadas, Valor Total R$, Taxa de Conversão %",
+        "Barra de Progresso da Meta Diária e Semanal",
+        "Formulário Rápido 'Registrar Chamada / Venda'",
+        "Gráfico Recharts / Shadcn de Vendas vs Ligações por dia da semana"
+      ],
+      "data_testids": {
+        "kpi_calls": "kpi-calls-count-card",
+        "kpi_sales": "kpi-sales-count-card",
+        "kpi_conversion": "kpi-conversion-rate-card",
+        "kpi_revenue": "kpi-revenue-total-card",
+        "log_call_button": "open-log-call-modal-button",
+        "log_sale_button": "open-log-sale-modal-button",
+        "log_submit": "log-entry-submit-button",
+        "weekly_chart": "weekly-performance-chart"
+      }
+    },
+    "flow_4_agenda_tarefas_lembretes": {
+      "title": "Agenda de Ligação, Tarefas & Lembretes",
+      "description": "Lista de tarefas organizada com data, horário, prioridade (Alta, Média, Baixa), status e lembretes visuais em destaque.",
+      "components": [
+        "Filtros de status (Todas, Hoje, Atrasadas, Concluídas)",
+        "Cards de Tarefa com badge de horário e botão de rápida conclusão (Checkmark verde)",
+        "Banner de Lembrete Iminente (Alerta tático no topo da tela)",
+        "Modal/Sheet de Nova Tarefa com Seletor de Data Shadcn e Horário"
+      ],
+      "data_testids": {
+        "task_list": "task-schedule-list",
+        "task_item": "task-item-card",
+        "task_checkbox": "task-status-checkbox",
+        "new_task_button": "open-new-task-modal-button",
+        "task_priority_badge": "task-priority-badge",
+        "task_reminder_alert": "task-reminder-banner"
+      }
+    }
+  },
+  "states_and_feedback": {
+    "empty_states": "Utilizar ilustrações limpas e ícones contextualizados em azul-petróleo suave com chamada de ação clara (ex: 'Nenhuma ligação analisada hoje. Faça o upload do primeiro áudio para descobrir os próximos passos.').",
+    "loading_states": "Skeleton loaders específicos para cards e indicador animado de IA ('Analisando fala do cliente...', 'Extraindo contexto do WhatsApp...') com barras de progresso suaves.",
+    "toast_notifications": "Notificações via Sonner (bottom-right) com bordas em verde de status para vendas registradas, tarefas concluídas e cópias com sucesso."
+  },
+  "accessibility_and_testing": {
+    "contrast_ratio": "Mínimo 4.5:1 para texto padrão e 3:1 para botões/mídia. Texto sobre Azul-Petróleo deve ser branco puro (#FFFFFF) ou `#F0F9FA`.",
+    "data_testid_rule": "TODOS os botões, inputs, cards de KPI, abas, itens de lista e alertas DEVEM possuir atributo data-testid em kebab-case.",
+    "keyboard_navigation": "Foco visual destacado em azul-petróleo `#13697D` com anel de 2px (ring-2 ring-[#13697D])."
+  },
+  "image_urls": {
+    "sales_rep_hero": "https://images.unsplash.com/photo-1621255457330-7ef4e88ec27f?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA0MTJ8MHwxfHNlYXJjaHwzfHxzYWxlcyUyMGNvbnN1bHRhbnQlMjByZXByZXNlbnRhdGl2ZSUyMHBob25lJTIwY2FsbCUyMGJ1c2luZXNzJTIwcHJvZmVzc2lvbmFsfGVufDB8fHx8MTc5MDU2MjY3MXww&ixlib=rb-4.1.0&q=85",
+    "phone_call_avatar": "https://images.unsplash.com/photo-1525182008055-f88b95ff7980?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA0MTJ8MHwxfHNlYXJjaHwxfHxzYWxlcyUyMGNvbnN1bHRhbnQlMjByZXByZXNlbnRhdGl2ZSUyMHBob25lJTIwY2FsbCUyMGJ1c2luZXNzJTIwcHJvZmVzc2lvbmFsfGVufDB8fHx8MTc5MDU2MjY3MXww&ixlib=rb-4.1.0&q=85"
+  },
+  "UNIVERSAL GUIDELINES FOR MAIN AGENT": [
+    "Respeite integralmente as preferências solicitadas: Painel profissional, claro, azul-petróleo (#0A3A40 / #0F4C5C), verde de status (#10B981) e bastante espaço de respiro.",
+    "Evite o visual de dashboard uniforme com blocos iguais. Crie hierarquia assimétrica com uma Área de Ação Prioritária que chama o vendedor direto para o próximo passo do dia.",
+    "Garanta suporte completo a arquivos .js / .jsx / .ts / .tsx no frontend React.",
+    "Todos os textos da interface devem estar em Português do Brasil (pt-BR) com foco em linguagem tática e orientada a resultados de vendas.",
+    "Utilize a biblioteca Sonner para feedback visual de toasts.",
+    "Certifique-se de que todos os elementos interativos possuem atributos data-testid coerentes."
+  ]
+}

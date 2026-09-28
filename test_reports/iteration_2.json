@@ -1,0 +1,89 @@
+{
+  "passed": 9,
+  "failed": 1,
+  "bugs": [
+    {
+      "severity": "low",
+      "criterion": "Registrar ligação e venda",
+      "name": "register-call-and-sale",
+      "evidence": "Persisted browser check failed on both attempts because it expected the global calls KPI to equal 1; the running app returned 8 on first rerun and 9 on the second after the check's own prior fixture residue. This indicates the check is not rerun-safe, not an application API failure."
+    }
+  ],
+  "action_items": [
+    "Repair register-call-and-sale check isolation to assert a delta or fixture-specific result rather than an absolute global KPI; the check failed twice for accumulated tscheck residue.",
+    "No remaining WhatsApp clipboard permission error observed: the persisted WhatsApp follow-up check passed and produced the success flow in the headless browser."
+  ],
+  "retest_needed": true,
+  "checks": [
+    {
+      "criterion": "Painel diário e relatório semanal",
+      "name": "overview-weekly-report",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Persisted browser flow passed: overview rendered KPI cards and daily progress, then report navigation rendered the weekly chart and goal card."
+    },
+    {
+      "criterion": "Painel diário e relatório semanal",
+      "name": "test_tscheck_dashboard_logs.py",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "pytest HTTP suite passed; dashboard/log fixture assertions completed successfully."
+    },
+    {
+      "criterion": "Registrar ligação e venda",
+      "name": "register-call-and-sale",
+      "lane": "browser",
+      "status": "failed",
+      "evidence": "Two attempts failed at getByTestId('kpi-calls-count-card-value'): expected 1, received 8 then 9. Screenshot: /root/.emergent/automation_output/20260928_024325_174/register-call-and-sale-failure.png."
+    },
+    {
+      "criterion": "Análise de ligação",
+      "name": "call-analysis-fallback",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Persisted browser flow passed with visible summary, missing-points list, interest badge, and next-step recommendation."
+    },
+    {
+      "criterion": "Análise de ligação",
+      "name": "test_tscheck_call_analysis.py",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "pytest HTTP suite passed; call analysis response assertions completed successfully."
+    },
+    {
+      "criterion": "Guia de follow-up WhatsApp",
+      "name": "whatsapp-followup-guide",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Persisted browser flow passed with three suggestion cards, tactic badge, next step, copy controls, and no reported Clipboard permission console error."
+    },
+    {
+      "criterion": "Guia de follow-up WhatsApp",
+      "name": "test_tscheck_whatsapp_analysis.py",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "pytest HTTP suite passed; WhatsApp analysis response assertions completed successfully."
+    },
+    {
+      "criterion": "Agenda e tarefas",
+      "name": "agenda-task-completion",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Persisted browser flow passed: isolated task was completed and reopened through the status control."
+    },
+    {
+      "criterion": "Agenda e tarefas",
+      "name": "test_tscheck_tasks.py",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "pytest HTTP suite passed; task create, complete, and reopen assertions completed successfully."
+    },
+    {
+      "criterion": "Navegação responsiva",
+      "name": "responsive-navigation",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Persisted browser flow passed at mobile width across call, WhatsApp, agenda, report, and overview navigation."
+    }
+  ]
+}

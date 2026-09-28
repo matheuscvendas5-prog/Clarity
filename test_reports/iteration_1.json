@@ -1,0 +1,88 @@
+{
+  "passed": 10,
+  "failed": 0,
+  "bugs": [],
+  "action_items": [
+    "WhatsApp copy-button browser check completed, but Chromium reported Clipboard write permission denied in the test environment; verify clipboard permissions in the deployed ingress if users report copying failures."
+  ],
+  "retest_needed": false,
+  "checks": [
+    {
+      "criterion": "Painel diário e relatório semanal",
+      "name": "overview-weekly-report",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Public URL rendered Portuguese overview with four KPI cards and daily progress; clicking nav-report showed weekly chart bars and weekly goal card."
+    },
+    {
+      "criterion": "Painel diário e relatório semanal",
+      "name": "test_tscheck_dashboard_logs.py",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "HTTP POST /api/logs returned 200 for fixture call and sale; GET /api/dashboard returned 200 with increased calls, sales, and revenue."
+    },
+    {
+      "criterion": "Registrar ligação e venda",
+      "name": "register-call-and-sale",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "UI saved a fixture call and sale with contact/value; call KPI and revenue KPI increased after refresh."
+    },
+    {
+      "criterion": "Registrar ligação e venda",
+      "name": "test_tscheck_dashboard_logs.py",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "POST /api/logs returned 200 for both kinds and dashboard values reflected the created rows."
+    },
+    {
+      "criterion": "Análise de ligação",
+      "name": "call-analysis-fallback",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Transcript submission returned visible summary, missing-points list, interest badge, and next-step recommendation."
+    },
+    {
+      "criterion": "Análise de ligação",
+      "name": "test_tscheck_call_analysis.py",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "POST /api/analysis/call returned 200 and valid summary, 3 missing points, next step, transcript, and interest level."
+    },
+    {
+      "criterion": "Guia de follow-up WhatsApp",
+      "name": "whatsapp-followup-guide",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Conversation submission showed exactly three suggestion cards, tactic badge, next step, and copy control. Console reported Clipboard write permission denied during the copy click."
+    },
+    {
+      "criterion": "Guia de follow-up WhatsApp",
+      "name": "test_tscheck_whatsapp_analysis.py",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "POST /api/analysis/whatsapp returned 200 with key excerpt, tactic, exactly three suggestions, and next step."
+    },
+    {
+      "criterion": "Agenda e tarefas",
+      "name": "agenda-task-completion",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Created isolated task with contact/time/priority, then toggled it to completed and reopened it through the status button."
+    },
+    {
+      "criterion": "Agenda e tarefas",
+      "name": "test_tscheck_tasks.py",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "POST /api/tasks returned 200; PATCH /api/tasks/{id} returned 200 for completion and reopening of the created fixture."
+    },
+    {
+      "criterion": "Navegação responsiva",
+      "name": "responsive-navigation",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "At 390px viewport, mobile navigation switched through call, WhatsApp, agenda, report, and overview without blank page."
+    }
+  ]
+}
