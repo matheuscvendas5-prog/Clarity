@@ -13,7 +13,7 @@ load_dotenv(ROOT_DIR / '.env')
 
 # MongoDB connection
 from lib.db import client, db, ensure_indexes
-from routers import analysis, auth, dashboard, logs, tasks
+from routers import analysis, auth, dashboard, history, logs, tasks
 
 
 # Startup runs before the yield, shutdown after it. Add your own setup/teardown here.
@@ -41,6 +41,7 @@ api_router.include_router(logs.router)
 api_router.include_router(tasks.router)
 api_router.include_router(analysis.router)
 api_router.include_router(auth.router)
+api_router.include_router(history.router)
 
 app.add_middleware(
     CORSMiddleware,

@@ -9,7 +9,7 @@ from passlib.context import CryptContext
 from lib.db import db
 from models.auth import UserPublic
 
-SESSION_COOKIE = "vendasflow_session"
+SESSION_COOKIE = "clarity_session"
 DEFAULT_SESSION_MAX_AGE = 7 * 24 * 60 * 60
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
@@ -38,8 +38,10 @@ def _session_max_age() -> int:
         return DEFAULT_SESSION_MAX_AGE
 
 
-def _cookie_secure() -> bool:
-    return os.environ.get("COOKIE_SECURE", "false").lower() == "true"
+def _cookie_secure(request: Request) -> bool:
+    if request.url.hostname in {"localhost", "127.0.0.1", "testserver"}:
+        return False
+    return os.environ.get("COOKIE_SECURE", "true").lower() == "true"
 
 
 def _public_user(document: dict) -> UserPublic:
@@ -51,7 +53,7 @@ def _public_user(document: dict) -> UserPublic:
     )
 
 
-async def create_session(response: Response, user_id: str) -> None:
+async def create_session(request: Request, response: Response, user_id: str) -> None:
     token = secrets.token_urlsafe(32)
     max_age = _session_max_age()
     await db.sessions.insert_one(
@@ -68,7 +70,7 @@ async def create_session(response: Response, user_id: str) -> None:
         max_age=max_age,
         httponly=True,
         samesite="lax",
-        secure=_cookie_secure(),
+        secure=_cookie_secure(request),
         path="/",
     )
 

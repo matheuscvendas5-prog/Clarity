@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends
 from lib.auth import get_current_user
 from lib.dates import today_iso
 from lib.db import db
-from models.sales import DashboardResponse, DashboardSummary, DailyPerformance, Task
+from models.sales import DashboardResponse, DashboardSummary, DailyPerformance, Task, WeeklyInsights
 from models.auth import UserPublic
 
 router = APIRouter(prefix="/dashboard", tags=["dashboard"])
@@ -40,6 +40,16 @@ async def get_dashboard(current_user: UserPublic = Depends(get_current_user)):
 
     task_docs = await db.tasks.find({"user_id": current_user.id, "completed": False}).sort([("date", 1), ("time", 1)]).to_list(4)
     tasks = [Task(**doc) for doc in task_docs]
+    week_analyses = await db.analyses.find(
+        {"user_id": current_user.id, "created_at": {"$gte": datetime.utcnow() - timedelta(days=7)}}
+    ).sort("created_at", -1).to_list(20)
+    blind_spots: list[str] = []
+    for analysis in week_analyses:
+        blind_spot = analysis.get("blind_spot", "").strip()
+        if blind_spot and blind_spot not in blind_spots:
+            blind_spots.append(blind_spot)
+        if len(blind_spots) == 3:
+            break
     return DashboardResponse(
         summary=DashboardSummary(
             today=today,
@@ -53,4 +63,10 @@ async def get_dashboard(current_user: UserPublic = Depends(get_current_user)):
         ),
         performance=performance,
         upcoming_tasks=tasks,
+        insights=WeeklyInsights(
+            analysis_count=len(week_analyses),
+            sufficient_data=len(week_analyses) >= 3,
+            blind_spots=blind_spots if len(week_analyses) >= 3 else [],
+            next_priority=week_analyses[0].get("next_action") if len(week_analyses) >= 3 else None,
+        ),
     )

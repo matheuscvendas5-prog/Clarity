@@ -43,6 +43,18 @@ INDEXES: dict[str, list[IndexModel]] = {
             unique=True,
         )
     ],
+    "analyses": [
+        IndexModel([("id", ASCENDING)], name="analysis_id", unique=True),
+        IndexModel([("user_id", ASCENDING), ("created_at", DESCENDING)], name="user_analysis_history"),
+    ],
+    "ai_usage": [
+        IndexModel([("user_id", ASCENDING), ("created_at", DESCENDING)], name="user_ai_usage"),
+        IndexModel([("expires_at", ASCENDING)], name="ai_usage_expiry", expireAfterSeconds=0),
+    ],
+    "auth_rate_events": [
+        IndexModel([("scope", ASCENDING), ("key_hash", ASCENDING), ("created_at", DESCENDING)], name="auth_rate_window"),
+        IndexModel([("expires_at", ASCENDING)], name="auth_rate_expiry", expireAfterSeconds=0),
+    ],
 }
 
 

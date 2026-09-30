@@ -49,15 +49,31 @@ async def aclient():
 import time as _time
 
 
+PILOT_INVITE_CODE = os.environ.get("PILOT_INVITE_CODE", "CLARITY-PILOTO-9K7M")
+
+
+def signup_new_client(prefix: str = "fixture") -> httpx.Client:
+    """Signs up a brand-new tscheck user (with valid pilot invite code) and
+    returns a Client carrying its session cookie."""
+    email = f"tscheck-{prefix}-{int(_time.time() * 1000)}-{os.urandom(3).hex()}@example.com"
+    session_client = httpx.Client(base_url=API_URL, timeout=90.0)
+    response = session_client.post(
+        "/auth/signup",
+        json={
+            "name": f"TSCheck {prefix.title()}",
+            "email": email,
+            "password": "SenhaSeguraFixture123",
+            "invite_code": PILOT_INVITE_CODE,
+        },
+    )
+    assert response.status_code == 201, response.text
+    return session_client
+
+
 @pytest.fixture
 def authenticated_client():
     """Sync httpx client, signed up as a brand-new tscheck user and carrying its
-    session cookie — for endpoints that now require auth after the login feature."""
-    email = f"tscheck-fixture-{int(_time.time() * 1000)}@example.com"
-    session_client = httpx.Client(base_url=API_URL, timeout=30.0)
-    response = session_client.post(
-        "/auth/signup", json={"name": "TSCheck Fixture", "email": email, "password": "SenhaSeguraFixture123"}
-    )
-    assert response.status_code == 201, response.text
+    session cookie — for endpoints that require auth."""
+    session_client = signup_new_client("fixture")
     yield session_client
     session_client.close()

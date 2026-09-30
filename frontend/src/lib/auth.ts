@@ -11,6 +11,16 @@ export interface AuthResponse {
   user: AuthUser;
 }
 
+export interface LoginRequest {
+  email: string;
+  password: string;
+}
+
+export interface SignupRequest extends LoginRequest {
+  name: string;
+  invite_code: string;
+}
+
 export interface SessionStatus {
   authenticated: boolean;
   user: AuthUser | null;

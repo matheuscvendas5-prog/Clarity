@@ -1,38 +1,55 @@
+import asyncio
 import base64
 import json
+import logging
 import os
 import re
 import tempfile
+import time
 from pathlib import Path
 
 from emergentintegrations.llm.chat import FileContentWithMimeType, ImageContent, LlmChat, StreamDone, TextDelta, UserMessage
-from fastapi import APIRouter, Depends, File, Form, UploadFile
+from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 
 from lib.auth import get_current_user
+from lib.db import db
+from lib.rate_limit import begin_ai_usage, finish_ai_usage
+from models.analyses import AnalysisHistory, CallAnalysis, WhatsAppAnalysis
 from models.auth import UserPublic
-from models.sales import CallAnalysis, WhatsAppAnalysis
 
 router = APIRouter(prefix="/analysis", tags=["analysis"])
+logger = logging.getLogger(__name__)
 MODEL_NAME = "gemini-3.1-pro-preview"
+ALLOWED_IMAGE_TYPES = {"image/jpeg", "image/png", "image/webp"}
+ALLOWED_AUDIO_TYPES = {"audio/mpeg", "audio/mp3", "audio/wav", "audio/x-wav", "audio/mp4", "audio/m4a", "audio/x-m4a"}
 
 
 async def _ask_gemini(prompt: str, attachment: object | None = None) -> str:
     key = os.environ.get("EMERGENT_LLM_KEY", "")
     if not key:
         raise RuntimeError("EMERGENT_LLM_KEY não configurada")
+    timeout_seconds = int(os.environ.get("AI_TIMEOUT_SECONDS", "75"))
     chat = LlmChat(
         api_key=key,
-        session_id=f"sales-copilot-{os.urandom(8).hex()}",
-        system_message="Você é um coach de vendas objetivo. Responda somente com JSON válido, sem markdown.",
+        session_id=f"clarity-{os.urandom(8).hex()}",
+        system_message=(
+            "Você é o CLARITY, um professor de campo comercial. Analise evidências, não invente fatos. "
+            "Se algo não puder ser inferido, diga que está incerto. Seja objetivo, respeitoso e acionável. "
+            "Responda somente com JSON válido, sem markdown."
+        ),
     ).with_model("gemini", MODEL_NAME)
     files = [attachment] if attachment is not None else None
     chunks: list[str] = []
-    async for event in chat.stream_message(UserMessage(text=prompt, file_contents=files)):
-        if isinstance(event, TextDelta):
-            chunks.append(event.content)
-        elif isinstance(event, StreamDone):
-            break
-    return "".join(chunks)
+    async with asyncio.timeout(timeout_seconds):
+        async for event in chat.stream_message(UserMessage(text=prompt, file_contents=files)):
+            if isinstance(event, TextDelta):
+                chunks.append(event.content)
+            elif isinstance(event, StreamDone):
+                break
+    response = "".join(chunks).strip()
+    if not response:
+        raise ValueError("Resposta vazia do modelo")
+    return response
 
 
 def _json_from_text(raw: str) -> dict:
@@ -42,72 +59,214 @@ def _json_from_text(raw: str) -> dict:
     return json.loads(match.group(0))
 
 
-def _call_fallback(transcript: str, user_id: str) -> CallAnalysis:
-    return CallAnalysis(
+def _validate_text(value: str, field_name: str) -> str:
+    clean = value.strip()
+    if len(clean) > 20_000:
+        raise HTTPException(status_code=413, detail=f"{field_name} excede o limite de 20.000 caracteres")
+    return clean
+
+
+def _valid_file_signature(content: bytes, content_type: str) -> bool:
+    if content_type == "image/png":
+        return content.startswith(b"\x89PNG\r\n\x1a\n")
+    if content_type == "image/jpeg":
+        return content.startswith(b"\xff\xd8\xff")
+    if content_type == "image/webp":
+        return content.startswith(b"RIFF") and content[8:12] == b"WEBP"
+    if content_type in {"audio/wav", "audio/x-wav"}:
+        return content.startswith(b"RIFF") and content[8:12] == b"WAVE"
+    if content_type in {"audio/mp4", "audio/m4a", "audio/x-m4a"}:
+        return content[4:8] == b"ftyp"
+    if content_type in {"audio/mpeg", "audio/mp3"}:
+        return content.startswith(b"ID3") or (len(content) > 1 and content[0] == 0xFF and content[1] & 0xE0 == 0xE0)
+    return False
+
+
+async def _read_validated_upload(upload: UploadFile, allowed: set[str], max_bytes: int, label: str) -> tuple[bytes, str]:
+    content_type = (upload.content_type or "").split(";", 1)[0].lower()
+    if content_type not in allowed:
+        raise HTTPException(status_code=415, detail=f"Formato de {label} não suportado")
+    content = await upload.read(max_bytes + 1)
+    if len(content) > max_bytes:
+        raise HTTPException(status_code=413, detail=f"{label.capitalize()} excede o limite permitido")
+    if len(content) < 128 or not _valid_file_signature(content, content_type):
+        raise HTTPException(status_code=422, detail=f"Arquivo de {label} inválido ou vazio")
+    return content, content_type
+
+
+async def _save_history(user_id: str, analysis_type: str, contact: str, diagnosis: str, blind_spot: str, next_action: str, analysis_id: str) -> None:
+    history = AnalysisHistory(
+        id=analysis_id,
         user_id=user_id,
-        summary="A conversa tem espaço para uma condução mais consultiva antes de pedir o fechamento.",
-        missing_points=["Confirmar a dor principal do cliente", "Explorar prazo e critério de decisão", "Combinar um próximo compromisso"],
-        next_step="Envie uma mensagem hoje resumindo o ganho principal e proponha dois horários para retomar a conversa.",
-        objections=["Objeção ainda não explicitada"],
-        interest_level="médio",
-        transcript=transcript,
-        analyzed_by="Análise rápida local",
+        analysis_type=analysis_type,
+        contact=contact,
+        diagnosis=diagnosis,
+        blind_spot=blind_spot,
+        next_action=next_action,
+    )
+    await db.analyses.insert_one(history.model_dump())
+
+
+def _whatsapp_fallback(user_id: str, contact: str) -> WhatsAppAnalysis:
+    return WhatsAppAnalysis(
+        user_id=user_id,
+        contact=contact,
+        diagnosis="A IA não concluiu a leitura desta conversa. Esta é uma orientação geral de contingência.",
+        interest_level="incerto",
+        interest_reason="Sem análise suficiente para estimar o interesse.",
+        blocker="A trava específica não pôde ser confirmada.",
+        blind_spot="Evite presumir a objeção. Confirme diretamente o que impede o próximo passo.",
+        next_action="Pergunte qual é a principal dúvida ou trava antes de enviar uma nova proposta.",
+        suggested_messages=["Quero garantir que eu entendi bem: o que mais pesa para você decidir o próximo passo agora?"],
+        analyzed_by="Orientação local — IA indisponível",
+        used_fallback=True,
     )
 
 
-@router.post("/call", response_model=CallAnalysis)
-async def analyze_call(audio: UploadFile | None = File(default=None), transcript: str = Form(default=""), current_user: UserPublic = Depends(get_current_user)):
-    attachment = None
-    temp_path: str | None = None
-    try:
-        if audio and audio.filename:
-            suffix = Path(audio.filename).suffix or ".audio"
-            content = await audio.read()
-            with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as temp_file:
-                temp_file.write(content)
-                temp_path = temp_file.name
-            attachment = FileContentWithMimeType(file_path=temp_path, mime_type=audio.content_type or "audio/mpeg")
-        prompt = f"""Analise esta ligação comercial. Transcrição adicional: {transcript or '(o áudio é a fonte principal)'}
-Retorne JSON com exatamente estas chaves: summary (string), missing_points (array de 3 strings), next_step (string), objections (array de strings), interest_level (alto, médio ou baixo), transcript (string). Dê recomendações práticas em português do Brasil."""
-        raw = await _ask_gemini(prompt, attachment)
-        data = _json_from_text(raw)
-        data["user_id"] = current_user.id
-        return CallAnalysis(**data)
-    except Exception:
-        return _call_fallback(transcript, current_user.id)
-    finally:
-        if temp_path:
-            Path(temp_path).unlink(missing_ok=True)
-
-
-def _whatsapp_fallback(user_id: str) -> WhatsAppAnalysis:
-    return WhatsAppAnalysis(
+def _call_fallback(user_id: str, contact: str) -> CallAnalysis:
+    return CallAnalysis(
         user_id=user_id,
-        key_excerpt="O cliente demonstrou interesse, mas a conversa terminou sem um compromisso claro.",
-        tactic="Follow-up consultivo",
-        suggested_messages=[
-            "Oi! Retomando nossa conversa: pelo que você comentou, o ponto mais importante é ganhar previsibilidade. Posso te mostrar em 10 minutos como resolvemos isso?",
-            "Separei uma sugestão objetiva para o seu cenário. Prefere que eu te envie hoje às 14h ou amanhã às 9h?",
-            "Quero facilitar sua decisão: ficou alguma dúvida sobre o próximo passo ou sobre o investimento?",
-        ],
-        next_step="Escolha uma mensagem de valor e agende uma retomada com horário definido.",
-        analyzed_by="Análise rápida local",
+        contact=contact,
+        diagnosis="A IA não concluiu a leitura desta ligação. Esta é uma orientação geral de contingência.",
+        summary="Não foi possível produzir um resumo confiável.",
+        interest_level="incerto",
+        interest_reason="Sem análise suficiente para estimar o interesse.",
+        needs=[],
+        objections=[],
+        missing_questions=["Qual problema o lead quer resolver?", "O que impede a decisão agora?"],
+        strengths=[],
+        blind_spots=["Não avance por suposição: confirme a prioridade e o critério de decisão."],
+        loss_risk="médio",
+        next_action="Retome o contato com uma pergunta de diagnóstico antes de propor uma solução.",
+        suggested_script="Quero confirmar se entendi: qual é a principal prioridade para você nesta decisão?",
+        analyzed_by="Orientação local — IA indisponível",
+        used_fallback=True,
     )
 
 
 @router.post("/whatsapp", response_model=WhatsAppAnalysis)
-async def analyze_whatsapp(image: UploadFile | None = File(default=None), conversation_text: str = Form(default=""), current_user: UserPublic = Depends(get_current_user)):
+async def analyze_whatsapp(
+    image: UploadFile | None = File(default=None),
+    conversation_text: str = Form(default=""),
+    contact: str = Form(default=""),
+    current_user: UserPublic = Depends(get_current_user),
+):
+    text = _validate_text(conversation_text, "Conversa")
+    contact_label = _validate_text(contact, "Contato")[:120]
     attachment = None
+    image_bytes = b""
+    if image and image.filename:
+        image_bytes, _ = await _read_validated_upload(
+            image, ALLOWED_IMAGE_TYPES, int(os.environ.get("MAX_IMAGE_UPLOAD_BYTES", "5242880")), "imagem"
+        )
+        attachment = ImageContent(image_base64=base64.b64encode(image_bytes).decode("utf-8"))
+    if not text and attachment is None:
+        raise HTTPException(status_code=422, detail="Envie um print ou cole a conversa")
+
+    usage_id = await begin_ai_usage(current_user.id, "whatsapp", len(text.encode()) + len(image_bytes))
+    started = time.monotonic()
     try:
-        if image and image.filename:
-            content = await image.read()
-            encoded = base64.b64encode(content).decode("utf-8")
-            attachment = ImageContent(image_base64=encoded)
-        prompt = f"""Analise este print ou texto de conversa de WhatsApp entre vendedor e cliente. Contexto textual: {conversation_text or '(veja a imagem anexada)'}
-Retorne JSON com exatamente estas chaves: key_excerpt (string), tactic (string curta), suggested_messages (array de exatamente 3 mensagens em português), next_step (string). Identifique a intenção do cliente e sugira follow-up humano, claro e sem pressão."""
-        raw = await _ask_gemini(prompt, attachment)
-        data = _json_from_text(raw)
-        data["user_id"] = current_user.id
-        return WhatsAppAnalysis(**data)
-    except Exception:
-        return _whatsapp_fallback(current_user.id)
+        prompt = f"""Analise a conversa comercial de WhatsApp abaixo ou na imagem anexada.
+Conversa em texto: {text or '(use a imagem como fonte)'}
+
+Retorne exatamente este JSON:
+{{
+  "diagnosis": "o que está acontecendo comercialmente, em até 3 frases",
+  "interest_level": "alto|médio|baixo|incerto",
+  "interest_reason": "evidência concreta da conversa",
+  "blocker": "trava ou objeção principal; diga incerto se não houver evidência",
+  "blind_spot": "algo útil que o vendedor provavelmente deixou passar, sem julgamento",
+  "next_action": "uma ação específica e imediata, incluindo a pergunta certa quando necessário",
+  "suggested_messages": ["2 ou 3 mensagens naturais, curtas e contextualizadas que um vendedor real enviaria"]
+}}
+Não use frases genéricas. Não invente intenção, urgência ou orçamento."""
+        data = _json_from_text(await _ask_gemini(prompt, attachment))
+        result = WhatsAppAnalysis(
+            **data,
+            user_id=current_user.id,
+            contact=contact_label,
+            analyzed_by="Gemini 3.1 Pro Preview",
+            used_fallback=False,
+        )
+        await _save_history(
+            current_user.id, "whatsapp", contact_label, result.diagnosis, result.blind_spot, result.next_action, result.id
+        )
+        await finish_ai_usage(usage_id, "success", int((time.monotonic() - started) * 1000))
+        return result
+    except HTTPException:
+        raise
+    except Exception as exc:
+        logger.warning("CLARITY WhatsApp AI fallback (%s)", type(exc).__name__)
+        await finish_ai_usage(usage_id, "fallback", int((time.monotonic() - started) * 1000))
+        return _whatsapp_fallback(current_user.id, contact_label)
+
+
+@router.post("/call", response_model=CallAnalysis)
+async def analyze_call(
+    audio: UploadFile | None = File(default=None),
+    transcript: str = Form(default=""),
+    contact: str = Form(default=""),
+    current_user: UserPublic = Depends(get_current_user),
+):
+    text = _validate_text(transcript, "Transcrição")
+    contact_label = _validate_text(contact, "Contato")[:120]
+    attachment = None
+    audio_bytes = b""
+    temp_path: str | None = None
+    if audio and audio.filename:
+        audio_bytes, audio_type = await _read_validated_upload(
+            audio, ALLOWED_AUDIO_TYPES, int(os.environ.get("MAX_AUDIO_UPLOAD_BYTES", "20971520")), "áudio"
+        )
+        suffix = Path(audio.filename).suffix or ".audio"
+        with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as temp_file:
+            temp_file.write(audio_bytes)
+            temp_path = temp_file.name
+        attachment = FileContentWithMimeType(file_path=temp_path, mime_type=audio_type)
+    if not text and attachment is None:
+        raise HTTPException(status_code=422, detail="Envie um áudio ou cole a transcrição")
+
+    usage_id = await begin_ai_usage(current_user.id, "call", len(text.encode()) + len(audio_bytes))
+    started = time.monotonic()
+    try:
+        prompt = f"""Analise esta ligação comercial como um professor de campo. Responda à pergunta: onde esta venda está?
+Transcrição complementar: {text or '(use o áudio como fonte)'}
+
+Retorne exatamente este JSON:
+{{
+  "diagnosis": "situação comercial atual em até 3 frases",
+  "summary": "resumo objetivo da conversa",
+  "interest_level": "alto|médio|baixo|incerto",
+  "interest_reason": "evidência concreta",
+  "needs": ["necessidades realmente identificadas"],
+  "objections": ["objeções realmente identificadas"],
+  "missing_questions": ["perguntas importantes que não foram feitas"],
+  "strengths": ["pontos fortes da condução"],
+  "blind_spots": ["1 a 3 pontos cegos objetivos, sem julgamento pessoal"],
+  "loss_risk": "alto|médio|baixo",
+  "next_action": "ação específica e imediata",
+  "suggested_script": "o que o vendedor pode dizer ou perguntar no próximo contato"
+}}
+Não invente fatos ausentes. Use listas vazias quando não houver evidência."""
+        data = _json_from_text(await _ask_gemini(prompt, attachment))
+        result = CallAnalysis(
+            **data,
+            user_id=current_user.id,
+            contact=contact_label,
+            analyzed_by="Gemini 3.1 Pro Preview",
+            used_fallback=False,
+        )
+        first_blind_spot = result.blind_spots[0] if result.blind_spots else "Nenhum ponto cego evidente nesta conversa."
+        await _save_history(
+            current_user.id, "call", contact_label, result.diagnosis, first_blind_spot, result.next_action, result.id
+        )
+        await finish_ai_usage(usage_id, "success", int((time.monotonic() - started) * 1000))
+        return result
+    except HTTPException:
+        raise
+    except Exception as exc:
+        logger.warning("CLARITY call AI fallback (%s)", type(exc).__name__)
+        await finish_ai_usage(usage_id, "fallback", int((time.monotonic() - started) * 1000))
+        return _call_fallback(current_user.id, contact_label)
+    finally:
+        if temp_path:
+            Path(temp_path).unlink(missing_ok=True)

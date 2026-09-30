@@ -231,7 +231,7 @@ export default function Home({ user }: { user: AuthUser }) {
       <aside className="fixed inset-y-0 left-0 z-20 hidden w-[252px] flex-col bg-[#072b30] px-5 py-6 text-white lg:flex" data-testid="main-sidebar">
         <div className="flex items-center gap-3 px-2" data-testid="brand-lockup">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#10b981] text-[#052226] shadow-[0_0_0_5px_rgba(16,185,129,0.12)]"><Sparkles size={20} strokeWidth={2.5} /></div>
-          <div><p className="font-heading text-lg font-extrabold tracking-tight" data-testid="brand-name">VendasFlow</p><p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#8bd5c1]" data-testid="brand-subtitle">Copiloto AI</p></div>
+          <div><p className="font-heading text-lg font-extrabold tracking-tight" data-testid="brand-name">CLARITY</p><p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#8bd5c1]" data-testid="brand-subtitle">Copiloto comercial</p></div>
         </div>
         <div className="my-9 px-2"><p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#77a6aa]" data-testid="nav-label">Seu espaço de vendas</p></div>
         <nav className="space-y-1" aria-label="Navegação principal" data-testid="main-navigation">
@@ -242,7 +242,7 @@ export default function Home({ user }: { user: AuthUser }) {
 
       <main className="min-h-screen lg:ml-[252px]">
         <header className="flex items-center justify-between border-b border-slate-200/80 bg-white/70 px-5 py-4 backdrop-blur-xl sm:px-8" data-testid="top-header">
-          <div className="flex items-center gap-3 lg:hidden"><div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0a3a40] text-[#8be3c9]"><Sparkles size={17} /></div><span className="font-heading font-extrabold text-[#0a3a40]" data-testid="mobile-brand-name">VendasFlow</span></div>
+          <div className="flex items-center gap-3 lg:hidden"><div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0a3a40] text-[#8be3c9]"><Sparkles size={17} /></div><span className="font-heading font-extrabold text-[#0a3a40]" data-testid="mobile-brand-name">CLARITY</span></div>
           <div className="hidden lg:block"><p className="text-xs font-medium capitalize text-slate-400" data-testid="current-date-label">{dateLabel}</p><p className="mt-0.5 text-sm font-semibold text-[#0f292f]" data-testid="header-context">Painel do vendedor</p></div>
           <div className="flex items-center gap-3"><span className="hidden items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 sm:flex" data-testid="ai-status"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> IA pronta para ajudar</span><span className="hidden text-xs font-semibold text-slate-600 md:inline" data-testid="authenticated-user-name">{user.name}</span><div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#d9eef0] text-xs font-bold text-[#0a3a40]" data-testid="user-avatar">{userInitials}</div><button type="button" onClick={() => void endSession()} className="flex h-9 w-9 items-center justify-center rounded-xl text-slate-500 transition-colors hover:bg-red-50 hover:text-red-600" aria-label="Sair" title="Sair" data-testid="logout-button"><LogOut size={17} /></button></div>
         </header>

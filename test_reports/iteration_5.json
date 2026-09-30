@@ -1,0 +1,116 @@
+{
+  "passed": 15,
+  "failed": 0,
+  "bugs": [],
+  "action_items": [
+    "Matrix has 8 criteria; each is covered by browser and/or backend artifacts below. 'Segurança de uploads e abuso' has no dedicated browser check since it is a pure API/security criterion with no distinct UI surface beyond the upload inputs already exercised by the real-flow browser checks."
+  ],
+  "retest_needed": false,
+  "checks": [
+    {
+      "criterion": "Identidade e fluxo principal CLARITY",
+      "name": "clarity-identity-copy",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Login page shows auth-brand-name='CLARITY' and subtitle matching /copiloto comercial/i; authenticated home shows clarity-brand-name='CLARITY' and hero-eyebrow matching Conversa->Clareza->Próxima ação; body text on both pages never contains 'vendasflow', 'pipeline' or 'crm'."
+    },
+    {
+      "criterion": "WhatsApp com IA real",
+      "name": "whatsapp-analysis-real-flow",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Authenticated user submitted a real WhatsApp conversation text; whatsapp-diagnosis, interest-level-badge, whatsapp-blocker, whatsapp-blind-spot, whatsapp-next-action and suggested-message-0 all rendered; analysis-source-badge textContent = 'Gemini 3.1 Pro Preview'; action saved and visible under actions-list."
+    },
+    {
+      "criterion": "WhatsApp com IA real",
+      "name": "test_tscheck_whatsapp_analysis_real.py",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "POST /api/analysis/whatsapp with real conversation_text -> 200; body.used_fallback is False and body.analyzed_by contains 'gemini'; GET /api/analyses shows exactly one matching entry whose diagnosis matches the response; a second test with empty payload -> 422."
+    },
+    {
+      "criterion": "Análise de ligação com IA real",
+      "name": "call-analysis-real-flow",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Authenticated user submitted a real call transcript; call-diagnosis, interest-level-badge, loss-risk-badge, call-next-action and call-suggested-script all rendered; analysis-source-badge textContent = 'Gemini 3.1 Pro Preview'; action saved and visible under actions-list."
+    },
+    {
+      "criterion": "Análise de ligação com IA real",
+      "name": "test_tscheck_call_analysis_real.py",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "POST /api/analysis/call with real transcript -> 200; body.used_fallback is False and body.analyzed_by contains 'gemini'; GET /api/analyses shows exactly one matching entry; empty transcript/audio -> 422."
+    },
+    {
+      "criterion": "Fallback transparente",
+      "name": "fallback-warning-renders",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Network-level route mock of POST /api/analysis/whatsapp returning the exact _whatsapp_fallback() shape rendered fallback-warning ('não é uma análise de IA') and analysis-source-badge matching /contingência|sem ia/i; after unrouting, the mocked contact never appeared in the real history view (never persisted)."
+    },
+    {
+      "criterion": "Fallback transparente",
+      "name": "test_tscheck_fallback_transparent.py",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "Direct unit calls to _whatsapp_fallback() and _call_fallback() both return used_fallback=True, analyzed_by=='Orientação local — IA indisponível', explicitly generic diagnosis text; source inspection of analyze_whatsapp/analyze_call confirms the except-block only calls the fallback builder, never _save_history."
+    },
+    {
+      "criterion": "Histórico privado e mínimo",
+      "name": "history-shows-minimal-fields",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Fresh user saw empty-state-title before any analysis; after a real WhatsApp analysis, analysis-history-list showed one history-item card whose visible text (635 chars) never contained the raw conversation excerpt 'socio antes de fechar'."
+    },
+    {
+      "criterion": "Histórico privado e mínimo",
+      "name": "test_tscheck_history_minimal.py",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "Real analysis persisted history entry keys are a subset of {id,user_id,analysis_type,contact,diagnosis,blind_spot,next_action,created_at}; conversation_text/transcript/image/audio/suggested_messages/suggested_script absent; a second user's GET /api/analyses never includes the first user's entry id."
+    },
+    {
+      "criterion": "Autenticação e piloto privado",
+      "name": "signup-invite-code-and-session",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Wrong invite code produced 'código de convite inválido' toast and stayed on auth-page; correct code reached clarity-app with authenticated-user-name set; localStorage/sessionStorage dumps never contained 'token'; reload kept the session; logout returned to auth-page and re-visiting '/' stayed on auth-page."
+    },
+    {
+      "criterion": "Autenticação e piloto privado",
+      "name": "test_tscheck_signup_isolation.py",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "POST /auth/signup with wrong invite -> 403, with correct invite -> 201 and Set-Cookie contains 'clarity_session' + HttpOnly; two-user isolation: A's log/task ids absent from B's lists, B's PATCH on A's task -> 404, B's dashboard sales stay 0; anonymous GET /dashboard, /tasks, /logs, /analyses all -> 401."
+    },
+    {
+      "criterion": "Segurança de uploads e abuso",
+      "name": "test_tscheck_upload_abuse_validation.py",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "POST /api/analysis/whatsapp with a .txt file labeled image/plain -> 415; a .png-named file with a fake (non-PNG) signature but image/png mimetype -> 422; POST /api/analysis/call with a non-audio file -> 415; conversation_text of 20,001 chars -> 413. All rejections occur before any Gemini call."
+    },
+    {
+      "criterion": "Recursos existentes essenciais",
+      "name": "tasks-and-weekly-report",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Created and completed a tscheck task via task-toggle-*; registered a sale via the home quick-log form and kpi-sales updated; weekly-insights on a fresh account displayed the 'ainda é cedo' message instead of invented blind spots/priority (fewer than 3 analyses)."
+    },
+    {
+      "criterion": "Recursos existentes essenciais",
+      "name": "test_tscheck_tasks_and_weekly_report.py",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "POST /api/tasks -> 200; PATCH to complete then reopen both -> 200 with matching completed flags; POST /api/logs (sale) -> 200 and GET /api/dashboard reflects sales/revenue/week_sales; a brand-new user's dashboard insights show analysis_count<3, sufficient_data=False, blind_spots=[] and next_priority=None."
+    },
+    {
+      "criterion": "Recursos existentes essenciais (mobile layout)",
+      "name": "mobile-followup-copy",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "At 390x844 viewport, mobile menu opened nav, WhatsApp form rendered without horizontal overflow (scrollWidth 390 == clientWidth 390); after a real analysis, forcing navigator.clipboard.writeText to reject still produced the 'Mensagem copiada' toast via the execCommand fallback path."
+    }
+  ]
+}

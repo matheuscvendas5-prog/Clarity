@@ -1,3 +1,5 @@
+import os
+import secrets
 import uuid
 from datetime import datetime
 
@@ -15,7 +17,8 @@ from lib.auth import (
     verify_password,
 )
 from lib.db import db
-from models.auth import AuthResponse, SessionStatus, UserCreate, UserPublic
+from lib.rate_limit import enforce_auth_rate_limit
+from models.auth import AuthResponse, LoginRequest, SessionStatus, SignupRequest, UserPublic
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -29,13 +32,17 @@ def _user_public(document: dict) -> UserPublic:
     )
 
 
-async def _create_auth_response(document: dict, response: Response) -> AuthResponse:
-    await create_session(response, document["id"])
+async def _create_auth_response(document: dict, request: Request, response: Response) -> AuthResponse:
+    await create_session(request, response, document["id"])
     return AuthResponse(user=_user_public(document))
 
 
 @router.post("/signup", response_model=AuthResponse, status_code=status.HTTP_201_CREATED)
-async def signup(input: UserCreate, response: Response):
+async def signup(input: SignupRequest, request: Request, response: Response):
+    await enforce_auth_rate_limit("signup", request.client.host if request.client else "unknown")
+    expected_code = os.environ.get("PILOT_INVITE_CODE", "")
+    if not expected_code or not secrets.compare_digest(input.invite_code, expected_code):
+        raise HTTPException(status_code=403, detail="Código de convite inválido")
     email = str(input.email).strip().lower()
     user = {
         "id": str(uuid.uuid4()),
@@ -52,11 +59,12 @@ async def signup(input: UserCreate, response: Response):
     first_user = await db.users.find().sort("created_at", 1).to_list(1)
     if first_user and first_user[0]["id"] == user["id"]:
         await claim_legacy_data(user["id"])
-    return await _create_auth_response(user, response)
+    return await _create_auth_response(user, request, response)
 
 
 @router.post("/login", response_model=AuthResponse)
-async def login(input: UserCreate, response: Response):
+async def login(input: LoginRequest, request: Request, response: Response):
+    await enforce_auth_rate_limit("login", request.client.host if request.client else "unknown")
     email = str(input.email).strip().lower()
     user = await db.users.find_one({"email": email})
     if not user or not verify_password(input.password, user["password_hash"]):
@@ -64,7 +72,7 @@ async def login(input: UserCreate, response: Response):
     first_user = await db.users.find().sort("created_at", 1).to_list(1)
     if first_user and first_user[0]["id"] == user["id"]:
         await claim_legacy_data(user["id"])
-    return await _create_auth_response(user, response)
+    return await _create_auth_response(user, request, response)
 
 
 @router.get("/me", response_model=UserPublic)

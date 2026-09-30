@@ -69,29 +69,16 @@ class DailyPerformance(BaseModel):
     revenue: float
 
 
+class WeeklyInsights(BaseModel):
+    analysis_count: int
+    sufficient_data: bool
+    blind_spots: list[str]
+    next_priority: str | None = None
+
+
 class DashboardResponse(BaseModel):
     summary: DashboardSummary
     performance: list[DailyPerformance]
     upcoming_tasks: list[Task]
+    insights: WeeklyInsights
 
-
-class CallAnalysis(BaseModel):
-    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    user_id: str
-    summary: str
-    missing_points: list[str]
-    next_step: str
-    objections: list[str]
-    interest_level: Literal["alto", "médio", "baixo"]
-    transcript: str = ""
-    analyzed_by: str = "Gemini 3.1 Pro Preview"
-
-
-class WhatsAppAnalysis(BaseModel):
-    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    user_id: str
-    key_excerpt: str
-    tactic: str
-    suggested_messages: list[str]
-    next_step: str
-    analyzed_by: str = "Gemini 3.1 Pro Preview"
