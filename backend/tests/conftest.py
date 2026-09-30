@@ -45,3 +45,19 @@ async def aclient():
 
 
 # --- app-specific fixtures below this line ---
+
+import time as _time
+
+
+@pytest.fixture
+def authenticated_client():
+    """Sync httpx client, signed up as a brand-new tscheck user and carrying its
+    session cookie — for endpoints that now require auth after the login feature."""
+    email = f"tscheck-fixture-{int(_time.time() * 1000)}@example.com"
+    session_client = httpx.Client(base_url=API_URL, timeout=30.0)
+    response = session_client.post(
+        "/auth/signup", json={"name": "TSCheck Fixture", "email": email, "password": "SenhaSeguraFixture123"}
+    )
+    assert response.status_code == 201, response.text
+    yield session_client
+    session_client.close()

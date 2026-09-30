@@ -19,8 +19,30 @@ logger = logging.getLogger(__name__)
 # One entry per collection: every field a route filters, sorts, or dedupes on. Applied by ensure_indexes() at startup.
 INDEXES: dict[str, list[IndexModel]] = {
     "status_checks": [IndexModel([("timestamp", DESCENDING)], name="timestamp_desc")],
-    "sales_logs": [IndexModel([("date", DESCENDING)], name="date_desc")],
-    "tasks": [IndexModel([("completed", ASCENDING), ("date", ASCENDING), ("time", ASCENDING)], name="task_schedule")],
+    "sales_logs": [
+        IndexModel([("date", DESCENDING)], name="date_desc"),
+        IndexModel([("user_id", ASCENDING), ("date", DESCENDING)], name="user_date_desc"),
+    ],
+    "tasks": [
+        IndexModel([("completed", ASCENDING), ("date", ASCENDING), ("time", ASCENDING)], name="task_schedule"),
+        IndexModel([("user_id", ASCENDING), ("completed", ASCENDING), ("date", ASCENDING), ("time", ASCENDING)], name="user_task_schedule"),
+    ],
+    "users": [
+        IndexModel([("id", ASCENDING)], name="user_id", unique=True),
+        IndexModel([("email", ASCENDING)], name="user_email", unique=True),
+    ],
+    "sessions": [
+        IndexModel([("token_hash", ASCENDING)], name="session_token", unique=True),
+        IndexModel([("expires_at", ASCENDING)], name="session_expiry", expireAfterSeconds=0),
+    ],
+    "auth_migrations": [IndexModel([("name", ASCENDING)], name="migration_name", unique=True)],
+    "auth_migration_backups": [
+        IndexModel(
+            [("migration_name", ASCENDING), ("collection", ASCENDING), ("document_id", ASCENDING)],
+            name="migration_document",
+            unique=True,
+        )
+    ],
 }
 
 

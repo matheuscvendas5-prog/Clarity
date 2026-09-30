@@ -1,20 +1,22 @@
 from datetime import datetime, timedelta
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 
+from lib.auth import get_current_user
 from lib.dates import today_iso
 from lib.db import db
 from models.sales import DashboardResponse, DashboardSummary, DailyPerformance, Task
+from models.auth import UserPublic
 
 router = APIRouter(prefix="/dashboard", tags=["dashboard"])
 
 
 @router.get("", response_model=DashboardResponse)
-async def get_dashboard():
+async def get_dashboard(current_user: UserPublic = Depends(get_current_user)):
     today = today_iso()
-    today_logs = await db.sales_logs.find({"date": today}).to_list(1000)
+    today_logs = await db.sales_logs.find({"user_id": current_user.id, "date": today}).to_list(1000)
     week_start = (datetime.strptime(today, "%Y-%m-%d") - timedelta(days=6)).strftime("%Y-%m-%d")
-    week_logs = await db.sales_logs.find({"date": {"$gte": week_start, "$lte": today}}).to_list(1000)
+    week_logs = await db.sales_logs.find({"user_id": current_user.id, "date": {"$gte": week_start, "$lte": today}}).to_list(1000)
 
     calls = sum(1 for item in today_logs if item.get("kind") == "call")
     sales = sum(1 for item in today_logs if item.get("kind") == "sale")
@@ -36,7 +38,7 @@ async def get_dashboard():
             )
         )
 
-    task_docs = await db.tasks.find({"completed": False}).sort([("date", 1), ("time", 1)]).to_list(4)
+    task_docs = await db.tasks.find({"user_id": current_user.id, "completed": False}).sort([("date", 1), ("time", 1)]).to_list(4)
     tasks = [Task(**doc) for doc in task_docs]
     return DashboardResponse(
         summary=DashboardSummary(

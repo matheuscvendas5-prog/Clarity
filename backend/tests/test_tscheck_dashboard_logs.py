@@ -1,7 +1,8 @@
 import uuid
 
 
-def test_dashboard_and_sales_logs(client):
+def test_dashboard_and_sales_logs(authenticated_client):
+    client = authenticated_client
     suffix = uuid.uuid4().hex[:8]
     before = client.get("/dashboard"); assert before.status_code == 200, before.text
     call = client.post("/logs", json={"kind": "call", "contact": f"tscheck-dashboard-{suffix}", "amount": 0, "notes": "fixture"})

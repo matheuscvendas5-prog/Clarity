@@ -14,6 +14,7 @@ class SalesLogCreate(BaseModel):
 
 class SalesLog(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user_id: str
     kind: Literal["call", "sale"]
     contact: str = ""
     amount: float = 0
@@ -37,6 +38,7 @@ class TaskUpdate(BaseModel):
 
 class Task(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user_id: str
     title: str
     contact: str = ""
     date: str
@@ -75,6 +77,7 @@ class DashboardResponse(BaseModel):
 
 class CallAnalysis(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user_id: str
     summary: str
     missing_points: list[str]
     next_step: str
@@ -86,6 +89,7 @@ class CallAnalysis(BaseModel):
 
 class WhatsAppAnalysis(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user_id: str
     key_excerpt: str
     tactic: str
     suggested_messages: list[str]

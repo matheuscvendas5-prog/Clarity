@@ -10,6 +10,7 @@ export function beginSession(): void {
 
 // Call from every sign-out control; the hard redirect resets all in-memory state.
 export async function endSession(redirectTo: string = "/login"): Promise<void> {
+  await queryClient.cancelQueries();
   try {
     await apiPost("/auth/logout");
   } finally {

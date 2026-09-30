@@ -15,6 +15,7 @@ import {
   Image as ImageIcon,
   LayoutDashboard,
   ListTodo,
+  LogOut,
   LoaderCircle,
   MessageCircle,
   PhoneCall,
@@ -28,6 +29,8 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { apiGet, apiPatch, apiPost, apiPostFormData } from "@/lib/api";
+import type { AuthUser } from "@/lib/auth";
+import { endSession } from "@/lib/session";
 
 type View = "overview" | "call" | "whatsapp" | "agenda" | "report";
 type LogKind = "call" | "sale";
@@ -35,6 +38,7 @@ type Priority = "alta" | "media" | "baixa";
 
 interface Task {
   id: string;
+  user_id: string;
   title: string;
   contact: string;
   date: string;
@@ -72,6 +76,7 @@ interface DashboardResponse {
 
 interface CallAnalysis {
   id: string;
+  user_id: string;
   summary: string;
   missing_points: string[];
   next_step: string;
@@ -83,6 +88,7 @@ interface CallAnalysis {
 
 interface WhatsAppAnalysis {
   id: string;
+  user_id: string;
   key_excerpt: string;
   tactic: string;
   suggested_messages: string[];
@@ -151,7 +157,7 @@ function TaskCard({ task, onComplete }: { task: Task; onComplete: (task: Task) =
   );
 }
 
-export default function Home() {
+export default function Home({ user }: { user: AuthUser }) {
   const queryClient = useQueryClient();
   const [view, setView] = useState<View>("overview");
   const [showLogForm, setShowLogForm] = useState(false);
@@ -216,6 +222,7 @@ export default function Home() {
   const dailyProgress = Math.min(((summary?.calls ?? 0) / (summary?.daily_goal || 12)) * 100, 100);
   const weeklyProgress = Math.min(((summary?.week_calls ?? 0) / (summary?.weekly_goal || 60)) * 100, 100);
   const dateLabel = useMemo(() => summary?.today ? new Intl.DateTimeFormat("pt-BR", { weekday: "long", day: "numeric", month: "long" }).format(new Date(`${summary.today}T12:00:00`)) : "seu dia de vendas", [summary?.today]);
+  const userInitials = user.name.split(" ").map((part) => part[0]).slice(0, 2).join("").toUpperCase() || user.email.slice(0, 2).toUpperCase();
 
   const goToLog = (kind: LogKind) => { setLogKind(kind); setShowLogForm(true); setView("overview"); };
 
@@ -237,14 +244,14 @@ export default function Home() {
         <header className="flex items-center justify-between border-b border-slate-200/80 bg-white/70 px-5 py-4 backdrop-blur-xl sm:px-8" data-testid="top-header">
           <div className="flex items-center gap-3 lg:hidden"><div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0a3a40] text-[#8be3c9]"><Sparkles size={17} /></div><span className="font-heading font-extrabold text-[#0a3a40]" data-testid="mobile-brand-name">VendasFlow</span></div>
           <div className="hidden lg:block"><p className="text-xs font-medium capitalize text-slate-400" data-testid="current-date-label">{dateLabel}</p><p className="mt-0.5 text-sm font-semibold text-[#0f292f]" data-testid="header-context">Painel do vendedor</p></div>
-          <div className="flex items-center gap-3"><span className="hidden items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 sm:flex" data-testid="ai-status"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> IA pronta para ajudar</span><div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#d9eef0] text-xs font-bold text-[#0a3a40]" data-testid="user-avatar">RV</div></div>
+          <div className="flex items-center gap-3"><span className="hidden items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 sm:flex" data-testid="ai-status"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> IA pronta para ajudar</span><span className="hidden text-xs font-semibold text-slate-600 md:inline" data-testid="authenticated-user-name">{user.name}</span><div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#d9eef0] text-xs font-bold text-[#0a3a40]" data-testid="user-avatar">{userInitials}</div><button type="button" onClick={() => void endSession()} className="flex h-9 w-9 items-center justify-center rounded-xl text-slate-500 transition-colors hover:bg-red-50 hover:text-red-600" aria-label="Sair" title="Sair" data-testid="logout-button"><LogOut size={17} /></button></div>
         </header>
 
         <div className="flex gap-2 overflow-x-auto border-b border-slate-200 bg-white px-5 py-2 lg:hidden" data-testid="mobile-navigation">{navItems.map((item) => { const Icon = item.icon; return <button type="button" key={item.id} onClick={() => setView(item.id)} className={`flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold ${view === item.id ? "bg-[#e0f2f7] text-[#0f4c5c]" : "text-slate-500"}`} data-testid={`mobile-nav-${item.id}-button`}><Icon size={14} />{item.label}</button>; })}</div>
 
         <div className="mx-auto max-w-[1440px] p-5 sm:p-7 lg:p-10" data-testid="page-content">
           {view === "overview" && <>
-            <SectionTitle eyebrow="Visão geral" title="Bom dia, Rafael." description="Tenha clareza do que aconteceu e saia daqui sabendo exatamente quem contatar em seguida." />
+            <SectionTitle eyebrow="Visão geral" title={`Bom dia, ${user.name.split(" ")[0]}.`} description="Tenha clareza do que aconteceu e saia daqui sabendo exatamente quem contatar em seguida." />
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-8">
               <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0a3a40] to-[#0f4c5c] p-6 text-white shadow-[0_18px_45px_rgba(10,58,64,0.18)] sm:p-8 lg:col-span-8" data-testid="priority-action-area">
                 <div className="relative z-10 max-w-xl"><div className="mb-7 flex items-center gap-2 text-[#8be3c9]"><span className="flex h-7 w-7 items-center justify-center rounded-lg bg-white/10"><Sparkles size={14} /></span><span className="text-xs font-bold uppercase tracking-[0.17em]" data-testid="priority-eyebrow">Ação prioritária</span></div><h2 className="font-heading text-2xl font-extrabold tracking-tight sm:text-3xl" data-testid="priority-action-heading">A próxima conversa pode destravar seu dia.</h2><p className="mt-3 max-w-md text-sm leading-6 text-[#c4dfde]" data-testid="priority-action-description">Registre o que já aconteceu ou use a IA para transformar uma conversa em um plano de ação.</p><div className="mt-8 flex flex-wrap gap-3"><Button type="button" onClick={() => setView("call")} className="gap-2 bg-[#10b981] text-[#052226] hover:bg-[#34d399]" data-testid="priority-analyze-call-button"><Headphones size={16} /> Analisar ligação <ChevronRight size={15} /></Button><Button type="button" variant="outline" onClick={() => goToLog("call")} className="border-white/20 bg-white/5 text-white hover:bg-white/10 hover:text-white" data-testid="priority-log-call-button"><PhoneCall size={16} /> Registrar agora</Button></div></div><div className="pointer-events-none absolute -right-12 -top-16 h-60 w-60 rounded-full border-[28px] border-white/[0.04]" /><div className="pointer-events-none absolute -bottom-24 right-24 h-64 w-64 rounded-full border-[1px] border-[#7bdac3]/20" /></section>

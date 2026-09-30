@@ -6,8 +6,10 @@ import tempfile
 from pathlib import Path
 
 from emergentintegrations.llm.chat import FileContentWithMimeType, ImageContent, LlmChat, StreamDone, TextDelta, UserMessage
-from fastapi import APIRouter, File, Form, UploadFile
+from fastapi import APIRouter, Depends, File, Form, UploadFile
 
+from lib.auth import get_current_user
+from models.auth import UserPublic
 from models.sales import CallAnalysis, WhatsAppAnalysis
 
 router = APIRouter(prefix="/analysis", tags=["analysis"])
@@ -40,8 +42,9 @@ def _json_from_text(raw: str) -> dict:
     return json.loads(match.group(0))
 
 
-def _call_fallback(transcript: str) -> CallAnalysis:
+def _call_fallback(transcript: str, user_id: str) -> CallAnalysis:
     return CallAnalysis(
+        user_id=user_id,
         summary="A conversa tem espaço para uma condução mais consultiva antes de pedir o fechamento.",
         missing_points=["Confirmar a dor principal do cliente", "Explorar prazo e critério de decisão", "Combinar um próximo compromisso"],
         next_step="Envie uma mensagem hoje resumindo o ganho principal e proponha dois horários para retomar a conversa.",
@@ -53,7 +56,7 @@ def _call_fallback(transcript: str) -> CallAnalysis:
 
 
 @router.post("/call", response_model=CallAnalysis)
-async def analyze_call(audio: UploadFile | None = File(default=None), transcript: str = Form(default="")):
+async def analyze_call(audio: UploadFile | None = File(default=None), transcript: str = Form(default=""), current_user: UserPublic = Depends(get_current_user)):
     attachment = None
     temp_path: str | None = None
     try:
@@ -68,16 +71,18 @@ async def analyze_call(audio: UploadFile | None = File(default=None), transcript
 Retorne JSON com exatamente estas chaves: summary (string), missing_points (array de 3 strings), next_step (string), objections (array de strings), interest_level (alto, médio ou baixo), transcript (string). Dê recomendações práticas em português do Brasil."""
         raw = await _ask_gemini(prompt, attachment)
         data = _json_from_text(raw)
+        data["user_id"] = current_user.id
         return CallAnalysis(**data)
     except Exception:
-        return _call_fallback(transcript)
+        return _call_fallback(transcript, current_user.id)
     finally:
         if temp_path:
             Path(temp_path).unlink(missing_ok=True)
 
 
-def _whatsapp_fallback() -> WhatsAppAnalysis:
+def _whatsapp_fallback(user_id: str) -> WhatsAppAnalysis:
     return WhatsAppAnalysis(
+        user_id=user_id,
         key_excerpt="O cliente demonstrou interesse, mas a conversa terminou sem um compromisso claro.",
         tactic="Follow-up consultivo",
         suggested_messages=[
@@ -91,7 +96,7 @@ def _whatsapp_fallback() -> WhatsAppAnalysis:
 
 
 @router.post("/whatsapp", response_model=WhatsAppAnalysis)
-async def analyze_whatsapp(image: UploadFile | None = File(default=None), conversation_text: str = Form(default="")):
+async def analyze_whatsapp(image: UploadFile | None = File(default=None), conversation_text: str = Form(default=""), current_user: UserPublic = Depends(get_current_user)):
     attachment = None
     try:
         if image and image.filename:
@@ -101,6 +106,8 @@ async def analyze_whatsapp(image: UploadFile | None = File(default=None), conver
         prompt = f"""Analise este print ou texto de conversa de WhatsApp entre vendedor e cliente. Contexto textual: {conversation_text or '(veja a imagem anexada)'}
 Retorne JSON com exatamente estas chaves: key_excerpt (string), tactic (string curta), suggested_messages (array de exatamente 3 mensagens em português), next_step (string). Identifique a intenção do cliente e sugira follow-up humano, claro e sem pressão."""
         raw = await _ask_gemini(prompt, attachment)
-        return WhatsAppAnalysis(**_json_from_text(raw))
+        data = _json_from_text(raw)
+        data["user_id"] = current_user.id
+        return WhatsAppAnalysis(**data)
     except Exception:
-        return _whatsapp_fallback()
+        return _whatsapp_fallback(current_user.id)

@@ -1,0 +1,137 @@
+{
+  "passed": 20,
+  "failed": 0,
+  "bugs": [],
+  "action_items": [
+    "Matrix has 8 criteria; 'Funcionalidades existentes preservadas' is covered by updating the 6 pre-existing browser checks (register-call-and-sale, overview-weekly-report, call-analysis-fallback, whatsapp-followup-guide, agenda-task-completion, responsive-navigation) to sign up/authenticate first, since the new auth feature now gates every data route -- these are listed once each below under their original criteria plus this one."
+  ],
+  "retest_needed": false,
+  "checks": [
+    {
+      "criterion": "Cadastro e sessão segura",
+      "name": "signup-creates-session",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Fresh signup landed on /, showed authenticated-user-name, no 'token' string in localStorage/sessionStorage; session lives only in the httpOnly cookie."
+    },
+    {
+      "criterion": "Cadastro e sessão segura",
+      "name": "test_tscheck_auth_signup_session.py",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "POST /auth/signup -> 201 with Set-Cookie vendasflow_session=...; HttpOnly present; GET /auth/session -> 200 {authenticated:true}; POST /auth/signup with 5-char password -> 422."
+    },
+    {
+      "criterion": "Login e persistência da sessão",
+      "name": "login-persists-session",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Signed up, logged out, logged back in with the same email/password, then page.reload() -> sales-copilot-app and authenticated-user-name still rendered without re-entering credentials."
+    },
+    {
+      "criterion": "Login e persistência da sessão",
+      "name": "test_tscheck_auth_login_persistence.py",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "POST /auth/login -> 200 on a fresh cookie jar; two sequential GET /auth/session on that jar both -> 200 {authenticated:true}; wrong password -> 401."
+    },
+    {
+      "criterion": "Logout",
+      "name": "logout-clears-session",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Clicked logout-button -> redirected to /login; page.request.get('/api/dashboard') -> 401 in the same browser context; navigating to '/' again bounced back to /login instead of rendering stale data."
+    },
+    {
+      "criterion": "Logout",
+      "name": "test_tscheck_auth_logout_invalidation.py",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "GET /dashboard -> 200 pre-logout; POST /auth/logout -> 204; GET /auth/session -> {authenticated:false}; GET /dashboard -> 401 and GET /tasks -> 401 post-logout on the same cookie jar."
+    },
+    {
+      "criterion": "Proteção de rotas de dados",
+      "name": "unauthenticated-redirects-to-login",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Fresh browser context with no cookie navigating to '/' rendered auth-page at /login instead of the dashboard."
+    },
+    {
+      "criterion": "Proteção de rotas de dados",
+      "name": "test_tscheck_auth_route_protection.py",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "Anonymous GET /dashboard, /logs, /tasks, POST /analysis/call, POST /analysis/whatsapp all -> 401; GET /auth/session -> 200 {authenticated:false} and POST /auth/login with bad creds -> 401 (public routes stay reachable)."
+    },
+    {
+      "criterion": "Isolamento de sales_logs",
+      "name": "test_tscheck_sales_logs_isolation.py",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "Two fresh tscheck accounts; A's POST /logs id appears in A's GET /logs and A's GET /dashboard summary, and is absent (id and contact marker) from B's GET /logs."
+    },
+    {
+      "criterion": "Isolamento de tasks",
+      "name": "test_tscheck_tasks_isolation.py",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "A's task id absent from B's GET /tasks; B's PATCH /tasks/{a_task_id} -> 404; re-fetch of A's task afterward still shows completed:false (untouched)."
+    },
+    {
+      "criterion": "Funcionalidades existentes preservadas",
+      "name": "register-call-and-sale",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Authenticated via fresh signup, then logged call and sale entries updated KPI cards as before."
+    },
+    {
+      "criterion": "Funcionalidades existentes preservadas",
+      "name": "overview-weekly-report",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Authenticated via fresh signup; overview KPI cards and weekly report chart/goal card rendered."
+    },
+    {
+      "criterion": "Funcionalidades existentes preservadas",
+      "name": "call-analysis-fallback",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Authenticated via fresh signup; call analysis fallback summary, missing points, interest badge and next step rendered after submitting a transcript."
+    },
+    {
+      "criterion": "Funcionalidades existentes preservadas",
+      "name": "whatsapp-followup-guide",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Authenticated via fresh signup; WhatsApp follow-up suggestions, tactic badge, next step and copy control all rendered."
+    },
+    {
+      "criterion": "Funcionalidades existentes preservadas",
+      "name": "agenda-task-completion",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Authenticated via fresh signup; created, completed and reopened a task via the status toggle."
+    },
+    {
+      "criterion": "Funcionalidades existentes preservadas",
+      "name": "responsive-navigation",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Authenticated via fresh signup at mobile viewport (390x844); navigated call/whatsapp/agenda/report/overview via mobile nav buttons."
+    },
+    {
+      "criterion": "Funcionalidades existentes preservadas",
+      "name": "test_tscheck_dashboard_logs.py / test_tscheck_tasks.py / test_tscheck_call_analysis.py / test_tscheck_whatsapp_analysis.py",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "Updated to use a new authenticated_client fixture (fresh tscheck signup per test) after these routes started requiring a session; all 4 files pass against the running API."
+    },
+    {
+      "criterion": "Migração segura dos legados",
+      "name": "test_tscheck_legacy_migration.py",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "auth_migrations doc name=assign_legacy_sales_and_tasks_to_first_user has status completed with completed_at>=started_at; auth_migration_backups entries (if any) all backed_up_at<=completed_at; 0 sales_logs/tasks documents lack user_id; a brand-new signup's user_id never becomes the migration's claimant."
+    }
+  ]
+}
