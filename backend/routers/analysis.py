@@ -196,7 +196,7 @@ Não use frases genéricas. Não invente intenção, urgência ou orçamento."""
     except HTTPException:
         raise
     except Exception as exc:
-        logger.warning("CLARITY WhatsApp AI fallback (%s)", type(exc).__name__)
+        logger.exception("CLARITY WhatsApp AI fallback")
         await finish_ai_usage(usage_id, "fallback", int((time.monotonic() - started) * 1000))
         return _whatsapp_fallback(current_user.id, contact_label)
 
