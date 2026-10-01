@@ -343,13 +343,199 @@ function ListItems({ items, empty }: { items: string[]; empty: string }) {
   return items.length ? <ul className="space-y-2">{items.map((item, index) => <li key={`${item}-${index}`} className="flex gap-2 text-sm leading-5 text-slate-600"><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#24c6e8]" />{item}</li>)}</ul> : <p className="text-sm text-slate-400">{empty}</p>;
 }
 
-function ActionsView({ tasks, today, title, setTitle, contact, setContact, time, setTime, priority, setPriority, pending, onCreate, onComplete }: { tasks: Task[]; today: string; title: string; setTitle: (value: string) => void; contact: string; setContact: (value: string) => void; time: string; setTime: (value: string) => void; priority: Priority; setPriority: (value: Priority) => void; pending: boolean; onCreate: () => void; onComplete: (task: Task) => void }) {
-  return <><PageHeading eyebrow="Próximas ações" title="Clareza só vale quando vira movimento." description="Uma lista simples do que fazer depois — sem pipeline, sem complexidade de CRM." /><div className="grid gap-8 lg:grid-cols-[.7fr_1.3fr]"><section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6" data-testid="action-form"><h2 className="font-heading text-lg font-extrabold text-[#071525]">Nova ação</h2><label className="mt-5 block text-xs font-bold text-slate-600">O que precisa acontecer?<input value={title} onChange={(event) => setTitle(event.target.value)} placeholder="Ex.: Confirmar a trava de orçamento" className="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm font-normal outline-none focus:border-[#24c6e8]" data-testid="task-title-input" /></label><label className="mt-4 block text-xs font-bold text-slate-600">Contato<input value={contact} onChange={(event) => setContact(event.target.value)} placeholder="Opcional" className="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm font-normal outline-none focus:border-[#24c6e8]" data-testid="task-contact-input" /></label><div className="mt-4 grid grid-cols-2 gap-3"><label className="text-xs font-bold text-slate-600">Data<<<<input
-  type="date"
-  value={taskDate || today}
-  onChange={(e) => setTaskDate(e.target.value)}
-  className="mt-2 h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm font-normal"
-  data-testid="task-date-input"
+function ActionsView({
+  tasks,
+  today,
+  title,
+  setTitle,
+  contact,
+  setContact,
+  time,
+  setTime,
+  date,
+  setDate,
+  priority,
+  setPriority,
+  pending,
+  onCreate,
+  onComplete,
+}: {
+  tasks: Task[];
+  today: string;
+  title: string;
+  setTitle: (value: string) => void;
+  contact: string;
+  setContact: (value: string) => void;
+  time: string;
+  setTime: (value: string) => void;
+  date: string;
+  setDate: (value: string) => void;
+  priority: Priority;
+  setPriority: (value: Priority) => void;
+  pending: boolean;
+  onCreate: () => void;
+  onComplete: (task: Task) => void;
+}) {
+  return (
+    <>
+      <PageHeading
+        eyebrow="Próximas ações"
+        title="Clareza só vale quando vira movimento."
+        description="Uma lista simples do que fazer depois — sem pipeline, sem complexidade de CRM."
+      />
+
+      <div className="grid gap-8 lg:grid-cols-[.7fr_1.3fr]">
+        <section
+          className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6"
+          data-testid="action-form"
+        >
+          <h2 className="font-heading text-lg font-extrabold text-[#071525]">
+            Nova ação
+          </h2>
+
+          <label className="mt-5 block text-xs font-bold text-slate-600">
+            O que precisa acontecer?
+            <input
+              value={title}
+              onChange={(event) => setTitle(event.target.value)}
+              placeholder="Ex.: Confirmar a trava de orçamento"
+              className="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm font-normal outline-none focus:border-[#24c6e8]"
+              data-testid="task-title-input"
+            />
+          </label>
+
+          <label className="mt-4 block text-xs font-bold text-slate-600">
+            Contato
+            <input
+              value={contact}
+              onChange={(event) => setContact(event.target.value)}
+              placeholder="Opcional"
+              className="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm font-normal outline-none focus:border-[#24c6e8]"
+              data-testid="task-contact-input"
+            />
+          </label>
+
+          <div className="mt-4 grid grid-cols-2 gap-3">
+            <label className="text-xs font-bold text-slate-600">
+              Data
+              <input
+                type="date"
+                value={date || today}
+                onChange={(event) => setDate(event.target.value)}
+                className="mt-2 h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm font-normal"
+                data-testid="task-date-input"
+              />
+            </label>
+
+            <label className="text-xs font-bold text-slate-600">
+              Horário
+              <input
+                type="time"
+                value={time}
+                onChange={(event) => setTime(event.target.value)}
+                className="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm font-normal"
+                data-testid="task-time-input"
+              />
+            </label>
+          </div>
+
+          <label className="mt-4 block text-xs font-bold text-slate-600">
+            Prioridade
+            <select
+              value={priority}
+              onChange={(event) =>
+                setPriority(event.target.value as Priority)
+              }
+              className="mt-2 h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm font-normal"
+              data-testid="task-priority-select"
+            >
+              <option value="alta">Alta</option>
+              <option value="media">Média</option>
+              <option value="baixa">Baixa</option>
+            </select>
+          </label>
+
+          <Button
+            type="button"
+            onClick={onCreate}
+            disabled={pending || !title.trim()}
+            className="mt-5 w-full gap-2 bg-[#071525]"
+            data-testid="create-task-button"
+          >
+            {pending ? (
+              <LoaderCircle size={15} className="animate-spin" />
+            ) : (
+              <Plus size={15} />
+            )}
+            Salvar ação
+          </Button>
+        </section>
+
+        <section data-testid="actions-list">
+          <div className="mb-4 flex items-center justify-between">
+            <h2 className="font-heading text-xl font-extrabold text-[#071525]">
+              Sua lista
+            </h2>
+
+            <span className="text-xs font-bold text-slate-400">
+              {tasks.filter((task) => !task.completed).length} abertas
+            </span>
+          </div>
+
+          {tasks.length ? (
+            <div className="divide-y divide-slate-200 border-y border-slate-200">
+              {tasks.map((task) => (
+                <div
+                  key={task.id}
+                  className={`flex items-center gap-3 py-4 ${
+                    task.completed ? "opacity-50" : ""
+                  }`}
+                  data-testid={`task-item-${task.id}`}
+                >
+                  <button
+                    type="button"
+                    onClick={() => onComplete(task)}
+                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border ${
+                      task.completed
+                        ? "border-cyan-500 bg-cyan-500 text-[#071525]"
+                        : "border-slate-300 text-transparent hover:border-cyan-500"
+                    }`}
+                    data-testid={`task-toggle-${task.id}`}
+                  >
+                    <Check size={15} />
+                  </button>
+
+                  <div className="min-w-0 flex-1">
+                    <p
+                      className={`text-sm font-bold text-[#10263c] ${
+                        task.completed ? "line-through" : ""
+                      }`}
+                    >
+                      {task.title}
+                    </p>
+
+                    <p className="mt-1 text-xs text-slate-500">
+                      {task.date} · {task.time} ·{" "}
+                      {task.contact || "Sem contato"}
+                    </p>
+                  </div>
+
+                  <Badge variant="outline">{task.priority}</Badge>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <EmptyState
+              icon={ListChecks}
+              title="Nenhuma ação salva"
+              description="Depois de uma análise, salve a próxima ação para voltar sabendo o que fazer."
+            />
+          )}
+        </section>
+      </div>
+    </>
+  );
+}
 /> />/></label><label className="text-xs font-bold text-slate-600">Horário<input type="time" value={time} onChange={(event) => setTime(event.target.value)} className="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm font-normal" data-testid="task-time-input" /></label></div><label className="mt-4 block text-xs font-bold text-slate-600">Prioridade<select value={priority} onChange={(event) => setPriority(event.target.value as Priority)} className="mt-2 h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm font-normal" data-testid="task-priority-select"><option value="alta">Alta</option><option value="media">Média</option><option value="baixa">Baixa</option></select></label><Button type="button" onClick={onCreate} disabled={pending || !title.trim()} className="mt-5 w-full gap-2 bg-[#071525]" data-testid="create-task-button">{pending ? <LoaderCircle size={15} className="animate-spin" /> : <Plus size={15} />} Salvar ação</Button></section><section data-testid="actions-list"><div className="mb-4 flex items-center justify-between"><h2 className="font-heading text-xl font-extrabold text-[#071525]">Sua lista</h2><span className="text-xs font-bold text-slate-400">{tasks.filter((task) => !task.completed).length} abertas</span></div>{tasks.length ? <div className="divide-y divide-slate-200 border-y border-slate-200">{tasks.map((task) => <div key={task.id} className={`flex items-center gap-3 py-4 ${task.completed ? "opacity-50" : ""}`} data-testid={`task-item-${task.id}`}><button type="button" onClick={() => onComplete(task)} className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border ${task.completed ? "border-cyan-500 bg-cyan-500 text-[#071525]" : "border-slate-300 text-transparent hover:border-cyan-500"}`} data-testid={`task-toggle-${task.id}`}><Check size={15} /></button><div className="min-w-0 flex-1"><p className={`text-sm font-bold text-[#10263c] ${task.completed ? "line-through" : ""}`}>{task.title}</p><p className="mt-1 text-xs text-slate-500">{task.time} · {task.contact || "Sem contato"}</p></div><Badge variant="outline">{task.priority}</Badge></div>)}</div> : <EmptyState icon={ListChecks} title="Nenhuma ação salva" description="Depois de uma análise, salve a próxima ação para voltar sabendo o que fazer." />}</section></div></>;
 }
 
