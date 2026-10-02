@@ -71,9 +71,22 @@ async def _ask_groq(prompt: str, image_data_url: str | None = None) -> str:
             },
             json=payload,
         )
-        response.raise_for_status()
-        result = response.json()
+        
+        if response.is_error:
+            logger.warning(
+                "Groq HTTP %s | retry-after=%s | "
+                "requests_remaining=%s | tokens_remaining=%s | "
+                "requests_reset=%s | tokens_reset=%s",
+                response.status_code,
+                response.headers.get("retry-after", "n/d"),
+                response.headers.get("x-ratelimit-remaining-requests", "n/d"),
+                response.headers.get("x-ratelimit-remaining-tokens", "n/d"),
+                response.headers.get("x-ratelimit-reset-requests", "n/d"),
+                response.headers.get("x-ratelimit-reset-tokens", "n/d"),
+            )
+            response.raise_for_status()
 
+        result = response.json()
     answer = result["choices"][0]["message"]["content"]
     if not answer:
         raise ValueError("Resposta vazia da Groq")
