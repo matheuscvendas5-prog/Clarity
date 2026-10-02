@@ -8,7 +8,7 @@ import tempfile
 import time
 from pathlib import Path
 
-from emergentintegrations.llm.chat import FileContentWithMimeType, ImageContent, LlmChat, StreamDone, TextDelta, UserMessage
+import httpx
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 
 from lib.auth import get_current_user
@@ -24,34 +24,86 @@ ALLOWED_IMAGE_TYPES = {"image/jpeg", "image/png", "image/webp"}
 ALLOWED_AUDIO_TYPES = {"audio/mpeg", "audio/mp3", "audio/wav", "audio/x-wav", "audio/mp4", "audio/m4a", "audio/x-m4a"}
 
 
-async def _ask_gemini(prompt: str, attachment: object | None = None) -> str:
-    key = os.environ.get("EMERGENT_LLM_KEY", "")
+
+async def _ask_groq(prompt: str, image_data_url: str | None = None) -> str:
+    key = os.environ.get("GROQ_API_KEY", "")
     if not key:
-        raise RuntimeError("EMERGENT_LLM_KEY não configurada")
+        raise RuntimeError("GROQ_API_KEY não configurada")
+
     timeout_seconds = int(os.environ.get("AI_TIMEOUT_SECONDS", "75"))
-    chat = LlmChat(
-        api_key=key,
-        session_id=f"clarity-{os.urandom(8).hex()}",
-        system_message=(
-            "Você é o CLARITY, um professor de campo comercial. Analise evidências, não invente fatos. "
-            "Se algo não puder ser inferido, diga que está incerto. Seja objetivo, respeitoso e acionável. "
-            "Responda somente com JSON válido, sem markdown."
-        ),
-    ).with_model("gemini", MODEL_NAME)
-    files = [attachment] if attachment is not None else None
-    chunks: list[str] = []
-    async with asyncio.timeout(timeout_seconds):
-        async for event in chat.stream_message(UserMessage(text=prompt, file_contents=files)):
-            if isinstance(event, TextDelta):
-                chunks.append(event.content)
-            elif isinstance(event, StreamDone):
-                break
-    response = "".join(chunks).strip()
-    if not response:
-        raise ValueError("Resposta vazia do modelo")
-    return response
 
+    content = prompt
+    if image_data_url:
+        content = [
+            {"type": "text", "text": prompt},
+            {
+                "type": "image_url",
+                "image_url": {"url": image_data_url},
+            },
+        ]
 
+    payload = {
+        "model": "qwen/qwen3.8-27b",
+        "messages": [
+            {
+                "role": "system",
+                "content": (
+                    "Você é o CLARITY, um professor de campo comercial. "
+                    "Analise evidências, não invente fatos. "
+                    "Se algo não puder ser inferido, diga que está incerto. "
+                    "Seja objetivo, respeitoso e acionável. "
+                    "Responda somente com JSON válido, sem markdown."
+                ),
+            },
+            {"role": "user", "content": content},
+        ],
+        "response_format": {"type": "json_object"},
+        "temperature": 0.2,
+        "max_completion_tokens": 3000,
+    }
+
+    async with httpx.AsyncClient(timeout=timeout_seconds) as client:
+        response = await client.post(
+            "https://api.groq.com/openai/v1/chat/completions",
+            headers={
+                "Authorization": f"Bearer {key}",
+                "Content-Type": "application/json",
+            },
+            json=payload,
+        )
+        response.raise_for_status()
+        result = response.json()
+
+    answer = result["choices"][0]["message"]["content"]
+    if not answer:
+        raise ValueError("Resposta vazia da Groq")
+
+    return answer.strip()
+
+async def _transcribe_groq(audio_bytes: bytes, filename: str, audio_type: str) -> str:
+    key = os.environ.get("GROQ_API_KEY", "")
+    if not key:
+        raise RuntimeError("GROQ_API_KEY não configurada")
+
+    async with httpx.AsyncClient(timeout=75) as client:
+        response = await client.post(
+            "https://api.groq.com/openai/v1/audio/transcriptions",
+            headers={"Authorization": f"Bearer {key}"},
+            data={
+                "model": "whisper-large-v3-turbo",
+                "language": "pt",
+                "response_format": "json",
+            },
+            files={"file": (filename, audio_bytes, audio_type)},
+        )
+        response.raise_for_status()
+        result = response.json()
+
+    transcript = result.get("text", "").strip()
+    if not transcript:
+        raise ValueError("A Groq não conseguiu transcrever o áudio")
+
+    return transcript
 def _json_from_text(raw: str) -> dict:
     match = re.search(r"\{.*\}", raw, re.DOTALL)
     if not match:
@@ -119,7 +171,7 @@ def _whatsapp_fallback(user_id: str, contact: str) -> WhatsAppAnalysis:
         next_action="Pergunte qual é a principal dúvida ou trava antes de enviar uma nova proposta.",
         suggested_messages=["Quero garantir que eu entendi bem: o que mais pesa para você decidir o próximo passo agora?"],
         analyzed_by="Orientação local — IA indisponível",
-        used_fallback=True,
+                used_fallback=True,
     )
 
 
@@ -144,6 +196,7 @@ def _call_fallback(user_id: str, contact: str) -> CallAnalysis:
     )
 
 
+
 @router.post("/whatsapp", response_model=WhatsAppAnalysis)
 async def analyze_whatsapp(
     image: UploadFile | None = File(default=None),
@@ -153,18 +206,32 @@ async def analyze_whatsapp(
 ):
     text = _validate_text(conversation_text, "Conversa")
     contact_label = _validate_text(contact, "Contato")[:120]
-    attachment = None
+    image_data_url = None
     image_bytes = b""
-    if image and image.filename:
-        image_bytes, _ = await _read_validated_upload(
-            image, ALLOWED_IMAGE_TYPES, int(os.environ.get("MAX_IMAGE_UPLOAD_BYTES", "5242880")), "imagem"
-        )
-        attachment = ImageContent(image_base64=base64.b64encode(image_bytes).decode("utf-8"))
-    if not text and attachment is None:
-        raise HTTPException(status_code=422, detail="Envie um print ou cole a conversa")
 
-    usage_id = await begin_ai_usage(current_user.id, "whatsapp", len(text.encode()) + len(image_bytes))
+    if image and image.filename:
+        image_bytes, image_type = await _read_validated_upload(
+            image,
+            ALLOWED_IMAGE_TYPES,
+            int(os.environ.get("MAX_IMAGE_UPLOAD_BYTES", "5242880")),
+            "imagem",
+        )
+        encoded_image = base64.b64encode(image_bytes).decode("utf-8")
+        image_data_url = f"data:{image_type};base64,{encoded_image}"
+
+    if not text and image_data_url is None:
+        raise HTTPException(
+            status_code=422,
+            detail="Envie um print ou cole a conversa",
+        )
+
+    usage_id = await begin_ai_usage(
+        current_user.id,
+        "whatsapp",
+        len(text.encode()) + len(image_bytes),
+    )
     started = time.monotonic()
+
     try:
         prompt = f"""Analise a conversa comercial de WhatsApp abaixo ou na imagem anexada.
 Conversa em texto: {text or '(use a imagem como fonte)'}
@@ -180,25 +247,43 @@ Retorne exatamente este JSON:
   "suggested_messages": ["2 ou 3 mensagens naturais, curtas e contextualizadas que um vendedor real enviaria"]
 }}
 Não use frases genéricas. Não invente intenção, urgência ou orçamento."""
-        data = _json_from_text(await _ask_gemini(prompt, attachment))
+
+        data = _json_from_text(await _ask_groq(prompt, image_data_url))
         result = WhatsAppAnalysis(
             **data,
             user_id=current_user.id,
             contact=contact_label,
-            analyzed_by="Gemini 3.1 Pro Preview",
+            analyzed_by="Groq",
             used_fallback=False,
         )
+
         await _save_history(
-            current_user.id, "whatsapp", contact_label, result.diagnosis, result.blind_spot, result.next_action, result.id
+            current_user.id,
+            "whatsapp",
+            contact_label,
+            result.diagnosis,
+            result.blind_spot,
+            result.next_action,
+            result.id,
         )
-        await finish_ai_usage(usage_id, "success", int((time.monotonic() - started) * 1000))
+        await finish_ai_usage(
+            usage_id,
+            "success",
+            int((time.monotonic() - started) * 1000),
+        )
         return result
+
     except HTTPException:
         raise
-    except Exception as exc:
+    except Exception:
         logger.exception("CLARITY WhatsApp AI fallback")
-        await finish_ai_usage(usage_id, "fallback", int((time.monotonic() - started) * 1000))
+        await finish_ai_usage(
+            usage_id,
+            "fallback",
+            int((time.monotonic() - started) * 1000),
+        )
         return _whatsapp_fallback(current_user.id, contact_label)
+
 
 
 @router.post("/call", response_model=CallAnalysis)
@@ -210,26 +295,46 @@ async def analyze_call(
 ):
     text = _validate_text(transcript, "Transcrição")
     contact_label = _validate_text(contact, "Contato")[:120]
-    attachment = None
     audio_bytes = b""
-    temp_path: str | None = None
+    audio_type = ""
+    audio_filename = "audio.mp3"
+
     if audio and audio.filename:
         audio_bytes, audio_type = await _read_validated_upload(
-            audio, ALLOWED_AUDIO_TYPES, int(os.environ.get("MAX_AUDIO_UPLOAD_BYTES", "20971520")), "áudio"
+            audio,
+            ALLOWED_AUDIO_TYPES,
+            int(os.environ.get("MAX_AUDIO_UPLOAD_BYTES", "20971520")),
+            "áudio",
         )
-        suffix = Path(audio.filename).suffix or ".audio"
-        with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as temp_file:
-            temp_file.write(audio_bytes)
-            temp_path = temp_file.name
-        attachment = FileContentWithMimeType(file_path=temp_path, mime_type=audio_type)
-    if not text and attachment is None:
-        raise HTTPException(status_code=422, detail="Envie um áudio ou cole a transcrição")
+        audio_filename = Path(audio.filename).name or audio_filename
 
-    usage_id = await begin_ai_usage(current_user.id, "call", len(text.encode()) + len(audio_bytes))
+    if not text and not audio_bytes:
+        raise HTTPException(
+            status_code=422,
+            detail="Envie um áudio ou cole a transcrição",
+        )
+
+    usage_id = await begin_ai_usage(
+        current_user.id,
+        "call",
+        len(text.encode()) + len(audio_bytes),
+    )
     started = time.monotonic()
+
     try:
-        prompt = f"""Analise esta ligação comercial como um professor de campo. Responda à pergunta: onde esta venda está?
-Transcrição complementar: {text or '(use o áudio como fonte)'}
+        if audio_bytes:
+            audio_transcript = await _transcribe_groq(
+                audio_bytes,
+                audio_filename,
+                audio_type,
+            )
+            text = f"{text}\n\nTranscrição do áudio:\n{audio_transcript}".strip()
+
+        prompt = f"""Analise esta ligação comercial como um professor de campo.
+Responda à pergunta: onde esta venda está?
+
+Transcrição:
+{text}
 
 Retorne exatamente este JSON:
 {{
@@ -247,26 +352,47 @@ Retorne exatamente este JSON:
   "suggested_script": "o que o vendedor pode dizer ou perguntar no próximo contato"
 }}
 Não invente fatos ausentes. Use listas vazias quando não houver evidência."""
-        data = _json_from_text(await _ask_gemini(prompt, attachment))
+
+        data = _json_from_text(await _ask_groq(prompt))
         result = CallAnalysis(
             **data,
             user_id=current_user.id,
             contact=contact_label,
-            analyzed_by="Gemini 3.1 Pro Preview",
+            analyzed_by="Groq",
             used_fallback=False,
         )
-        first_blind_spot = result.blind_spots[0] if result.blind_spots else "Nenhum ponto cego evidente nesta conversa."
-        await _save_history(
-            current_user.id, "call", contact_label, result.diagnosis, first_blind_spot, result.next_action, result.id
+
+        first_blind_spot = (
+            result.blind_spots[0]
+            if result.blind_spots
+            else "Nenhum ponto cego evidente nesta conversa."
         )
-        await finish_ai_usage(usage_id, "success", int((time.monotonic() - started) * 1000))
+        await _save_history(
+            current_user.id,
+            "call",
+            contact_label,
+            result.diagnosis,
+            first_blind_spot,
+            result.next_action,
+            result.id,
+        )
+        await finish_ai_usage(
+            usage_id,
+            "success",
+            int((time.monotonic() - started) * 1000),
+        )
         return result
+
     except HTTPException:
         raise
     except Exception as exc:
-        logger.warning("CLARITY call AI fallback (%s)", type(exc).__name__)
-        await finish_ai_usage(usage_id, "fallback", int((time.monotonic() - started) * 1000))
+        logger.warning(
+            "CLARITY call AI fallback (%s)",
+            type(exc).__name__,
+        )
+        await finish_ai_usage(
+            usage_id,
+            "fallback",
+            int((time.monotonic() - started) * 1000),
+        )
         return _call_fallback(current_user.id, contact_label)
-    finally:
-        if temp_path:
-            Path(temp_path).unlink(missing_ok=True)
