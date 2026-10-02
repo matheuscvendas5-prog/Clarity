@@ -171,7 +171,7 @@ def _whatsapp_fallback(user_id: str, contact: str) -> WhatsAppAnalysis:
         next_action="Pergunte qual é a principal dúvida ou trava antes de enviar uma nova proposta.",
         suggested_messages=["Quero garantir que eu entendi bem: o que mais pesa para você decidir o próximo passo agora?"],
         analyzed_by="Orientação local — IA indisponível",
-                used_fallback=True,
+        used_fallback=True,
     )
 
 
@@ -194,7 +194,6 @@ def _call_fallback(user_id: str, contact: str) -> CallAnalysis:
         analyzed_by="Orientação local — IA indisponível",
         used_fallback=True,
     )
-
 
 
 @router.post("/whatsapp", response_model=WhatsAppAnalysis)
