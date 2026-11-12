@@ -1,20 +1,51 @@
-"""Shared Mongo handle — import `client`/`db` from here (server.py, routers, seed.py)."""
+"""Shared Mongo handle — import `client`/`db` from here (server.py, routers).
+
+Se MONGO_URL faltar ou for inválida, o servidor continua de pé: o erro aparece no log e as
+rotas que usam o banco respondem 503 com uma mensagem clara, em vez de o app inteiro quebrar.
+"""
 
 import logging
 import os
 from pathlib import Path
 
 from dotenv import load_dotenv
+from fastapi import HTTPException
 from motor.motor_asyncio import AsyncIOMotorClient
 from pymongo import ASCENDING, DESCENDING, IndexModel
 
 load_dotenv(Path(__file__).parent.parent / ".env")
 
-mongo_url = os.environ["MONGO_URL"]
-client = AsyncIOMotorClient(mongo_url)
-db = client[os.environ["DB_NAME"]]
-
 logger = logging.getLogger(__name__)
+
+DB_UNAVAILABLE_DETAIL = "Banco de dados não configurado no servidor (MONGO_URL). Avise o administrador."
+
+
+class _UnconfiguredDatabase:
+    """Stand-in for the Motor database when MONGO_URL is missing: any use raises a 503."""
+
+    def __getattr__(self, name: str):
+        raise HTTPException(status_code=503, detail=DB_UNAVAILABLE_DETAIL)
+
+    def __getitem__(self, name: str):
+        raise HTTPException(status_code=503, detail=DB_UNAVAILABLE_DETAIL)
+
+
+def _connect():
+    mongo_url = os.environ.get("MONGO_URL", "").strip()
+    db_name = os.environ.get("DB_NAME", "").strip() or "clarity"
+    if not mongo_url:
+        logger.error("MONGO_URL não configurada: rotas que usam o banco vão responder 503.")
+        return None, _UnconfiguredDatabase()
+    try:
+        mongo_client = AsyncIOMotorClient(mongo_url, serverSelectionTimeoutMS=10_000)
+    except Exception as exc:  # e.g. pymongo InvalidURI — never log the URL itself (it holds the password)
+        logger.error("MONGO_URL inválida (%s). Confira o formato mongodb+srv://usuario:senha@host/...", type(exc).__name__)
+        return None, _UnconfiguredDatabase()
+    return mongo_client, mongo_client[db_name]
+
+
+client, db = _connect()
+db_configured = client is not None
 
 # One entry per collection: every field a route filters, sorts, or dedupes on. Applied by ensure_indexes() at startup.
 INDEXES: dict[str, list[IndexModel]] = {
@@ -59,6 +90,8 @@ INDEXES: dict[str, list[IndexModel]] = {
 
 
 async def ensure_indexes() -> None:
+    if not db_configured:
+        return
     for collection, models in INDEXES.items():
         for model in models:  # one at a time so a bad spec skips only itself
             try:

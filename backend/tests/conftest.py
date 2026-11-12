@@ -49,12 +49,16 @@ async def aclient():
 import time as _time
 
 
-PILOT_INVITE_CODE = os.environ.get("PILOT_INVITE_CODE", "CLARITY-PILOTO-9K7M")
+# The invite code comes ONLY from the environment (never hardcode it here).
+# It must match the PILOT_INVITE_CODE the backend under test was started with.
+PILOT_INVITE_CODE = os.environ.get("PILOT_INVITE_CODE", "").strip()
 
 
 def signup_new_client(prefix: str = "fixture") -> httpx.Client:
     """Signs up a brand-new tscheck user (with valid pilot invite code) and
     returns a Client carrying its session cookie."""
+    if not PILOT_INVITE_CODE:
+        pytest.skip("PILOT_INVITE_CODE não definida no ambiente — teste que precisa de cadastro foi pulado.")
     email = f"tscheck-{prefix}-{int(_time.time() * 1000)}-{os.urandom(3).hex()}@example.com"
     session_client = httpx.Client(base_url=API_URL, timeout=90.0)
     response = session_client.post(

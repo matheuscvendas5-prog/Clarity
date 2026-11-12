@@ -92,3 +92,6 @@ android-sdk/
 credentials.json
 *.key
 .credentials
+
+# O exemplo de variáveis (sem valores reais) pode ir para o GitHub
+!.env.example

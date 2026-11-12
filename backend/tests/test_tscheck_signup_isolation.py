@@ -12,6 +12,8 @@ from tests.conftest import API_URL, PILOT_INVITE_CODE, signup_new_client
 
 
 def test_signup_rejects_invalid_invite_code(client: httpx.Client):
+    if not PILOT_INVITE_CODE:
+        pytest.skip("PILOT_INVITE_CODE não definida no ambiente — teste que precisa de cadastro foi pulado.")
     email = f"tscheck-badinvite-{__import__('time').time_ns()}@example.com"
     response = client.post(
         "/auth/signup",
