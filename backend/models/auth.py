@@ -1,4 +1,5 @@
 from datetime import datetime
+from typing import Literal
 
 from pydantic import BaseModel, EmailStr, Field
 
@@ -18,6 +19,12 @@ class UserPublic(BaseModel):
     email: EmailStr
     name: str
     created_at: datetime
+    role: Literal["user", "admin"] = "user"
+    share_analyses_with_admin: bool = False
+
+
+class UserSettings(BaseModel):
+    share_analyses_with_admin: bool = False
 
 
 class AuthResponse(BaseModel):

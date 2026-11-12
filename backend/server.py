@@ -23,7 +23,7 @@ log_config_status()
 
 # MongoDB connection (never crashes on missing config — see lib/db.py)
 from lib.db import client, ensure_indexes
-from routers import analysis, auth, dashboard, history, logs, tasks
+from routers import admin, analysis, auth, dashboard, feedback, history, logs, tasks
 
 
 # Startup runs before the yield, shutdown after it. Add your own setup/teardown here.
@@ -60,6 +60,8 @@ api_router.include_router(tasks.router)
 api_router.include_router(analysis.router)
 api_router.include_router(auth.router)
 api_router.include_router(history.router)
+api_router.include_router(feedback.router)
+api_router.include_router(admin.router)
 
 app.add_middleware(
     CORSMiddleware,

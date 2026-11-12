@@ -13,28 +13,25 @@ from lib.auth import (
     create_session,
     get_current_user,
     hash_password,
+    public_user,
     resolve_current_user,
     verify_password,
 )
 from lib.db import db
 from lib.rate_limit import enforce_auth_rate_limit
-from models.auth import AuthResponse, LoginRequest, SessionStatus, SignupRequest, UserPublic
+from lib.config import role_for_email
+from models.auth import AuthResponse, LoginRequest, SessionStatus, SignupRequest, UserPublic, UserSettings
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
 
-def _user_public(document: dict) -> UserPublic:
-    return UserPublic(
-        id=document["id"],
-        email=document["email"],
-        name=document.get("name", ""),
-        created_at=document["created_at"],
-    )
-
-
 async def _create_auth_response(document: dict, request: Request, response: Response) -> AuthResponse:
     await create_session(request, response, document["id"])
-    return AuthResponse(user=_user_public(document))
+    await db.users.update_one(
+        {"id": document["id"]},
+        {"$set": {"last_seen_at": datetime.utcnow(), "role": role_for_email(document["email"])}},
+    )
+    return AuthResponse(user=public_user(document))
 
 
 @router.post("/signup", response_model=AuthResponse, status_code=status.HTTP_201_CREATED)
@@ -50,6 +47,8 @@ async def signup(input: SignupRequest, request: Request, response: Response):
         "name": input.name.strip() or email.split("@", 1)[0],
         "password_hash": hash_password(input.password),
         "created_at": datetime.utcnow(),
+        "role": role_for_email(email),
+        "share_analyses_with_admin": False,  # privacy: off until the user turns it on
     }
     try:
         await db.users.insert_one(user)
@@ -78,6 +77,20 @@ async def login(input: LoginRequest, request: Request, response: Response):
 @router.get("/me", response_model=UserPublic)
 async def me(current_user: UserPublic = Depends(get_current_user)):
     return current_user
+
+
+@router.get("/settings", response_model=UserSettings)
+async def get_settings(current_user: UserPublic = Depends(get_current_user)):
+    return UserSettings(share_analyses_with_admin=current_user.share_analyses_with_admin)
+
+
+@router.patch("/settings", response_model=UserSettings)
+async def update_settings(input: UserSettings, current_user: UserPublic = Depends(get_current_user)):
+    await db.users.update_one(
+        {"id": current_user.id},
+        {"$set": {"share_analyses_with_admin": input.share_analyses_with_admin}},
+    )
+    return input
 
 
 @router.get("/session", response_model=SessionStatus)

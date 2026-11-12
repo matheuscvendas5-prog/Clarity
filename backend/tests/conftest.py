@@ -81,3 +81,31 @@ def authenticated_client():
     session_client = signup_new_client("fixture")
     yield session_client
     session_client.close()
+
+
+# Admin panel tests: the backend under test must run with the same ADMIN_EMAIL.
+# TEST_ADMIN_PASSWORD is the password of that admin account in the TEST database only.
+ADMIN_EMAIL = os.environ.get("ADMIN_EMAIL", "").split(",")[0].strip().lower()
+TEST_ADMIN_PASSWORD = os.environ.get("TEST_ADMIN_PASSWORD", "")
+
+
+def admin_session_client() -> httpx.Client:
+    """Client logged in as the admin (signs the account up on first use, logs in afterwards)."""
+    if not (ADMIN_EMAIL and TEST_ADMIN_PASSWORD and PILOT_INVITE_CODE):
+        pytest.skip("ADMIN_EMAIL, TEST_ADMIN_PASSWORD e PILOT_INVITE_CODE são necessárias para os testes do painel admin.")
+    session_client = httpx.Client(base_url=API_URL, timeout=90.0)
+    response = session_client.post(
+        "/auth/signup",
+        json={"name": "TSCheck Admin", "email": ADMIN_EMAIL, "password": TEST_ADMIN_PASSWORD, "invite_code": PILOT_INVITE_CODE},
+    )
+    if response.status_code == 409:  # already registered on a previous run
+        response = session_client.post("/auth/login", json={"email": ADMIN_EMAIL, "password": TEST_ADMIN_PASSWORD})
+    assert response.status_code in (200, 201), response.text
+    return session_client
+
+
+@pytest.fixture
+def admin_client():
+    session_client = admin_session_client()
+    yield session_client
+    session_client.close()

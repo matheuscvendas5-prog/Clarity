@@ -6,11 +6,13 @@ from datetime import datetime, timedelta
 from fastapi import Depends, HTTPException, Request, Response, status
 from passlib.context import CryptContext
 
+from lib.config import role_for_email
 from lib.db import db
 from models.auth import UserPublic
 
 SESSION_COOKIE = "clarity_session"
 DEFAULT_SESSION_MAX_AGE = 7 * 24 * 60 * 60
+LAST_SEEN_WRITE_INTERVAL = timedelta(minutes=5)  # at most one "last access" write per user per 5 min
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
 
@@ -44,13 +46,31 @@ def _cookie_secure(request: Request) -> bool:
     return os.environ.get("COOKIE_SECURE", "true").lower() == "true"
 
 
-def _public_user(document: dict) -> UserPublic:
+def public_user(document: dict) -> UserPublic:
+    # role always comes from ADMIN_EMAIL (env), never from what is stored: removing an
+    # e-mail from the variable revokes admin access immediately.
     return UserPublic(
         id=document["id"],
         email=document["email"],
         name=document.get("name", ""),
         created_at=document["created_at"],
+        role=role_for_email(document["email"]),
+        share_analyses_with_admin=bool(document.get("share_analyses_with_admin", False)),
     )
+
+
+async def _touch_user(document: dict) -> None:
+    """Keeps `last_seen_at` (throttled) and the stored `role` in sync. Best effort."""
+    now = utcnow_naive()
+    changes: dict = {}
+    last_seen = document.get("last_seen_at")
+    if not last_seen or now - last_seen >= LAST_SEEN_WRITE_INTERVAL:
+        changes["last_seen_at"] = now
+    role = role_for_email(document["email"])
+    if document.get("role") != role:
+        changes["role"] = role
+    if changes:
+        await db.users.update_one({"id": document["id"]}, {"$set": changes})
 
 
 async def create_session(request: Request, response: Response, user_id: str) -> None:
@@ -96,13 +116,22 @@ async def resolve_current_user(request: Request) -> UserPublic | None:
     user = await db.users.find_one({"id": session["user_id"]})
     if not user:
         return None
-    return _public_user(user)
+    await _touch_user(user)
+    return public_user(user)
 
 
 async def get_current_user(request: Request) -> UserPublic:
     user = await resolve_current_user(request)
     if not user:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Autenticação necessária")
+    return user
+
+
+async def require_admin(request: Request) -> UserPublic:
+    """Backend gate for every /api/admin route: 401 without session, 403 for regular users."""
+    user = await get_current_user(request)
+    if user.role != "admin":
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Acesso restrito ao administrador")
     return user
 
 
