@@ -1,7 +1,7 @@
 """Criterion: Fallback, uploads e abuso.
 
 Invalid image/audio formats or oversized payloads are rejected with a 4xx before
-any AI call is attempted (fast, no Gemini latency). Fallback responses (when the
+any AI call is attempted (fast, no AI latency). Fallback responses (when the
 AI genuinely fails) are explicitly marked used_fallback=true / "sem IA" and are
 never persisted to history — covered by the whatsapp/call real-AI test files.
 """

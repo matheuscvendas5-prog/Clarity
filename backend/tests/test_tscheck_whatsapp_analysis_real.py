@@ -1,8 +1,8 @@
 """Criterion: Análise WhatsApp real.
 
-A single Gemini call analyzes a WhatsApp conversation (text) and returns diagnosis,
+A single Groq call analyzes a WhatsApp conversation (text) and returns diagnosis,
 interest+reason, blocker, blind spot, next action and suggested messages. A real
-call returns used_fallback=false with the Gemini model name, and persists exactly
+call returns used_fallback=false with the Groq model name, and persists exactly
 one ai_usage record plus one minimal history entry.
 """
 
@@ -32,7 +32,7 @@ def test_whatsapp_analysis_real_ai_call():
         assert isinstance(body["suggested_messages"], list)
 
         if body["used_fallback"] is False:
-            assert "gemini" in body["analyzed_by"].lower()
+            assert "groq" in body["analyzed_by"].lower()
         else:
             assert "sem ia" in body["analyzed_by"].lower() or "indispon" in body["analyzed_by"].lower()
 

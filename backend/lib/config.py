@@ -1,0 +1,41 @@
+"""Checagem das variáveis de ambiente.
+
+Nunca derruba o servidor: só escreve no log o que está faltando, com uma dica de onde configurar.
+Os valores nunca são impressos — só os nomes.
+"""
+
+import logging
+import os
+
+logger = logging.getLogger("clarity.config")
+
+# nome -> para que serve (aparece no log quando faltar)
+REQUIRED_VARS: dict[str, str] = {
+    "MONGO_URL": "conexão com o MongoDB (login, histórico)",
+    "GROQ_API_KEY": "análise de conversas com IA (sem ela, só a orientação de contingência)",
+    "PILOT_INVITE_CODE": "código de convite exigido no cadastro (sem ele, ninguém consegue se cadastrar)",
+}
+
+DEFAULT_GROQ_MODEL = "qwen/qwen3.8-27b"
+
+
+def groq_model() -> str:
+    """Groq model used for analyses (env GROQ_MODEL, with a default)."""
+    return os.environ.get("GROQ_MODEL", "").strip() or DEFAULT_GROQ_MODEL
+
+
+HINT = "Configure em Vercel → Project → Settings → Environment Variables (ou no arquivo backend/.env em local). Veja .env.example."
+
+
+def missing_vars() -> list[str]:
+    return [name for name in REQUIRED_VARS if not os.environ.get(name, "").strip()]
+
+
+def log_config_status() -> None:
+    missing = missing_vars()
+    for name in missing:
+        logger.error("Variável %s não configurada — necessária para %s. %s", name, REQUIRED_VARS[name], HINT)
+    if not os.environ.get("DB_NAME", "").strip():
+        logger.warning("Variável DB_NAME não configurada — usando o nome padrão 'clarity'.")
+    if not missing:
+        logger.info("Configuração OK: todas as variáveis obrigatórias estão definidas.")

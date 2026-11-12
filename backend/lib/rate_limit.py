@@ -5,6 +5,7 @@ from datetime import datetime, timedelta
 
 from fastapi import HTTPException
 
+from lib.config import groq_model
 from lib.db import db
 
 
@@ -46,7 +47,7 @@ async def begin_ai_usage(user_id: str, analysis_type: str, input_bytes: int) -> 
             "id": usage_id,
             "user_id": user_id,
             "analysis_type": analysis_type,
-            "model": "gemini-3.1-pro-preview",
+            "model": groq_model(),
             "input_bytes": input_bytes,
             "ai_calls": 1,
             "status": "started",

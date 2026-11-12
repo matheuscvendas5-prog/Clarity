@@ -1,9 +1,9 @@
 """Criterion: Análise de ligação real.
 
-A single Gemini call analyzes a call transcript and returns diagnosis, interest,
+A single Groq call analyzes a call transcript and returns diagnosis, interest,
 needs, objections, missing questions, strengths, blind spots, loss risk, next
 action and suggested script. A real call marks used_fallback=false with the
-Gemini model, persists exactly one ai_usage record and a minimal history entry.
+Groq model, persists exactly one ai_usage record and a minimal history entry.
 """
 
 from tests.conftest import signup_new_client
@@ -34,7 +34,7 @@ def test_call_analysis_real_ai_call():
         assert isinstance(body["blind_spots"], list)
 
         if body["used_fallback"] is False:
-            assert "gemini" in body["analyzed_by"].lower()
+            assert "groq" in body["analyzed_by"].lower()
         else:
             assert "sem ia" in body["analyzed_by"].lower() or "indispon" in body["analyzed_by"].lower()
 

@@ -12,6 +12,7 @@ import httpx
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 
 from lib.auth import get_current_user
+from lib.config import groq_model
 from lib.db import db
 from lib.rate_limit import begin_ai_usage, finish_ai_usage
 from models.analyses import AnalysisHistory, CallAnalysis, WhatsAppAnalysis
@@ -19,7 +20,6 @@ from models.auth import UserPublic
 
 router = APIRouter(prefix="/analysis", tags=["analysis"])
 logger = logging.getLogger(__name__)
-MODEL_NAME = "gemini-3.1-pro-preview"
 ALLOWED_IMAGE_TYPES = {"image/jpeg", "image/png", "image/webp"}
 ALLOWED_AUDIO_TYPES = {"audio/mpeg", "audio/mp3", "audio/wav", "audio/x-wav", "audio/mp4", "audio/m4a", "audio/x-m4a"}
 
@@ -43,7 +43,7 @@ async def _ask_groq(prompt: str, image_data_url: str | None = None) -> str:
         ]
 
     payload = {
-        "model": "qwen/qwen3.8-27b",
+        "model": groq_model(),
         "messages": [
             {
                 "role": "system",

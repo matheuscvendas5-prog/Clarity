@@ -11,8 +11,18 @@ from pathlib import Path
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
 
-# MongoDB connection
-from lib.db import client, db, ensure_indexes
+# Logging first, so config problems are visible in the Vercel logs.
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+)
+logger = logging.getLogger(__name__)
+
+from lib.config import log_config_status, missing_vars
+log_config_status()
+
+# MongoDB connection (never crashes on missing config — see lib/db.py)
+from lib.db import client, ensure_indexes
 from routers import analysis, auth, dashboard, history, logs, tasks
 
 
@@ -21,7 +31,8 @@ from routers import analysis, auth, dashboard, history, logs, tasks
 async def lifespan(app: FastAPI):
     app.state.index_task = asyncio.create_task(ensure_indexes())  # background: a big index build must not block boot
     yield
-    client.close()
+    if client is not None:
+        client.close()
 
 
 # Create the main app without a prefix
@@ -36,6 +47,13 @@ api_router = APIRouter(prefix="/api")
 async def root():
     return {"message": "Hello World"}
 
+
+@api_router.get("/health")
+async def health():
+    """Shows which required env vars are missing (names only, never values)."""
+    missing = missing_vars()
+    return {"status": "ok" if not missing else "missing_config", "missing_env_vars": missing}
+
 api_router.include_router(dashboard.router)
 api_router.include_router(logs.router)
 api_router.include_router(tasks.router)
@@ -46,17 +64,10 @@ api_router.include_router(history.router)
 app.add_middleware(
     CORSMiddleware,
     allow_credentials=True,
-    allow_origins=os.environ.get('CORS_ORIGINS', '*').split(','),
+    allow_origins=[origin.strip() for origin in os.environ.get('CORS_ORIGINS', '*').split(',') if origin.strip()],
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
-# Configure logging
-logging.basicConfig(
-    level=logging.INFO,
-    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
-)
-logger = logging.getLogger(__name__)
 
 # Include the router in the main app as the final statement so every route is served.
 app.include_router(api_router)
