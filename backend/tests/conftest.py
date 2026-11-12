@@ -68,6 +68,7 @@ def signup_new_client(prefix: str = "fixture") -> httpx.Client:
             "email": email,
             "password": "SenhaSeguraFixture123",
             "invite_code": PILOT_INVITE_CODE,
+            "accepted_privacy": True,
         },
     )
     assert response.status_code == 201, response.text
@@ -96,7 +97,7 @@ def admin_session_client() -> httpx.Client:
     session_client = httpx.Client(base_url=API_URL, timeout=90.0)
     response = session_client.post(
         "/auth/signup",
-        json={"name": "TSCheck Admin", "email": ADMIN_EMAIL, "password": TEST_ADMIN_PASSWORD, "invite_code": PILOT_INVITE_CODE},
+        json={"name": "TSCheck Admin", "email": ADMIN_EMAIL, "password": TEST_ADMIN_PASSWORD, "invite_code": PILOT_INVITE_CODE, "accepted_privacy": True},
     )
     if response.status_code == 409:  # already registered on a previous run
         response = session_client.post("/auth/login", json={"email": ADMIN_EMAIL, "password": TEST_ADMIN_PASSWORD})

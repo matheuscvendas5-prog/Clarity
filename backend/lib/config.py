@@ -34,6 +34,12 @@ def role_for_email(email: str) -> str:
     return "admin" if email.strip().lower() in admin_emails() else "user"
 
 
+def support_whatsapp_url() -> str | None:
+    """wa.me link built from SUPPORT_WHATSAPP (digits only, with country code). None when not set."""
+    digits = "".join(ch for ch in os.environ.get("SUPPORT_WHATSAPP", "") if ch.isdigit())
+    return f"https://wa.me/{digits}" if len(digits) >= 8 else None
+
+
 HINT = "Configure em Vercel → Project → Settings → Environment Variables (ou no arquivo backend/.env em local). Veja .env.example."
 
 

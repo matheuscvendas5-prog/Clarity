@@ -21,7 +21,20 @@ from models.auth import UserPublic
 router = APIRouter(prefix="/analysis", tags=["analysis"])
 logger = logging.getLogger(__name__)
 ALLOWED_IMAGE_TYPES = {"image/jpeg", "image/png", "image/webp"}
-ALLOWED_AUDIO_TYPES = {"audio/mpeg", "audio/mp3", "audio/wav", "audio/x-wav", "audio/mp4", "audio/m4a", "audio/x-m4a"}
+ALLOWED_AUDIO_TYPES = {
+    "audio/mpeg", "audio/mp3", "audio/wav", "audio/x-wav", "audio/mp4", "audio/m4a", "audio/x-m4a",
+    "audio/ogg", "audio/opus", "application/ogg",  # WhatsApp voice notes (.ogg / .opus)
+}
+OGG_TYPES = {"audio/ogg", "audio/opus", "application/ogg"}
+# Phones often send no usable MIME type for voice notes; fall back to the file extension.
+AUDIO_TYPE_BY_EXTENSION = {".ogg": "audio/ogg", ".opus": "audio/ogg", ".oga": "audio/ogg", ".mp3": "audio/mpeg", ".m4a": "audio/mp4", ".wav": "audio/wav"}
+# Vercel refuses request bodies above ~4.5 MB, so uploads default to 4 MB.
+DEFAULT_MAX_AUDIO_BYTES = "4194304"
+DEFAULT_MAX_IMAGE_BYTES = "4194304"
+
+
+def max_audio_bytes() -> int:
+    return int(os.environ.get("MAX_AUDIO_UPLOAD_BYTES", DEFAULT_MAX_AUDIO_BYTES))
 
 
 
@@ -93,6 +106,13 @@ async def _ask_groq(prompt: str, image_data_url: str | None = None) -> str:
 
     return answer.strip()
 
+def _groq_audio_filename(filename: str, audio_type: str) -> str:
+    """Groq picks the decoder from the extension; WhatsApp .opus voice notes are Ogg files."""
+    if audio_type in OGG_TYPES:
+        return f"{Path(filename).stem or 'audio'}.ogg"
+    return filename
+
+
 async def _transcribe_groq(audio_bytes: bytes, filename: str, audio_type: str) -> str:
     key = os.environ.get("GROQ_API_KEY", "")
     if not key:
@@ -107,7 +127,7 @@ async def _transcribe_groq(audio_bytes: bytes, filename: str, audio_type: str) -
                 "language": "pt",
                 "response_format": "json",
             },
-            files={"file": (filename, audio_bytes, audio_type)},
+            files={"file": (_groq_audio_filename(filename, audio_type), audio_bytes, audio_type)},
         )
         response.raise_for_status()
         result = response.json()
@@ -155,6 +175,8 @@ def _valid_file_signature(content: bytes, content_type: str) -> bool:
         return content.startswith(b"\xff\xd8\xff")
     if content_type == "image/webp":
         return content.startswith(b"RIFF") and content[8:12] == b"WEBP"
+    if content_type in OGG_TYPES:
+        return content.startswith(b"OggS")
     if content_type in {"audio/wav", "audio/x-wav"}:
         return content.startswith(b"RIFF") and content[8:12] == b"WAVE"
     if content_type in {"audio/mp4", "audio/m4a", "audio/x-m4a"}:
@@ -165,7 +187,9 @@ def _valid_file_signature(content: bytes, content_type: str) -> bool:
 
 
 async def _read_validated_upload(upload: UploadFile, allowed: set[str], max_bytes: int, label: str) -> tuple[bytes, str]:
-    content_type = (upload.content_type or "").split(";", 1)[0].lower()
+    content_type = (upload.content_type or "").split(";", 1)[0].strip().lower()
+    if allowed is ALLOWED_AUDIO_TYPES and content_type not in allowed:
+        content_type = AUDIO_TYPE_BY_EXTENSION.get(Path(upload.filename or "").suffix.lower(), content_type)
     if content_type not in allowed:
         raise HTTPException(status_code=415, detail=f"Formato de {label} não suportado")
     content = await upload.read(max_bytes + 1)
@@ -242,7 +266,7 @@ async def analyze_whatsapp(
         image_bytes, image_type = await _read_validated_upload(
             image,
             ALLOWED_IMAGE_TYPES,
-            int(os.environ.get("MAX_IMAGE_UPLOAD_BYTES", "5242880")),
+            int(os.environ.get("MAX_IMAGE_UPLOAD_BYTES", DEFAULT_MAX_IMAGE_BYTES)),
             "imagem",
         )
         encoded_image = base64.b64encode(image_bytes).decode("utf-8")
@@ -333,7 +357,7 @@ async def analyze_call(
         audio_bytes, audio_type = await _read_validated_upload(
             audio,
             ALLOWED_AUDIO_TYPES,
-            int(os.environ.get("MAX_AUDIO_UPLOAD_BYTES", "20971520")),
+            max_audio_bytes(),
             "áudio",
         )
         audio_filename = Path(audio.filename).name or audio_filename

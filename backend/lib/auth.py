@@ -1,4 +1,5 @@
 import hashlib
+import logging
 import os
 import secrets
 from datetime import datetime, timedelta
@@ -6,7 +7,7 @@ from datetime import datetime, timedelta
 from fastapi import Depends, HTTPException, Request, Response, status
 from passlib.context import CryptContext
 
-from lib.config import role_for_email
+from lib.config import admin_emails, role_for_email
 from lib.db import db
 from models.auth import UserPublic
 
@@ -14,6 +15,11 @@ SESSION_COOKIE = "clarity_session"
 DEFAULT_SESSION_MAX_AGE = 7 * 24 * 60 * 60
 LAST_SEEN_WRITE_INTERVAL = timedelta(minutes=5)  # at most one "last access" write per user per 5 min
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+logger = logging.getLogger(__name__)
+# No look-alike characters (0/O, 1/l/I) so a temporary password can be read out loud or typed from a screenshot.
+TEMP_PASSWORD_ALPHABET = "abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+TEMP_PASSWORD_LENGTH = 10
+MUST_CHANGE_PASSWORD_DETAIL = "Crie uma nova senha para continuar"
 
 
 def utcnow_naive() -> datetime:
@@ -56,7 +62,25 @@ def public_user(document: dict) -> UserPublic:
         created_at=document["created_at"],
         role=role_for_email(document["email"]),
         share_analyses_with_admin=bool(document.get("share_analyses_with_admin", False)),
+        must_change_password=bool(document.get("must_change_password", False)),
     )
+
+
+def generate_temp_password() -> str:
+    return "".join(secrets.choice(TEMP_PASSWORD_ALPHABET) for _ in range(TEMP_PASSWORD_LENGTH))
+
+
+async def end_user_sessions(user_id: str) -> None:
+    await db.sessions.delete_many({"user_id": user_id})
+
+
+async def set_temporary_password(user_id: str, password: str) -> None:
+    """Replaces the password (bcrypt only), logs the user out everywhere and forces a new password at next login."""
+    await db.users.update_one(
+        {"id": user_id},
+        {"$set": {"password_hash": hash_password(password), "must_change_password": True}},
+    )
+    await end_user_sessions(user_id)
 
 
 async def _touch_user(document: dict) -> None:
@@ -120,10 +144,19 @@ async def resolve_current_user(request: Request) -> UserPublic | None:
     return public_user(user)
 
 
-async def get_current_user(request: Request) -> UserPublic:
+async def get_session_user(request: Request) -> UserPublic:
+    """Logged-in user, even while a password change is pending. Only for /auth/me and /auth/change-password."""
     user = await resolve_current_user(request)
     if not user:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Autenticação necessária")
+    return user
+
+
+async def get_current_user(request: Request) -> UserPublic:
+    """Logged-in user for every data route. Blocked (403) until a temporary password is replaced."""
+    user = await get_session_user(request)
+    if user.must_change_password:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=MUST_CHANGE_PASSWORD_DETAIL)
     return user
 
 
@@ -133,6 +166,50 @@ async def require_admin(request: Request) -> UserPublic:
     if user.role != "admin":
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Acesso restrito ao administrador")
     return user
+
+
+_admin_reset_checked = False
+
+
+async def apply_admin_reset(force_check: bool = False) -> bool:
+    """Emergency reset: if ADMIN_RESET_PASSWORD is set, the first ADMIN_EMAIL account gets that
+    password, loses its sessions and must create a new password at next login.
+
+    Runs at startup AND before each login (serverless platforms start the app many times), so it is
+    applied only ONCE per distinct value: a bcrypt hash of the applied value is kept as a marker.
+    Never logs the password. Returns True when a reset was applied now.
+    """
+    global _admin_reset_checked
+    if _admin_reset_checked and not force_check:
+        return False
+    value = os.environ.get("ADMIN_RESET_PASSWORD", "")
+    primary = os.environ.get("ADMIN_EMAIL", "").split(",")[0].strip().lower()
+    if not value or not primary or primary not in admin_emails():
+        _admin_reset_checked = True
+        return False
+    if len(value) < 8:
+        logger.error("ADMIN_RESET_PASSWORD ignorada: precisa ter pelo menos 8 caracteres.")
+        _admin_reset_checked = True
+        return False
+
+    marker = await db.auth_migrations.find_one({"name": "admin_reset_password"})
+    if marker and marker.get("email") == primary and verify_password(value, marker.get("value_hash", "")):
+        _admin_reset_checked = True  # this value was already used: do nothing
+        return False
+    user = await db.users.find_one({"email": primary})
+    if not user:
+        logger.warning("ADMIN_RESET_PASSWORD definida, mas a conta do ADMIN_EMAIL ainda não existe.")
+        return False  # check again later: the account may be created afterwards
+
+    await set_temporary_password(user["id"], value)
+    await db.auth_migrations.update_one(
+        {"name": "admin_reset_password"},
+        {"$set": {"email": primary, "value_hash": hash_password(value), "applied_at": utcnow_naive()}},
+        upsert=True,
+    )
+    logger.warning("senha do admin redefinida")
+    _admin_reset_checked = True
+    return True
 
 
 async def claim_legacy_data(user_id: str) -> None:

@@ -3,11 +3,10 @@
 ## O que faz
 CLARITY é um copiloto comercial que transforma conversas em diagnóstico, ponto cego e próxima ação. O fluxo central é conversa → clareza → próxima ação → follow-up; não é um CRM.
 
-## Foco do MVP
-O vendedor cola uma conversa de WhatsApp (texto e/ou print) e recebe diagnóstico, ponto cego e próxima ação.
-Telas visíveis: **Login/Cadastro**, **Análise de WhatsApp** (tela inicial) e **Minhas análises**.
+## Foco do produto (Fase 1)
+Telas visíveis: Login/Cadastro, WhatsApp (tela inicial), Áudio do WhatsApp, Ligação, Revisar antes de enviar, Reativar lead, Minhas análises, Configurações, `/privacidade` (pública) e `/admin` (só admin).
 
-Escondidas da interface (código mantido no frontend e rotas mantidas no backend): visão geral com KPIs, registro rápido de vendas, análise de ligação, agenda/próximas ações e relatório da semana. Reativar: `SHOW_EXTRA_FEATURES = true` em `frontend/src/pages/Clarity.tsx`. Com o flag desligado, o frontend não chama `/api/dashboard` nem `/api/tasks`; o botão "Salvar como próxima ação" vira "Copiar próxima ação".
+Escondidas da interface (código mantido no frontend e rotas mantidas no backend): visão geral com KPIs, registro rápido de vendas, agenda/próximas ações e relatório da semana. Reativar: `SHOW_EXTRA_FEATURES = true` em `frontend/src/pages/Clarity.tsx`. Com o flag desligado, o frontend não chama `/api/dashboard` nem `/api/tasks`; o botão "Salvar como próxima ação" vira "Copiar próxima ação".
 
 ## Dados
 - `sales_logs`: ligação ou venda, contato, valor, observações, data do servidor.
@@ -34,6 +33,36 @@ Visíveis no MVP: 4 (follow-up de WhatsApp) e 6 (Minhas análises). Os demais es
 - `GET/PATCH /api/auth/settings` controla `share_analyses_with_admin`; a tela Configurações tem o interruptor. Desligar remove o conteúdo do painel imediatamente.
 - Frontend: página `/admin` (`pages/Admin.tsx`), link "Painel admin" só para admin, `components/FeedbackPrompt.tsx` e `components/SettingsView.tsx`.
 - Risco conhecido: não há verificação de e-mail, então a conta do `ADMIN_EMAIL` deve ser criada antes de distribuir convites.
+
+## Fase 1
+
+### Funções de análise
+Todas contam uma entrada em `ai_usage` (`analysis_type`: `whatsapp`, `call`, `review`, `reactivate`, `audio`), caem numa contingência local explicitamente marcada se a IA falhar (não salva no histórico) e aceitam o 👍/👎.
+- `POST /api/analysis/review` (`lead_message`, `draft_reply`) → `verdict`, `risks`, `missing`, `improved_message`, `recommendation`. Histórico: diagnóstico = `verdict`, ponto de atenção = primeiro item de `missing`, próxima ação = `recommendation`.
+- `POST /api/analysis/reactivate` (`conversation_text`, `contact`) → `diagnosis`, exatamente 3 `options` (`tone`, `message`) com tons diferentes, `next_action`. Frases de cobrança genérica ("conseguiu ver a proposta", "alguma novidade", "só passando para", "fico no aguardo") são proibidas no prompt e conferidas no código; se aparecerem, a resposta vira contingência.
+- `POST /api/analysis/audio` (`audio`, `contact`) → `summary`, `interest_level`, `interest_reason`, `next_action`. Transcreve com `whisper-large-v3-turbo` na Groq; a transcrição não é salva nem devolvida.
+- Áudio aceito (também na ligação): mp3, wav, m4a/mp4, ogg/opus, validado por assinatura; quando o celular não informa o tipo, vale a extensão. `.opus` é enviado à Groq como `.ogg`.
+- Limite padrão de 4 MB para áudio e imagem (`MAX_AUDIO_UPLOAD_BYTES`, `MAX_IMAGE_UPLOAD_BYTES`), porque a Vercel recusa corpos acima de ~4,5 MB.
+- Nunca são salvos: áudio, print, transcrição, conversa, mensagens do lead/rascunho, versão melhorada, opções de follow-up e mensagens sugeridas. `analyses.blind_spot` pode ser vazio (reativação e áudio).
+
+### Login e senha
+- Cadastro exige `accepted_privacy: true` (grava `privacy_accepted_at`); a tela tem "Confirmar senha", olho de mostrar/ocultar e checkbox da política. E-mail normalizado (minúsculas, sem espaços) no modelo, antes da validação.
+- `users.must_change_password`: enquanto verdadeiro, `get_current_user` responde 403 em todas as rotas de dados; só `/auth/me`, `/auth/session`, `/auth/logout` e `/auth/change-password` funcionam (`get_session_user`). O frontend mostra a tela "Crie sua nova senha".
+- `POST /api/auth/change-password`: com senha temporária pede só `new_password`; fora disso exige `current_password`. A nova senha deve ser diferente da atual; todas as sessões são encerradas e uma nova é criada.
+- `POST /api/admin/users/{id}/temp-password` (só admin): senha aleatória de 10 caracteres sem letras parecidas, salva só com bcrypt, encerra as sessões do usuário, marca `must_change_password` e devolve o valor uma única vez (`Cache-Control: no-store`).
+- Reset de emergência: `ADMIN_RESET_PASSWORD` (8+ caracteres) troca a senha do primeiro e-mail de `ADMIN_EMAIL`, encerra as sessões e marca `must_change_password`. Roda na inicialização e antes de cada login, mas só uma vez por valor: `auth_migrations` guarda `admin_reset_password` com o hash bcrypt do valor aplicado. O log diz apenas "senha do admin redefinida".
+- `GET /api/config` (público): `support_whatsapp_url` montado de `SUPPORT_WHATSAPP` (só dígitos). Usado em "Esqueci minha senha" e no pedido de exclusão em `/privacidade`.
+- `GET /api/health`: inclui `database` (`ok`/`erro`, ping com limite de 5 s); `status` é `ok`, `missing_config` ou `database_error`.
+
+### Experiência
+- PWA: `manifest.webmanifest` (ícones 192/512 e maskable), `sw.js` registrado só em produção. O service worker não guarda respostas da API; ele mostra `offline.html` quando a navegação falha e recebe o Share Target.
+- Share Target (Android/Chrome com o app instalado): o `POST /share-target` é interceptado pelo service worker, que guarda texto/arquivo no cache `clarity-share-v1` do aparelho e abre `/`. `lib/share.ts` lê uma vez e apaga (validade de 10 minutos). Áudio abre "Áudio do WhatsApp"; imagem e texto (inclusive conversa exportada `.txt`, últimos 20.000 caracteres) abrem "WhatsApp". Nada é enviado ao servidor até o usuário tocar em analisar.
+- Primeira experiência: sem análises no histórico, aparecem "Ver exemplo" (conversa fictícia fixa no frontend, sem IA, sem salvar, sem 👍/👎) e "Analisar minha primeira conversa".
+- `/privacidade`: página pública em linguagem simples. Deve ser atualizada sempre que mudar o que é salvo.
+
+### Admin
+- `overview` e `users/{id}` trazem `functions` (por função: usos, contingências, 👍, 👎, `approval_rate` em % ou nulo sem notas) e `weekly` (8 semanas, segunda a domingo, fuso `APP_TZ`).
+- Pendência conhecida: não existe botão para excluir conta; o pedido chega pelo WhatsApp do suporte e a exclusão é feita direto no banco.
 
 ## Auth e integrações
 Cadastro exige código de convite do piloto, e-mail e senha. A senha é armazenada somente com hash bcrypt; a sessão é um token opaco armazenado somente em cookie httpOnly por 7 dias, com hash do token na coleção `sessions`. O cookie é Secure no host público HTTPS e não-secure somente em localhost. Todas as rotas de dados exigem sessão e filtram por `user_id`.

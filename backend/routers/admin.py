@@ -11,9 +11,9 @@ from collections import Counter
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Response
 
-from lib.auth import require_admin
+from lib.auth import generate_temp_password, require_admin, set_temporary_password
 from lib.config import role_for_email
 from lib.db import db
 from models.admin import (
@@ -23,13 +23,56 @@ from models.admin import (
     AdminUserDetail,
     AdminUserRow,
     DayCount,
+    FunctionStat,
     NamedCount,
+    TemporaryPassword,
+    WeekCount,
 )
 
 router = APIRouter(prefix="/admin", tags=["admin"], dependencies=[Depends(require_admin)])
 
 PERIOD_DAYS = 90  # ai_usage documents expire after 90 days
-FUNCTION_LABELS = {"whatsapp": "Análise de WhatsApp", "call": "Análise de ligação"}
+FUNCTION_LABELS = {
+    "whatsapp": "Análise de WhatsApp",
+    "audio": "Áudio do WhatsApp",
+    "call": "Análise de ligação",
+    "review": "Revisar antes de enviar",
+    "reactivate": "Reativar lead que sumiu",
+}
+WEEKS_SHOWN = 8
+
+
+def _function_stats(usage: list[dict], feedback: list[dict]) -> list[FunctionStat]:
+    """Usage, fallback and 👍/👎 per function — every function is listed, most used first."""
+    stats = {key: FunctionStat(key=key, name=name) for key, name in FUNCTION_LABELS.items()}
+    for item in usage:
+        stat = stats.get(item.get("analysis_type", ""))
+        if stat:
+            stat.count += 1
+            stat.fallback += 1 if item.get("status") == "fallback" else 0
+    for item in feedback:
+        stat = stats.get(item.get("analysis_type", ""))
+        if stat:
+            if item.get("rating") == "up":
+                stat.feedback_up += 1
+            elif item.get("rating") == "down":
+                stat.feedback_down += 1
+    for stat in stats.values():
+        rated = stat.feedback_up + stat.feedback_down
+        stat.approval_rate = round(stat.feedback_up * 100 / rated) if rated else None
+    return sorted(stats.values(), key=lambda stat: stat.count, reverse=True)
+
+
+def _weekly(usage: list[dict]) -> list[WeekCount]:
+    """Analyses per week (Monday to Sunday, app timezone) for the last WEEKS_SHOWN weeks."""
+    today = datetime.now(_zone()).date()
+    this_monday = today - timedelta(days=today.weekday())
+    per_week = Counter()
+    for item in usage:
+        day = _local(item["created_at"]).date()
+        per_week[day - timedelta(days=day.weekday())] += 1
+    mondays = [this_monday - timedelta(weeks=offset) for offset in range(WEEKS_SHOWN - 1, -1, -1)]
+    return [WeekCount(week_start=monday.isoformat(), count=per_week.get(monday, 0)) for monday in mondays]
 
 
 def _zone() -> ZoneInfo:
@@ -53,6 +96,7 @@ def _user_row(user: dict, usage: list[dict], feedback: list[dict]) -> AdminUserR
         name=user.get("name", ""),
         email=user["email"],
         role=role_for_email(user["email"]),
+        must_change_password=bool(user.get("must_change_password", False)),
         created_at=user["created_at"],
         last_seen_at=user.get("last_seen_at"),
         analyses_today=sum(1 for day in days if day == today),
@@ -92,6 +136,8 @@ async def overview():
         ),
         feedback_up=sum(row.feedback_up for row in rows),
         feedback_down=sum(row.feedback_down for row in rows),
+        functions=_function_stats(usage, feedback),
+        weekly=_weekly(usage),
         users=sorted(rows, key=lambda row: row.analyses_week, reverse=True),
     )
 
@@ -117,10 +163,6 @@ async def user_detail(user_id: str):
     for item in usage:
         hours[_local(item["created_at"]).hour] += 1
 
-    functions = Counter(FUNCTION_LABELS.get(item.get("analysis_type", ""), "Outro") for item in usage)
-    if feedback:
-        functions["Avaliação (👍/👎)"] = len(feedback)
-
     errors = Counter(item.get("error_kind") or "não classificado" for item in usage if item.get("status") == "fallback")
 
     shares = bool(user.get("share_analyses_with_admin", False))
@@ -140,7 +182,8 @@ async def user_detail(user_id: str):
     return AdminUserDetail(
         user=_user_row(user, usage, feedback),
         daily=daily,
-        functions=[NamedCount(name=name, count=count) for name, count in functions.most_common()],
+        functions=_function_stats(usage, feedback),
+        weekly=_weekly(usage),
         hours=hours,
         ai_success=sum(1 for item in usage if item.get("status") == "success"),
         ai_fallback=sum(1 for item in usage if item.get("status") == "fallback"),
@@ -158,3 +201,16 @@ async def user_detail(user_id: str):
         shares_analyses=shares,
         analyses=analyses,
     )
+
+
+@router.post("/users/{user_id}/temp-password", response_model=TemporaryPassword)
+async def create_temp_password(user_id: str, response: Response):
+    """Generates a random 10-character password, stores only its bcrypt hash, ends the user's
+    sessions and forces a new password at next login. The plain value is shown only in this response."""
+    user = await db.users.find_one({"id": user_id})
+    if not user:
+        raise HTTPException(status_code=404, detail="Usuário não encontrado")
+    password = generate_temp_password()
+    await set_temporary_password(user_id, password)
+    response.headers["Cache-Control"] = "no-store"
+    return TemporaryPassword(user_id=user_id, temporary_password=password)
