@@ -1,15 +1,28 @@
 # Clarity — copiloto comercial
 
-O vendedor cola uma conversa de WhatsApp (texto e/ou print) e recebe:
+O vendedor traz uma conversa comercial e recebe diagnóstico, ponto cego e próxima ação.
 
-- **Diagnóstico** — o que está acontecendo na conversa;
-- **Ponto cego** — o que ele não está vendo;
-- **Próxima ação** — o que fazer agora (com mensagens sugeridas).
+## Funções
 
-Telas visíveis no MVP: **Login/Cadastro**, **Análise de WhatsApp**, **Minhas análises** (histórico)
-e **Configurações**. Para o administrador existe também o **Painel admin** (`/admin`).
+| Função | O que o vendedor envia | O que recebe |
+|---|---|---|
+| **WhatsApp** | Texto e/ou print da conversa | Diagnóstico, interesse, trava, ponto cego, próxima ação, mensagens sugeridas |
+| **Áudio do WhatsApp** | Áudio `.ogg`, `.opus`, `.mp3` ou `.m4a` (até 4 MB) | Resumo, interesse e próxima ação |
+| **Ligação** | Áudio e/ou transcrição | Diagnóstico completo da ligação e fala sugerida |
+| **Revisar antes de enviar** | Última mensagem do lead + a resposta que pretende mandar | Riscos, o que falta e uma versão melhorada |
+| **Reativar lead** | A conversa com o lead que sumiu | 3 follow-ups em tons diferentes |
 
-> As telas de KPIs, registro de vendas, agenda e análise de ligação estão **escondidas** da interface,
+Também existem: **Minhas análises** (histórico), **Configurações**, a página pública
+**`/privacidade`** e, para o administrador, o **Painel admin** (`/admin`). Toda análise tem o
+botão **"Foi útil? 👍/👎"**.
+
+**Privacidade:** áudio, print, transcrição, conversa e mensagens geradas **não são salvos**. O
+histórico guarda só tipo, diagnóstico curto, ponto de atenção, próxima ação, data e o nome do
+contato (se preenchido).
+
+**Limite de envio:** 4 MB por arquivo. A Vercel recusa envios acima de ~4,5 MB.
+
+> As telas de KPIs, registro de vendas, agenda e relatório da semana estão **escondidas** da interface,
 > mas o código continua no projeto (backend e frontend). Para reativar, mude
 > `SHOW_EXTRA_FEATURES` para `true` em `frontend/src/pages/Clarity.tsx`.
 
@@ -53,12 +66,40 @@ Todas estão explicadas em [`.env.example`](.env.example). As obrigatórias são
 | `GROQ_API_KEY` | Análise com IA |
 | `PILOT_INVITE_CODE` | Código exigido no cadastro |
 
-Recomendadas: `DB_NAME` (padrão `clarity`), `CORS_ORIGINS` e `ADMIN_EMAIL` (quem acessa o painel `/admin`).
+Recomendadas: `DB_NAME` (padrão `clarity`), `CORS_ORIGINS`, `ADMIN_EMAIL` (quem acessa o painel
+`/admin`) e `SUPPORT_WHATSAPP` (número do suporte, só dígitos com DDI — usado em "Esqueci minha
+senha" e no pedido de exclusão de conta).
+
+Só em emergência: `ADMIN_RESET_PASSWORD` (veja "Senhas" abaixo).
 
 **Nunca** escreva chaves, senhas ou códigos de convite no código. Se faltar alguma variável,
 o backend continua de pé, escreve no log o que falta e responde com erro claro (503).
 Para conferir depois do deploy, abra `https://SEU-PROJETO.vercel.app/api/health`:
-ele lista **os nomes** das variáveis que faltam (nunca os valores).
+ele lista **os nomes** das variáveis que faltam (nunca os valores) e testa o banco
+(`"database": "ok"` ou `"erro"`).
+
+## Senhas
+
+- **Cadastro:** campo "Confirmar senha", ícone de olho e aceite obrigatório da Política de Privacidade.
+  O e-mail é sempre salvo em minúsculas e sem espaços.
+- **Esqueci minha senha:** o link na tela de login abre o WhatsApp do suporte (`SUPPORT_WHATSAPP`).
+- **Senha temporária:** no `/admin`, o botão "Gerar senha temporária" cria uma senha de 10 caracteres,
+  mostra uma única vez, desconecta o usuário e o obriga a criar uma senha nova no próximo login
+  (o backend bloqueia as demais rotas até lá). Só o hash bcrypt é guardado.
+- **Reset de emergência do admin:** crie `ADMIN_RESET_PASSWORD` na Vercel e faça Redeploy. A senha
+  do primeiro e-mail de `ADMIN_EMAIL` vira esse valor e o login seguinte exige senha nova. Cada valor
+  funciona uma vez só. **Apague a variável depois de entrar.**
+
+## App no celular (PWA)
+
+O Clarity pode ser instalado na tela inicial (Android: menu do Chrome → "Instalar app"; iPhone:
+Compartilhar → "Adicionar à Tela de Início"). No **Android**, com o app instalado, ele aparece no
+menu **Compartilhar** do WhatsApp: texto ou conversa exportada e prints abrem a análise de WhatsApp;
+áudios abrem "Áudio do WhatsApp", já com o conteúdo preenchido. O iPhone não permite receber
+compartilhamentos em apps instalados desse jeito.
+
+Arquivos: `frontend/public/manifest.webmanifest`, `frontend/public/sw.js` (service worker: recebe o
+compartilhamento e mostra uma página "sem conexão"; não guarda dados da API) e `frontend/src/lib/share.ts`.
 
 ## Painel do administrador (`/admin`)
 
@@ -67,8 +108,9 @@ ele lista **os nomes** das variáveis que faltam (nunca os valores).
   variável: tirar o e-mail dela remove o acesso na hora.
 - **Proteção no backend:** todas as rotas `/api/admin/*` respondem 401 sem login e 403 para usuário comum.
   Esconder o link no frontend é só aparência.
-- **O que o painel mostra por usuário:** análises por dia/semana, funções mais usadas, horários de uso,
-  último acesso, erros da IA (por categoria), uso da contingência e avaliações 👍/👎 com comentários.
+- **O que o painel mostra:** uso por função, por usuário e por semana; taxa de 👍/👎 por função;
+  horários de uso; último acesso; erros da IA (por categoria), uso da contingência e comentários das
+  avaliações. Também tem o botão "Gerar senha temporária".
 - **Privacidade:** o painel nunca mostra conversa, print, contato ou ponto cego. Diagnóstico e próxima
   ação só aparecem se o próprio usuário ligar, em Configurações, a opção *"Permitir que o administrador
   veja minhas análises para melhorar o app"* (desligada por padrão).
@@ -105,6 +147,9 @@ PILOT_INVITE_CODE=seu-codigo pytest
 
 Para os testes do painel admin, o backend precisa rodar com `ADMIN_EMAIL` e o pytest precisa de
 `ADMIN_EMAIL` e `TEST_ADMIN_PASSWORD` (senha da conta admin no banco de teste); sem elas, são pulados.
+
+`tests/test_fase1_admin_reset.py` roda sozinho, com um banco em memória (`mongomock-motor`), sem
+backend nem MongoDB.
 
 Sem `PILOT_INVITE_CODE`, os testes que precisam de cadastro são pulados. Sem `GROQ_API_KEY`
 no backend, os testes de análise "real" falham, porque a resposta vem da contingência sem IA.

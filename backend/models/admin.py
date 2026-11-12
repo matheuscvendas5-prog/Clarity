@@ -28,6 +28,7 @@ class AdminUserRow(BaseModel):
     name: str
     email: str
     role: Literal["user", "admin"]
+    must_change_password: bool = False
     created_at: datetime
     last_seen_at: datetime | None = None
     analyses_today: int = 0
@@ -39,6 +40,30 @@ class AdminUserRow(BaseModel):
     shares_analyses: bool = False
 
 
+class FunctionStat(BaseModel):
+    """Usage and approval of one function (analysis type)."""
+
+    key: str
+    name: str
+    count: int = 0
+    fallback: int = 0
+    feedback_up: int = 0
+    feedback_down: int = 0
+    approval_rate: int | None = None  # % of 👍 among ratings; None when nobody rated yet
+
+
+class WeekCount(BaseModel):
+    week_start: str  # Monday, YYYY-MM-DD (app timezone)
+    count: int
+
+
+class TemporaryPassword(BaseModel):
+    """Returned once to the admin; only the bcrypt hash is stored."""
+
+    user_id: str
+    temporary_password: str
+
+
 class AdminOverview(BaseModel):
     period_days: int
     timezone: str
@@ -48,6 +73,8 @@ class AdminOverview(BaseModel):
     fallback_week: int
     feedback_up: int
     feedback_down: int
+    functions: list[FunctionStat]
+    weekly: list[WeekCount]  # last 8 weeks, all users
     users: list[AdminUserRow]
 
 
@@ -81,7 +108,8 @@ class AdminSharedAnalysis(BaseModel):
 class AdminUserDetail(BaseModel):
     user: AdminUserRow
     daily: list[DayCount]  # last 14 days
-    functions: list[NamedCount]  # most used first
+    functions: list[FunctionStat]  # most used first
+    weekly: list[WeekCount]  # last 8 weeks
     hours: list[int]  # 24 buckets, local time
     ai_success: int
     ai_fallback: int

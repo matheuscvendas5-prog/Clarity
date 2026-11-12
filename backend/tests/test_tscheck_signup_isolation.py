@@ -22,6 +22,7 @@ def test_signup_rejects_invalid_invite_code(client: httpx.Client):
             "email": email,
             "password": "SenhaSeguraBad123",
             "invite_code": "WRONG-CODE-0000",
+            "accepted_privacy": True,
         },
     )
     assert response.status_code == 403, response.text
@@ -33,6 +34,7 @@ def test_signup_rejects_invalid_invite_code(client: httpx.Client):
             "email": email,
             "password": "SenhaSeguraBad123",
             "invite_code": PILOT_INVITE_CODE,
+            "accepted_privacy": True,
         },
     )
     assert ok.status_code == 201, ok.text

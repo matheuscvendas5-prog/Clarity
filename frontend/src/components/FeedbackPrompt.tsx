@@ -9,7 +9,7 @@ type Rating = "up" | "down";
 
 interface Props {
   analysisId: string;
-  analysisType: "whatsapp" | "call";
+  analysisType: "whatsapp" | "call" | "review" | "reactivate" | "audio";
   usedFallback: boolean;
 }
 
