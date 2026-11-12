@@ -5,6 +5,8 @@ export interface AuthUser {
   email: string;
   name: string;
   created_at: string;
+  role: "user" | "admin";
+  share_analyses_with_admin: boolean;
 }
 
 export interface AuthResponse {

@@ -25,6 +25,16 @@ Visíveis no MVP: 4 (follow-up de WhatsApp) e 6 (Minhas análises). Os demais es
 5. Agenda cria tarefas com lembrete visual e permite concluir com um clique.
 6. Minhas análises permite voltar ao essencial de cada conversa sem reter o conteúdo sensível enviado.
 
+## Painel admin, feedback e privacidade
+- `users` ganhou `role` (`user`/`admin`), `last_seen_at` (gravado no máximo a cada 5 min) e `share_analyses_with_admin` (padrão `false`).
+- Admin = e-mail listado em `ADMIN_EMAIL` (lista separada por vírgula). O papel devolvido pela API é sempre calculado a partir da variável; o campo gravado é só espelho. `require_admin` (lib/auth.py) protege todo `/api/admin/*`: 401 sem sessão, 403 para usuário comum.
+- `GET /api/admin/overview`: totais e uma linha por usuário (análises hoje/7 dias/90 dias, contingências, 👍/👎, último acesso, se compartilha). `GET /api/admin/users/{id}`: série de 14 dias, funções mais usadas, histograma de 24 horas (fuso `APP_TZ`), sucesso × contingência, erros por categoria, avaliações e, somente se o usuário compartilha, `diagnosis` + `next_action` das análises (nunca contato, ponto cego ou conversa).
+- Os números vêm de `ai_usage` (expira em 90 dias). Em falha da IA, `ai_usage.error_kind` guarda só a categoria: `sem_chave`, `timeout`, `limite_groq`, `erro_groq`, `conexao`, `resposta_invalida`, `outro`.
+- `feedback`: uma avaliação por usuário e análise (`POST /api/feedback`, votar de novo atualiza) com `analysis_type`, `rating` (`up`/`down`), `comment` opcional (até 500 caracteres), `used_fallback` e datas. Comentários ficam sempre visíveis ao admin; a interface avisa para não colar a conversa.
+- `GET/PATCH /api/auth/settings` controla `share_analyses_with_admin`; a tela Configurações tem o interruptor. Desligar remove o conteúdo do painel imediatamente.
+- Frontend: página `/admin` (`pages/Admin.tsx`), link "Painel admin" só para admin, `components/FeedbackPrompt.tsx` e `components/SettingsView.tsx`.
+- Risco conhecido: não há verificação de e-mail, então a conta do `ADMIN_EMAIL` deve ser criada antes de distribuir convites.
+
 ## Auth e integrações
 Cadastro exige código de convite do piloto, e-mail e senha. A senha é armazenada somente com hash bcrypt; a sessão é um token opaco armazenado somente em cookie httpOnly por 7 dias, com hash do token na coleção `sessions`. O cookie é Secure no host público HTTPS e não-secure somente em localhost. Todas as rotas de dados exigem sessão e filtram por `user_id`.
 

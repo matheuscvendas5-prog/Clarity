@@ -117,6 +117,23 @@ async def _transcribe_groq(audio_bytes: bytes, filename: str, audio_type: str) -
         raise ValueError("A Groq não conseguiu transcrever o áudio")
 
     return transcript
+
+
+def _error_kind(exc: Exception) -> str:
+    """Short category of an AI failure for the admin panel — never the message or any content."""
+    if isinstance(exc, RuntimeError) and "GROQ_API_KEY" in str(exc):
+        return "sem_chave"
+    if isinstance(exc, httpx.TimeoutException):
+        return "timeout"
+    if isinstance(exc, httpx.HTTPStatusError):
+        return "limite_groq" if exc.response.status_code == 429 else "erro_groq"
+    if isinstance(exc, httpx.HTTPError):
+        return "conexao"
+    if isinstance(exc, (ValueError, KeyError, TypeError)):  # bad/empty JSON or fields from the model
+        return "resposta_invalida"
+    return "outro"
+
+
 def _json_from_text(raw: str) -> dict:
     match = re.search(r"\{.*\}", raw, re.DOTALL)
     if not match:
@@ -287,12 +304,13 @@ Não use frases genéricas. Não invente intenção, urgência ou orçamento."""
 
     except HTTPException:
         raise
-    except Exception:
+    except Exception as exc:
         logger.exception("CLARITY WhatsApp AI fallback")
         await finish_ai_usage(
             usage_id,
             "fallback",
             int((time.monotonic() - started) * 1000),
+            _error_kind(exc),
         )
         return _whatsapp_fallback(current_user.id, contact_label)
 
@@ -406,5 +424,6 @@ Não invente fatos ausentes. Use listas vazias quando não houver evidência."""
             usage_id,
             "fallback",
             int((time.monotonic() - started) * 1000),
+            _error_kind(exc),
         )
         return _call_fallback(current_user.id, contact_label)

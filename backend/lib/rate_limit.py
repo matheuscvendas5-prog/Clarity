@@ -58,8 +58,9 @@ async def begin_ai_usage(user_id: str, analysis_type: str, input_bytes: int) -> 
     return usage_id
 
 
-async def finish_ai_usage(usage_id: str, status: str, duration_ms: int) -> None:
-    await db.ai_usage.update_one(
-        {"id": usage_id},
-        {"$set": {"status": status, "duration_ms": duration_ms, "finished_at": datetime.utcnow()}},
-    )
+async def finish_ai_usage(usage_id: str, status: str, duration_ms: int, error_kind: str | None = None) -> None:
+    """`error_kind` is a short category (e.g. "timeout") — never the error text or any conversation content."""
+    fields = {"status": status, "duration_ms": duration_ms, "finished_at": datetime.utcnow()}
+    if error_kind:
+        fields["error_kind"] = error_kind
+    await db.ai_usage.update_one({"id": usage_id}, {"$set": fields})
