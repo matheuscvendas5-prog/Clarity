@@ -10,7 +10,8 @@ import pytest
 from tests.conftest import API_URL, signup_new_client
 
 ALLOWED_HISTORY_FIELDS = {"id", "user_id", "analysis_type", "contact", "diagnosis", "blind_spot", "next_action", "created_at"}
-FUNCTION_KEYS = {"whatsapp", "audio", "call", "review", "reactivate"}
+FUNCTION_KEYS = {"whatsapp", "audio", "call", "review", "reactivate"}  # analyses with 👍/👎
+ADMIN_FUNCTION_KEYS = FUNCTION_KEYS | {"breeze"}
 BANNED = ("conseguiu ver a proposta", "alguma novidade", "só passando para", "fico no aguardo")
 
 
@@ -154,7 +155,7 @@ def test_admin_sees_usage_and_approval_per_function_and_week(admin_client: httpx
         assert detail.status_code == 200, detail.text
         body = detail.json()
         functions = {item["key"]: item for item in body["functions"]}
-        assert set(functions) == FUNCTION_KEYS
+        assert set(functions) == ADMIN_FUNCTION_KEYS
         assert functions["review"]["count"] == 1 and functions["reactivate"]["count"] == 1 and functions["audio"]["count"] == 1
         assert functions["whatsapp"]["count"] == 0 and functions["whatsapp"]["approval_rate"] is None
         assert functions["review"]["feedback_up"] == 1 and functions["review"]["approval_rate"] == 100
@@ -164,7 +165,7 @@ def test_admin_sees_usage_and_approval_per_function_and_week(admin_client: httpx
         assert body["ai_success"] + body["ai_fallback"] == 3
 
         overview = admin_client.get("/admin/overview").json()
-        assert {item["key"] for item in overview["functions"]} == FUNCTION_KEYS
+        assert {item["key"] for item in overview["functions"]} == ADMIN_FUNCTION_KEYS
         assert len(overview["weekly"]) == 8 and overview["weekly"][-1]["count"] >= 3
         totals = {item["key"]: item for item in overview["functions"]}
         assert totals["review"]["count"] >= 1 and totals["review"]["feedback_up"] >= 1

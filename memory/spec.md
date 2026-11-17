@@ -64,6 +64,14 @@ Todas contam uma entrada em `ai_usage` (`analysis_type`: `whatsapp`, `call`, `re
 - `overview` e `users/{id}` trazem `functions` (por função: usos, contingências, 👍, 👎, `approval_rate` em % ou nulo sem notas) e `weekly` (8 semanas, segunda a domingo, fuso `APP_TZ`).
 - Pendência conhecida: não existe botão para excluir conta; o pedido chega pelo WhatsApp do suporte e a exclusão é feita direto no banco.
 
+## Registro rápido e Importar da Breeze
+- A tela "Clareza" (view `home`) voltou ao menu com os KPIs do dia (conversas, vendas, conversão e valor vendido) e o Registro rápido. O bloco "Próximas ações" continua escondido junto com a agenda (`SHOW_EXTRA_FEATURES`).
+- Registro rápido: um documento em `sales_logs` por evento (`kind` `call` = Conversa ou `sale` = Venda, `contact`, `amount`, `notes`, `date` do servidor), via `POST /api/logs`. Não existe "relatório diário" com totais: os KPIs são somas desses eventos (`routers/dashboard.py`).
+- `POST /api/logs/breeze-extract` (`report_text` e/ou `image`): uma chamada à Groq que devolve `BreezeExtraction` = `conversations`, `sales`, `revenue` (null quando ausente, nunca estimado), `report_date` (AAAA-MM-DD ou null) e `other_metrics` (até 12 rótulos + valores de métricas sem campo no Clarity, sem nomes de clientes). Não grava nada além do registro de uso (`ai_usage`, tipo `breeze`). Falha da IA → 502 com "Preencha os números manualmente".
+- Os números da IA passam por conversão segura no backend: contagens inteiras não negativas (até 10.000), valores em reais em formato BR ou US, qualquer outra coisa vira null.
+- O frontend (`components/BreezeImport.tsx`) mostra os números para conferência, avisa se o relatório é de outro dia ou se já há registros hoje, e salva pelo mesmo `POST /api/logs`: N conversas + M vendas (máximo 500 de cada por importação), valor total na primeira venda, `notes` = "Importado da Breeze". O texto e o print do relatório não são guardados nem na tela depois da extração.
+- Admin: a função aparece como "Importar da Breeze" no uso por função (sem 👍/👎).
+
 ## Auth e integrações
 Cadastro exige código de convite do piloto, e-mail e senha. A senha é armazenada somente com hash bcrypt; a sessão é um token opaco armazenado somente em cookie httpOnly por 7 dias, com hash do token na coleção `sessions`. O cookie é Secure no host público HTTPS e não-secure somente em localhost. Todas as rotas de dados exigem sessão e filtram por `user_id`.
 

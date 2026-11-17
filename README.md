@@ -12,7 +12,8 @@ O vendedor traz uma conversa comercial e recebe diagnóstico, ponto cego e próx
 | **Revisar antes de enviar** | Última mensagem do lead + a resposta que pretende mandar | Riscos, o que falta e uma versão melhorada |
 | **Reativar lead** | A conversa com o lead que sumiu | 3 follow-ups em tons diferentes |
 
-Também existem: **Minhas análises** (histórico), **Configurações**, a página pública
+Também existem: a tela **Clareza** (KPIs do dia + **Registro rápido** de conversas e vendas, com
+**Importar da Breeze**), **Minhas análises** (histórico), **Configurações**, a página pública
 **`/privacidade`** e, para o administrador, o **Painel admin** (`/admin`). Toda análise tem o
 botão **"Foi útil? 👍/👎"**.
 
@@ -22,7 +23,21 @@ contato (se preenchido).
 
 **Limite de envio:** 4 MB por arquivo. A Vercel recusa envios acima de ~4,5 MB.
 
-> As telas de KPIs, registro de vendas, agenda e relatório da semana estão **escondidas** da interface,
+## Registro rápido e "Importar da Breeze"
+
+Na tela **Clareza**, o bloco "Pulso comercial" mostra conversas, vendas, conversão e valor vendido
+hoje, calculados a partir do **Registro rápido** (coleção `sales_logs`, um registro por conversa ou
+venda, via `POST /api/logs`).
+
+**Importar da Breeze:** cole o relatório diário da Breeze IA (HubSpot) ou envie um print e toque
+em "Extrair". A IA (Groq) devolve só os números dos campos que o registro rápido já tem: conversas,
+vendas e valor total das vendas, ou vazio quando o número não está no relatório (nunca inventa).
+Você confere, corrige e toca em "Registrar": o app usa o mesmo `POST /api/logs`, criando um
+registro por conversa e por venda; o valor total vai na primeira venda. Outros números do relatório
+(e-mails, reuniões etc.) são só listados na tela e não são salvos. O texto e o print do relatório
+**nunca são salvos**. Se a IA falhar, aparece um aviso e o registro manual continua normal.
+
+> A agenda (próximas ações) e o relatório da semana estão **escondidos** da interface,
 > mas o código continua no projeto (backend e frontend). Para reativar, mude
 > `SHOW_EXTRA_FEATURES` para `true` em `frontend/src/pages/Clarity.tsx`.
 

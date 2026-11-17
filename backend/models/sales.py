@@ -82,3 +82,24 @@ class DashboardResponse(BaseModel):
     upcoming_tasks: list[Task]
     insights: WeeklyInsights
 
+
+
+class BreezeMetric(BaseModel):
+    """A number found in the Breeze report that the quick log has no field for. Shown, never saved."""
+
+    label: str
+    value: str
+
+
+class BreezeExtraction(BaseModel):
+    """Numbers read from a Breeze (HubSpot) daily report, in the quick-log fields.
+
+    `None` means "not in the report" — never a guess. Nothing here is saved: the user reviews the
+    numbers and saves them through the existing POST /logs.
+    """
+
+    conversations: int | None = None  # quick log kind "call" (Conversa)
+    sales: int | None = None  # quick log kind "sale" (Venda)
+    revenue: float | None = None  # quick log "amount" (Valor), total of the day's sales
+    report_date: str | None = None  # YYYY-MM-DD when the report states it
+    other_metrics: list[BreezeMetric] = Field(default_factory=list)
