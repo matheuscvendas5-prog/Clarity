@@ -38,6 +38,7 @@ FUNCTION_LABELS = {
     "call": "Análise de ligação",
     "review": "Revisar antes de enviar",
     "reactivate": "Reativar lead que sumiu",
+    "breeze": "Importar da Breeze",
 }
 WEEKS_SHOWN = 8
 
