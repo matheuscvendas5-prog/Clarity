@@ -1,126 +1,148 @@
-"""Análise do site de cada comércio (status, HTTPS, mobile, copyright, velocidade)."""
+"""Análise dos sites: status, HTTPS, mobile, copyright, tempo e PageSpeed."""
 from __future__ import annotations
 
 import re
-import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from datetime import date
 from urllib.parse import urlparse
 
 import requests
 
-from busca import LimiteAtingido, Limitador, erro_api, requisitar
-
 PAGESPEED_URL = "https://www.googleapis.com/pagespeedonline/v5/runPagespeed"
 USER_AGENT = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-              "(KHTML, like Gecko) Chrome/124.0 Safari/537.36")
+              "(KHTML, like Gecko) Chrome/130.0 Safari/537.36")
 
-NOMES_FALSOS = {
-    "instagram.com": "só Instagram",
-    "facebook.com": "só Facebook", "fb.com": "só Facebook", "fb.me": "só Facebook",
-    "linktr.ee": "só Linktree", "linktree.com": "só Linktree",
-    "wa.me": "só WhatsApp", "whatsapp.com": "só WhatsApp", "wa.link": "só WhatsApp",
-    "ifood.com.br": "só iFood",
+NOMES_AMIGAVEIS = {
+    "instagram.com": "só Instagram", "facebook.com": "só Facebook", "fb.com": "só Facebook",
+    "linktr.ee": "só Linktree", "wa.me": "só WhatsApp", "api.whatsapp.com": "só WhatsApp",
+    "whatsapp.com": "só WhatsApp",
 }
 
 RE_VIEWPORT = re.compile(r"<meta[^>]+name\s*=\s*[\"']?viewport", re.I)
 RE_COMENTARIO = re.compile(r"<!--.*?-->", re.S)
 RE_COPYRIGHT = re.compile(
-    r"(?:©|&copy;|&#169;|&#xa9;|copyright|direitos reservados)"
-    r"[^<]{0,80}?((?:19|20)\d{2})(?:\s*[-–—]\s*((?:19|20)\d{2}))?",
-    re.I,
-)
+    r"(?:©|&copy;|&#169;|&#xa9;|copyright)[^<]{0,80}?(20\d{2})(?:\s*[-–—/]\s*(20\d{2}))?", re.I)
 
 
 @dataclass
 class AnaliseSite:
     tem_site: bool = False
     site_de_verdade: bool = False
-    tipo_falso: str = ""          # ex.: "só Instagram"
-    quebrado: bool = False
+    tipo_falso: str = ""            # ex.: "só Instagram"
     status: int | None = None
-    erro: str = ""
     https: bool | None = None
-    mobile: bool | None = None
-    ano_copyright: int | None = None
     tempo_s: float | None = None
+    mobile: bool | None = None      # tem <meta name="viewport">
+    ano_copyright: int | None = None
+    erro: str = ""                  # timeout, SSL, DNS, conexão
     pagespeed: int | None = None
 
+    @property
+    def quebrado(self) -> bool:
+        return bool(self.erro) or (self.status is not None and self.status >= 400)
 
-def classificar_url(url: str, dominios_falsos: list[str]) -> str:
-    """"" se for site de verdade; senão uma descrição curta (ex.: "só Instagram")."""
-    host = (urlparse(url if "://" in url else "http://" + url).hostname or "").lower()
-    host = host.removeprefix("www.")
-    for dom in dominios_falsos:
-        dom = dom.lower()
-        if host == dom or host.endswith("." + dom):
-            return NOMES_FALSOS.get(dom, f"sem site próprio ({dom})")
+
+def _host(url: str) -> str:
+    u = url if "://" in url else "http://" + url
+    return (urlparse(u).hostname or "").lower().removeprefix("www.")
+
+
+def classificar_url(url: str, lista: list[str]) -> str:
+    """"" se for site de verdade; senão um texto curto ("só Instagram", ...)."""
+    host = _host(url)
+    for item in lista:
+        item = item.strip().lower()
+        if "." in item:
+            casou = host == item or host.endswith("." + item)
+        else:
+            casou = item.replace(" ", "") in host
+        if casou:
+            return NOMES_AMIGAVEIS.get(item, f"sem site próprio ({item})")
     return ""
 
 
 def extrair_ano_copyright(html: str) -> int | None:
     html = RE_COMENTARIO.sub(" ", html)  # ignora licenças de fontes em comentários
-    anos = []
-    for m in RE_COPYRIGHT.finditer(html):
-        anos.extend(int(a) for a in m.groups() if a)
-    anos = [a for a in anos if 1995 <= a <= date.today().year + 1]
+    anos = [int(a) for m in RE_COPYRIGHT.finditer(html) for a in m.groups() if a]
+    anos = [a for a in anos if a <= date.today().year + 1]
     return max(anos) if anos else None
 
 
-def so_classificar(url: str | None, cfg: dict) -> AnaliseSite:
-    """Sem visitar o site: só diz se é rede social/subdomínio grátis."""
-    a = AnaliseSite(tem_site=bool(url))
-    if url:
-        a.tipo_falso = classificar_url(url, cfg.get("nao_e_site", []))
+def classificar(url: str | None, cfg: dict) -> AnaliseSite:
+    """Sem acessar a internet: só diz se tem site e se é "de verdade"."""
+    a = AnaliseSite(tem_site=bool(url and url.strip()))
+    if a.tem_site:
+        a.tipo_falso = classificar_url(url, cfg.get("sem_site_de_verdade", []))
         a.site_de_verdade = not a.tipo_falso
     return a
 
 
-def analisar_site(url: str | None, cfg: dict, limitador: Limitador | None = None,
-                  chave: str = "", usar_pagespeed: bool = False) -> AnaliseSite:
-    a = so_classificar(url, cfg)
+def _tipo_erro(e: Exception) -> str:
+    if isinstance(e, requests.exceptions.Timeout):
+        return "timeout"
+    if isinstance(e, requests.exceptions.SSLError):
+        return "erro SSL"
+    texto = str(e)
+    if any(s in texto for s in ("NameResolution", "Name or service not known",
+                                "getaddrinfo", "nodename nor servname", "No address")):
+        return "erro DNS"
+    return "erro de conexão"
+
+
+def visitar(url: str, cfg: dict) -> AnaliseSite:
+    a = classificar(url, cfg)
     if not a.site_de_verdade:
         return a
-
+    if "://" not in url:
+        url = "http://" + url
     timeout = cfg.get("analise_site", {}).get("timeout_s", 10)
     inicio = time.monotonic()
     try:
         r = requests.get(url, timeout=timeout, allow_redirects=True,
-                         headers={"User-Agent": USER_AGENT, "Accept-Language": "pt-BR"})
+                         headers={"User-Agent": USER_AGENT, "Accept-Language": "pt-BR,pt;q=0.9"})
         a.tempo_s = round(time.monotonic() - inicio, 2)
         a.status = r.status_code
         a.https = urlparse(r.url).scheme == "https"
-        if r.status_code >= 400:
-            a.quebrado = True
-        else:
+        if r.status_code < 400:
             html = r.text[:2_000_000]
             a.mobile = bool(RE_VIEWPORT.search(html))
             a.ano_copyright = extrair_ano_copyright(html)
-    except requests.exceptions.SSLError:
-        a.quebrado, a.erro, a.https = True, "certificado HTTPS inválido", False
-    except requests.exceptions.Timeout:
-        a.quebrado, a.erro = True, f"não respondeu em {timeout}s"
-    except requests.RequestException as e:
-        a.quebrado, a.erro = True, f"fora do ar: {type(e).__name__}"
-
-    if usar_pagespeed and not a.quebrado and limitador is not None:
-        a.pagespeed = nota_pagespeed(url, chave, limitador)
+    except Exception as e:
+        a.erro = _tipo_erro(e)
     return a
 
 
-def nota_pagespeed(url: str, chave: str, limitador: Limitador) -> int | None:
-    """Nota de desempenho mobile (0-100) do Google PageSpeed Insights."""
+def nota_pagespeed(url: str, cfg: dict, chave: str = "") -> int | None:
+    """Nota de desempenho mobile (0-100). A chave é opcional."""
+    params = {"url": url, "strategy": "mobile", "category": "performance"}
+    if chave:
+        params["key"] = chave
     try:
-        r = requisitar(limitador, "GET", PAGESPEED_URL, tentativas=2, timeout=90, params={
-            "url": url, "strategy": "mobile", "category": "performance", "key": chave})
+        r = requests.get(PAGESPEED_URL, params=params,
+                         timeout=cfg.get("analise_site", {}).get("pagespeed_timeout_s", 60))
         if r.status_code != 200:
-            print(f"  ! PageSpeed falhou para {url}: {erro_api(r)}", file=sys.stderr)
             return None
         nota = r.json()["lighthouseResult"]["categories"]["performance"]["score"]
         return round(nota * 100) if nota is not None else None
-    except LimiteAtingido:
-        raise
-    except Exception as e:
-        print(f"  ! PageSpeed falhou para {url}: {e}", file=sys.stderr)
+    except Exception:
         return None
+
+
+def analisar_todos(urls: list[str], cfg: dict, pagespeed: bool = False,
+                   chave: str = "") -> dict[str, AnaliseSite]:
+    """Analisa os sites em paralelo. Retorna {url: AnaliseSite}."""
+    unicas = sorted({u for u in urls if u})
+    workers = cfg.get("analise_site", {}).get("workers", 8)
+
+    def tarefa(url: str) -> AnaliseSite:
+        a = visitar(url, cfg)
+        if pagespeed and a.site_de_verdade and not a.quebrado:
+            a.pagespeed = nota_pagespeed(url, cfg, chave)
+        return a
+
+    if not unicas:
+        return {}
+    with ThreadPoolExecutor(max_workers=workers) as ex:
+        return dict(zip(unicas, ex.map(tarefa, unicas)))

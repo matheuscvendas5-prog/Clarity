@@ -1,6 +1,8 @@
 .env
 leads.xlsx
+leads_backup_*.xlsx
 ~$*.xlsx
+cache/
 __pycache__/
 .venv/
 .pytest_cache/
