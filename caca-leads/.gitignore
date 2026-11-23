@@ -1,0 +1,6 @@
+.env
+leads.xlsx
+~$*.xlsx
+__pycache__/
+.venv/
+.pytest_cache/
