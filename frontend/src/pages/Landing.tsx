@@ -63,11 +63,11 @@ export default function Landing() {
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <Button asChild variant="ghost" className="text-[#0f6976]">
-              <Link to="/login" data-testid="landing-header-login-link">Entrar</Link>
+            <Button variant="ghost" className="text-[#0f6976]" render={<Link to="/login" data-testid="landing-header-login-link" />}>
+              Entrar
             </Button>
-            <Button asChild className="bg-[#071525] hover:bg-[#102d48]">
-              <Link to="/login" data-testid="landing-header-cta-link">Criar acesso</Link>
+            <Button className="bg-[#071525] hover:bg-[#102d48]" render={<Link to="/login" data-testid="landing-header-cta-link" />}>
+              Criar acesso
             </Button>
           </div>
         </div>
@@ -84,13 +84,14 @@ export default function Landing() {
           copiar. Você decide o que dizer ao cliente — o Clarity só deixa claro o próximo passo.
         </p>
         <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-          <Button asChild className="gap-2 bg-[#071525] py-6 text-base hover:bg-[#102d48]">
-            <Link to="/login" data-testid="landing-hero-cta-link">
-              Testar com minha conversa <ArrowRight size={18} />
-            </Link>
+          <Button
+            className="gap-2 bg-[#071525] py-6 text-base hover:bg-[#102d48]"
+            render={<Link to="/login" data-testid="landing-hero-cta-link" />}
+          >
+            Testar com minha conversa <ArrowRight size={18} />
           </Button>
-          <Button asChild variant="outline" className="py-6 text-base">
-            <a href="#demonstracao" data-testid="landing-hero-demo-link">Ver demonstração</a>
+          <Button variant="outline" className="py-6 text-base" render={<a href="#demonstracao" data-testid="landing-hero-demo-link" />}>
+            Ver demonstração
           </Button>
         </div>
         <p className="mt-4 text-sm text-slate-400">Sem instalar nada. O acesso é feito com o Código do piloto.</p>
@@ -214,10 +215,11 @@ export default function Landing() {
             </div>
           </div>
 
-          <Button asChild className="mt-7 w-full gap-2 bg-[#071525] py-6 hover:bg-[#102d48]">
-            <Link to="/login" data-testid="landing-demo-cta-link">
-              Testar com minha conversa <ArrowRight size={18} />
-            </Link>
+          <Button
+            className="mt-7 w-full gap-2 bg-[#071525] py-6 hover:bg-[#102d48]"
+            render={<Link to="/login" data-testid="landing-demo-cta-link" />}
+          >
+            Testar com minha conversa <ArrowRight size={18} />
           </Button>
         </div>
       </section>
@@ -234,8 +236,11 @@ export default function Landing() {
               O Clarity está em piloto privado: para criar o acesso, você precisa de um Código do piloto, enviado por
               quem te convidou. Com o código em mãos, crie sua conta na tela de login.
             </p>
-            <Button asChild className="mt-5 bg-[#071525] hover:bg-[#102d48]">
-              <Link to="/login" data-testid="landing-pilot-cta-link">Criar primeiro acesso</Link>
+            <Button
+              className="mt-5 bg-[#071525] hover:bg-[#102d48]"
+              render={<Link to="/login" data-testid="landing-pilot-cta-link" />}
+            >
+              Criar primeiro acesso
             </Button>
           </article>
           <article className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8">
