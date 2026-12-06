@@ -79,7 +79,7 @@ export function ReviewView() {
         <label className="block text-xs font-bold text-slate-600">Última mensagem do lead<textarea value={lead} onChange={(event) => setLead(event.target.value)} maxLength={20000} placeholder="Ex.: Achei caro, vou pensar." className={`${areaClass} min-h-28`} data-testid="review-lead-textarea" /></label>
         <label className="mt-5 block text-xs font-bold text-slate-600">Resposta que você pretende enviar<textarea value={draft} onChange={(event) => setDraft(event.target.value)} maxLength={20000} placeholder="Escreva do jeito que você mandaria." className={`${areaClass} min-h-36`} data-testid="review-draft-textarea" /></label>
         <AnalyzeButton pending={mutation.isPending} disabled={!lead.trim() || !draft.trim()} onClick={() => mutation.mutate()} label="Revisar resposta" pendingLabel="Revisando..." testId="review-analyze-button" />
-        <PrivacyNote text="As duas mensagens e a versão melhorada não são salvas." />
+        <PrivacyNote text="A conversa não é salva. A versão melhorada fica guardada no histórico." />
       </section>
       <section className="min-w-0 scroll-mt-24" data-testid="review-result-panel">
         {result ? <div>
@@ -119,7 +119,7 @@ export function ReactivateView() {
         <label className="block text-xs font-bold text-slate-600">Contato ou oportunidade <span className="font-normal text-slate-400">(opcional)</span><input value={contact} onChange={(event) => setContact(event.target.value)} maxLength={120} placeholder="Ex.: Rafael · Plano anual" className={`${inputClass} h-11`} data-testid="reactivate-contact-input" /></label>
         <label className="mt-5 block text-xs font-bold text-slate-600">Conversa com o lead<textarea value={conversation} onChange={(event) => setConversation(event.target.value)} maxLength={20000} placeholder="Cole a conversa até a última mensagem sem resposta." className={`${areaClass} min-h-52`} data-testid="reactivate-textarea" /></label>
         <AnalyzeButton pending={mutation.isPending} disabled={!conversation.trim()} onClick={() => mutation.mutate()} label="Gerar 3 opções de retomada" pendingLabel="Lendo a conversa..." testId="reactivate-analyze-button" />
-        <PrivacyNote text="A conversa e as mensagens sugeridas não são salvas." />
+        <PrivacyNote text="A conversa não é salva. As mensagens sugeridas ficam guardadas no histórico." />
       </section>
       <section className="min-w-0 scroll-mt-24" data-testid="reactivate-result-panel">
         {result ? <div>

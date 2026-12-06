@@ -5,6 +5,7 @@ import {
   BarChart3,
   CalendarCheck,
   Check,
+  ChevronDown,
   ChevronRight,
   CircleDollarSign,
   Copy,
@@ -43,7 +44,7 @@ import SettingsView from "@/components/SettingsView";
 import { AudioView, ReactivateView, ReviewView } from "@/components/ExtraViews";
 import { consumeSharedContent } from "@/lib/share";
 import BreezeImport from "@/components/BreezeImport";
-import { showResult } from "@/components/analysis-ui";
+import { copyText, showResult } from "@/components/analysis-ui";
 
 type View = "home" | "whatsapp" | "audio" | "call" | "review" | "reactivate" | "actions" | "history" | "performance" | "settings";
 type AnalysisKind = "whatsapp" | "call" | "review" | "reactivate" | "audio";
@@ -105,6 +106,7 @@ interface AnalysisHistory {
   diagnosis: string;
   blind_spot: string;
   next_action: string;
+  suggested_messages?: string[];
   created_at: string;
 }
 
@@ -457,8 +459,57 @@ function FirstSteps({ onExample, onStart }: { onExample: () => void; onStart: ()
   return <section className="mb-8 flex flex-col gap-4 rounded-2xl border border-cyan-200 bg-[#f7fdff] p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6" data-testid="first-steps"><div><p className="font-heading text-lg font-extrabold text-[#071525]">Primeira vez por aqui?</p><p className="mt-1 text-sm leading-6 text-slate-600">Veja uma conversa fictícia já analisada ou comece direto pela sua.</p></div><div className="flex flex-col gap-2 sm:flex-row"><Button type="button" variant="outline" onClick={onExample} className="gap-2" data-testid="first-steps-example-button"><Eye size={15} /> Ver exemplo</Button><Button type="button" onClick={onStart} className="gap-2 bg-[#071525] hover:bg-[#102d48]" data-testid="first-steps-start-button"><ArrowRight size={15} /> Analisar minha primeira conversa</Button></div></section>;
 }
 
+function HistoryItem({ analysis }: { analysis: AnalysisHistory }) {
+  // Messages stay hidden until the seller opens one analysis: the list itself
+  // keeps showing only contact, date, diagnosis, blind spot and next action.
+  const [open, setOpen] = useState(false);
+  const messages = analysis.suggested_messages ?? [];
+  return (
+    <article className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6" data-testid={`history-item-${analysis.id}`}>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#e9f9fc] text-[#167c9a]">
+            {(() => { const KindIcon = (historyKinds[analysis.analysis_type] ?? historyKinds.whatsapp).icon; return <KindIcon size={16} />; })()}
+          </span>
+          <div>
+            <p className="text-sm font-bold text-[#10263c]" data-testid={`history-contact-${analysis.id}`}>{analysis.contact || "Conversa sem nome"}</p>
+            <p className="text-xs text-slate-400">{new Intl.DateTimeFormat("pt-BR", { dateStyle: "medium", timeStyle: "short" }).format(new Date(analysis.created_at))}</p>
+          </div>
+        </div>
+        <Badge variant="outline">{(historyKinds[analysis.analysis_type] ?? historyKinds.whatsapp).label}</Badge>
+      </div>
+      <div className="mt-5 grid gap-5 border-t border-slate-100 pt-5 md:grid-cols-3">
+        <div className={analysis.blind_spot ? "" : "md:col-span-2"}>
+          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Diagnóstico</p>
+          <p className="mt-2 text-sm leading-6 text-slate-600">{analysis.diagnosis}</p>
+        </div>
+        {analysis.blind_spot && <div>
+          <p className="text-[10px] font-bold uppercase tracking-wider text-[#167c9a]">Ponto de atenção</p>
+          <p className="mt-2 text-sm font-semibold leading-6 text-[#103d50]">{analysis.blind_spot}</p>
+        </div>}
+        <div>
+          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Próxima ação</p>
+          <p className="mt-2 text-sm font-bold leading-6 text-[#10263c]">{analysis.next_action}</p>
+        </div>
+      </div>
+      {messages.length > 0 && <div className="mt-5 border-t border-slate-100 pt-4">
+        <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="flex items-center gap-1.5 text-sm font-bold text-[#167c9a]" data-testid={`history-messages-toggle-${analysis.id}`}>
+          {open ? "Ocultar mensagens sugeridas" : `Ver mensagens sugeridas (${messages.length})`}
+          <ChevronDown size={15} className={open ? "rotate-180" : ""} />
+        </button>
+        {open && <div className="mt-4 space-y-4">
+          {messages.map((message, index) => <div key={`${message}-${index}`} className="border-t border-slate-100 pt-4 first:border-t-0 first:pt-0">
+            <p className="text-sm leading-6 text-[#23384d]" data-testid={`history-suggested-message-${analysis.id}-${index}`}>{message}</p>
+            <button type="button" onClick={() => void copyText(message)} className="mt-2 flex items-center gap-1.5 text-xs font-bold text-[#167c9a]" data-testid={`history-copy-message-${analysis.id}-${index}`}><Copy size={13} /> Copiar mensagem</button>
+          </div>)}
+        </div>}
+      </div>}
+    </article>
+  );
+}
+
 function HistoryView({ analyses, onExample, onStart }: { analyses: AnalysisHistory[]; onExample: () => void; onStart: () => void }) {
-  return <><PageHeading eyebrow="Minhas análises" title="Clareza que não se perde." description="Guardamos somente diagnóstico, ponto de atenção e próxima ação. Nunca o print, o áudio ou a conversa original." />{analyses.length ? <div className="space-y-4" data-testid="analysis-history-list">{analyses.map((analysis) => <article key={analysis.id} className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6" data-testid={`history-item-${analysis.id}`}><div className="flex flex-wrap items-center justify-between gap-3"><div className="flex items-center gap-3"><span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#e9f9fc] text-[#167c9a]">{(() => { const KindIcon = (historyKinds[analysis.analysis_type] ?? historyKinds.whatsapp).icon; return <KindIcon size={16} />; })()}</span><div><p className="text-sm font-bold text-[#10263c]" data-testid={`history-contact-${analysis.id}`}>{analysis.contact || "Conversa sem nome"}</p><p className="text-xs text-slate-400">{new Intl.DateTimeFormat("pt-BR", { dateStyle: "medium", timeStyle: "short" }).format(new Date(analysis.created_at))}</p></div></div><Badge variant="outline">{(historyKinds[analysis.analysis_type] ?? historyKinds.whatsapp).label}</Badge></div><div className="mt-5 grid gap-5 border-t border-slate-100 pt-5 md:grid-cols-3"><div className={analysis.blind_spot ? "" : "md:col-span-2"}><p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Diagnóstico</p><p className="mt-2 text-sm leading-6 text-slate-600">{analysis.diagnosis}</p></div>{analysis.blind_spot && <div><p className="text-[10px] font-bold uppercase tracking-wider text-[#167c9a]">Ponto de atenção</p><p className="mt-2 text-sm font-semibold leading-6 text-[#103d50]">{analysis.blind_spot}</p></div>}<div><p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Próxima ação</p><p className="mt-2 text-sm font-bold leading-6 text-[#10263c]">{analysis.next_action}</p></div></div></article>)}</div> : <div className="rounded-2xl border border-slate-200 bg-white"><EmptyState icon={History} title="Sua história de clareza começa aqui" description="Faça sua primeira análise. Só o essencial será salvo." /><div className="flex flex-col items-center justify-center gap-3 px-6 pb-8 sm:flex-row"><Button type="button" variant="outline" onClick={onExample} className="gap-2" data-testid="history-example-button"><Eye size={15} /> Ver exemplo</Button><Button type="button" onClick={onStart} className="gap-2 bg-[#071525]" data-testid="history-start-whatsapp"><ArrowRight size={15} /> Analisar minha primeira conversa</Button></div></div>}</>;
+  return <><PageHeading eyebrow="Minhas análises" title="Clareza que não se perde." description="Guardamos diagnóstico, ponto de atenção, próxima ação e as mensagens sugeridas. Nunca o print, o áudio ou a conversa original." />{analyses.length ? <div className="space-y-4" data-testid="analysis-history-list">{analyses.map((analysis) => <HistoryItem key={analysis.id} analysis={analysis} />)}</div> : <div className="rounded-2xl border border-slate-200 bg-white"><EmptyState icon={History} title="Sua história de clareza começa aqui" description="Faça sua primeira análise. Só o essencial será salvo." /><div className="flex flex-col items-center justify-center gap-3 px-6 pb-8 sm:flex-row"><Button type="button" variant="outline" onClick={onExample} className="gap-2" data-testid="history-example-button"><Eye size={15} /> Ver exemplo</Button><Button type="button" onClick={onStart} className="gap-2 bg-[#071525]" data-testid="history-start-whatsapp"><ArrowRight size={15} /> Analisar minha primeira conversa</Button></div></div>}</>;
 }
 
 function PerformanceView({ dashboard }: { dashboard?: DashboardResponse }) {

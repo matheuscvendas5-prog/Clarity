@@ -200,7 +200,7 @@ async def _read_validated_upload(upload: UploadFile, allowed: set[str], max_byte
     return content, content_type
 
 
-async def _save_history(user_id: str, analysis_type: str, contact: str, diagnosis: str, blind_spot: str, next_action: str, analysis_id: str) -> None:
+async def _save_history(user_id: str, analysis_type: str, contact: str, diagnosis: str, blind_spot: str, next_action: str, analysis_id: str, suggested_messages: list[str] | None = None) -> None:
     history = AnalysisHistory(
         id=analysis_id,
         user_id=user_id,
@@ -209,6 +209,8 @@ async def _save_history(user_id: str, analysis_type: str, contact: str, diagnosi
         diagnosis=diagnosis,
         blind_spot=blind_spot,
         next_action=next_action,
+        # Only the generated messages are stored — never the original conversation.
+        suggested_messages=[message.strip() for message in (suggested_messages or []) if message.strip()][:6],
     )
     await db.analyses.insert_one(history.model_dump())
 
@@ -318,6 +320,7 @@ Não use frases genéricas. Não invente intenção, urgência ou orçamento."""
             result.blind_spot,
             result.next_action,
             result.id,
+            result.suggested_messages,
         )
         await finish_ai_usage(
             usage_id,
@@ -429,6 +432,7 @@ Não invente fatos ausentes. Use listas vazias quando não houver evidência."""
             first_blind_spot,
             result.next_action,
             result.id,
+            [result.suggested_script] if result.suggested_script.strip() else [],
         )
         await finish_ai_usage(
             usage_id,

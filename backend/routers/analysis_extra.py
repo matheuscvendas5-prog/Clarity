@@ -1,7 +1,8 @@
 """Phase 1 analyses: review a reply before sending, reactivate a silent lead, WhatsApp voice note.
 
-Privacy: nothing the user sends (messages, conversation, audio, transcript) is stored, and neither
-are the generated messages. History keeps only a short diagnosis, an attention point and the next action.
+Privacy: nothing the user sends (messages, conversation, audio, transcript) is stored.
+History keeps a short diagnosis, an attention point, the next action and the
+generated ready-to-send messages, so the seller can copy them later.
 """
 
 import logging
@@ -106,7 +107,8 @@ Não invente preço, prazo, desconto ou qualquer fato que não esteja nas mensag
             analyzed_by=AI_LABEL,
         )
         await core._save_history(
-            current_user.id, "review", "", result.verdict, result.missing[0] if result.missing else "", result.recommendation, result.id
+            current_user.id, "review", "", result.verdict, result.missing[0] if result.missing else "", result.recommendation, result.id,
+            [result.improved_message],
         )
         return result
 
@@ -175,7 +177,7 @@ Regras das mensagens:
             next_action=_required_text(data, "next_action"),
             analyzed_by=AI_LABEL,
         )
-        await core._save_history(current_user.id, "reactivate", contact_label, result.diagnosis, "", result.next_action, result.id)
+        await core._save_history(current_user.id, "reactivate", contact_label, result.diagnosis, "", result.next_action, result.id, [option.message for option in options])
         return result
 
     def fallback() -> ReactivateAnalysis:
