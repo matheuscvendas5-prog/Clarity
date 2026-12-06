@@ -50,10 +50,10 @@ function useRefreshHistory() {
 }
 
 function AnalyzeButton({ pending, disabled, onClick, label, pendingLabel, testId }: { pending: boolean; disabled: boolean; onClick: () => void; label: string; pendingLabel: string; testId: string }) {
-  return <Button type="button" onClick={onClick} disabled={pending || disabled} className="mt-5 w-full gap-2 bg-[#071525] py-5 hover:bg-[#102d48]" data-testid={testId}>{pending ? <><LoaderCircle size={16} className="animate-spin" /> {pendingLabel}</> : label}</Button>;
+  return <Button type="button" onClick={onClick} disabled={pending || disabled} className="mt-5 w-full gap-2 bg-primary py-5 hover:bg-primary/90" data-testid={testId}>{pending ? <><LoaderCircle size={16} className="animate-spin" /> {pendingLabel}</> : label}</Button>;
 }
 
-const panelClass = "rounded-2xl border border-slate-200 bg-white p-5 sm:p-6";
+const panelClass = "rounded-2xl border border-border bg-card p-5 sm:p-6";
 const areaClass = `${inputClass} resize-y p-3 leading-6`;
 
 export function ReviewView() {
@@ -76,15 +76,15 @@ export function ReviewView() {
     <Heading eyebrow="Revisar antes de enviar" title="Essa resposta ajuda ou atrapalha a venda?" description="Cole a última mensagem do lead e o que você pretende responder. O CLARITY aponta os riscos, o que falta e devolve uma versão melhor." />
     <div className="grid gap-8 lg:grid-cols-[.78fr_1.22fr]">
       <section className={panelClass} data-testid="review-input-panel">
-        <label className="block text-xs font-bold text-slate-600">Última mensagem do lead<textarea value={lead} onChange={(event) => setLead(event.target.value)} maxLength={20000} placeholder="Ex.: Achei caro, vou pensar." className={`${areaClass} min-h-28`} data-testid="review-lead-textarea" /></label>
-        <label className="mt-5 block text-xs font-bold text-slate-600">Resposta que você pretende enviar<textarea value={draft} onChange={(event) => setDraft(event.target.value)} maxLength={20000} placeholder="Escreva do jeito que você mandaria." className={`${areaClass} min-h-36`} data-testid="review-draft-textarea" /></label>
+        <label className="block text-xs font-bold text-muted-foreground">Última mensagem do lead<textarea value={lead} onChange={(event) => setLead(event.target.value)} maxLength={20000} placeholder="Ex.: Achei caro, vou pensar." className={`${areaClass} min-h-28`} data-testid="review-lead-textarea" /></label>
+        <label className="mt-5 block text-xs font-bold text-muted-foreground">Resposta que você pretende enviar<textarea value={draft} onChange={(event) => setDraft(event.target.value)} maxLength={20000} placeholder="Escreva do jeito que você mandaria." className={`${areaClass} min-h-36`} data-testid="review-draft-textarea" /></label>
         <AnalyzeButton pending={mutation.isPending} disabled={!lead.trim() || !draft.trim()} onClick={() => mutation.mutate()} label="Revisar resposta" pendingLabel="Revisando..." testId="review-analyze-button" />
         <PrivacyNote text="A conversa não é salva. A versão melhorada fica guardada no histórico." />
       </section>
       <section className="min-w-0 scroll-mt-24" data-testid="review-result-panel">
         {result ? <div>
           <ResultHeader eyebrow="Revisão" title="Antes de apertar enviar" fallback={result.used_fallback} model={result.analyzed_by} />
-          <Block label="Avaliação"><p className="text-base leading-7 text-[#23384d]" data-testid="review-verdict">{result.verdict}</p></Block>
+          <Block label="Avaliação"><p className="text-base leading-7 text-foreground" data-testid="review-verdict">{result.verdict}</p></Block>
           <Block label="Riscos"><div data-testid="review-risks"><TextList items={result.risks} empty="Nenhum risco evidente nesta resposta." /></div></Block>
           <Block label="O que falta" accent><div data-testid="review-missing"><TextList items={result.missing} empty="Não falta nada importante." /></div></Block>
           <Block label="Versão melhorada"><CopyableMessage text={result.improved_message} testId="review-improved-message" /></Block>
@@ -116,15 +116,15 @@ export function ReactivateView() {
     <Heading eyebrow="Reativar lead" title="O lead sumiu. E agora?" description="Cole a conversa. O CLARITY devolve três formas de retomar o contato como gente, não como cobrança." />
     <div className="grid gap-8 lg:grid-cols-[.78fr_1.22fr]">
       <section className={panelClass} data-testid="reactivate-input-panel">
-        <label className="block text-xs font-bold text-slate-600">Contato ou oportunidade <span className="font-normal text-slate-400">(opcional)</span><input value={contact} onChange={(event) => setContact(event.target.value)} maxLength={120} placeholder="Ex.: Rafael · Plano anual" className={`${inputClass} h-11`} data-testid="reactivate-contact-input" /></label>
-        <label className="mt-5 block text-xs font-bold text-slate-600">Conversa com o lead<textarea value={conversation} onChange={(event) => setConversation(event.target.value)} maxLength={20000} placeholder="Cole a conversa até a última mensagem sem resposta." className={`${areaClass} min-h-52`} data-testid="reactivate-textarea" /></label>
+        <label className="block text-xs font-bold text-muted-foreground">Contato ou oportunidade <span className="font-normal text-muted-foreground">(opcional)</span><input value={contact} onChange={(event) => setContact(event.target.value)} maxLength={120} placeholder="Ex.: Rafael · Plano anual" className={`${inputClass} h-11`} data-testid="reactivate-contact-input" /></label>
+        <label className="mt-5 block text-xs font-bold text-muted-foreground">Conversa com o lead<textarea value={conversation} onChange={(event) => setConversation(event.target.value)} maxLength={20000} placeholder="Cole a conversa até a última mensagem sem resposta." className={`${areaClass} min-h-52`} data-testid="reactivate-textarea" /></label>
         <AnalyzeButton pending={mutation.isPending} disabled={!conversation.trim()} onClick={() => mutation.mutate()} label="Gerar 3 opções de retomada" pendingLabel="Lendo a conversa..." testId="reactivate-analyze-button" />
         <PrivacyNote text="A conversa não é salva. As mensagens sugeridas ficam guardadas no histórico." />
       </section>
       <section className="min-w-0 scroll-mt-24" data-testid="reactivate-result-panel">
         {result ? <div>
           <ResultHeader eyebrow="Retomada" title="Três jeitos de voltar a falar" fallback={result.used_fallback} model={result.analyzed_by} />
-          <Block label="Por que provavelmente sumiu"><p className="text-base leading-7 text-[#23384d]" data-testid="reactivate-diagnosis">{result.diagnosis}</p></Block>
+          <Block label="Por que provavelmente sumiu"><p className="text-base leading-7 text-foreground" data-testid="reactivate-diagnosis">{result.diagnosis}</p></Block>
           <Block label="Opções de follow-up" accent><div className="space-y-3" data-testid="reactivate-options">{result.options.map((option, index) => <CopyableMessage key={`${option.tone}-${index}`} label={option.tone} text={option.message} testId={`reactivate-option-${index}`} />)}</div></Block>
           <Block label="Próxima ação"><NextAction text={result.next_action} testId="reactivate-next-action" /></Block>
           <FeedbackPrompt key={result.id} analysisId={result.id} analysisType="reactivate" usedFallback={result.used_fallback} />
@@ -135,10 +135,10 @@ export function ReactivateView() {
 }
 
 const interestStyle: Record<AudioAnalysis["interest_level"], string> = {
-  alto: "bg-emerald-50 text-emerald-700 border-emerald-200",
-  médio: "bg-amber-50 text-amber-700 border-amber-200",
-  baixo: "bg-red-50 text-red-700 border-red-200",
-  incerto: "bg-slate-50 text-slate-600 border-slate-200",
+  alto: "bg-emerald-50 dark:bg-emerald-400/10 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-400/30",
+  médio: "bg-amber-50 dark:bg-amber-400/10 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-400/30",
+  baixo: "bg-red-50 dark:bg-red-400/10 text-red-700 dark:text-red-300 border-red-200 dark:border-red-400/30",
+  incerto: "bg-muted text-muted-foreground border-border",
 };
 
 // `initialFile` arrives when the user shared a voice note from WhatsApp to the installed app.
@@ -163,22 +163,22 @@ export function AudioView({ initialFile }: { initialFile: File | null }) {
     <Heading eyebrow="Áudio do WhatsApp" title="O que esse áudio quer dizer?" description="Envie o áudio que você recebeu ou gravou. O CLARITY ouve, resume e diz o próximo passo." />
     <div className="grid gap-8 lg:grid-cols-[.78fr_1.22fr]">
       <section className={panelClass} data-testid="audio-input-panel">
-        <label className="block text-xs font-bold text-slate-600">Contato ou oportunidade <span className="font-normal text-slate-400">(opcional)</span><input value={contact} onChange={(event) => setContact(event.target.value)} maxLength={120} placeholder="Ex.: Camila · Orçamento" className={`${inputClass} h-11`} data-testid="audio-contact-input" /></label>
-        <label className="mt-5 flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-cyan-200 bg-[#f7fdff] px-5 py-7 text-center transition-colors hover:border-[#24c6e8]" data-testid="audio-dropzone">
-          <FileAudio size={23} className="text-[#1683a0]" />
-          <span className="mt-3 break-all text-sm font-bold text-[#125f76]" data-testid="audio-file-name">{audio ? audio.name : "Enviar áudio"}</span>
-          <span className="mt-1 text-xs text-slate-400">OGG, OPUS, MP3 ou M4A · até 4 MB</span>
+        <label className="block text-xs font-bold text-muted-foreground">Contato ou oportunidade <span className="font-normal text-muted-foreground">(opcional)</span><input value={contact} onChange={(event) => setContact(event.target.value)} maxLength={120} placeholder="Ex.: Camila · Orçamento" className={`${inputClass} h-11`} data-testid="audio-contact-input" /></label>
+        <label className="mt-5 flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-border bg-tint px-5 py-7 text-center transition-colors hover:border-[#24c6e8]" data-testid="audio-dropzone">
+          <FileAudio size={23} className="text-brand" />
+          <span className="mt-3 break-all text-sm font-bold text-brand" data-testid="audio-file-name">{audio ? audio.name : "Enviar áudio"}</span>
+          <span className="mt-1 text-xs text-muted-foreground">OGG, OPUS, MP3 ou M4A · até 4 MB</span>
           <input type="file" accept={AUDIO_ACCEPT} onChange={(event) => setAudio(event.target.files?.[0] ?? null)} className="sr-only" data-testid="audio-file-input" />
         </label>
-        {tooBig && <p className="mt-3 text-xs font-semibold text-red-600" role="alert" data-testid="audio-too-big">Este áudio tem mais de 4 MB. Envie um áudio mais curto.</p>}
+        {tooBig && <p className="mt-3 text-xs font-semibold text-red-600 dark:text-red-400" role="alert" data-testid="audio-too-big">Este áudio tem mais de 4 MB. Envie um áudio mais curto.</p>}
         <AnalyzeButton pending={mutation.isPending} disabled={!audio || tooBig} onClick={() => mutation.mutate()} label="Ouvir e analisar" pendingLabel="Ouvindo o áudio..." testId="audio-analyze-button" />
         <PrivacyNote text="O áudio e a transcrição não são salvos." />
       </section>
       <section className="min-w-0 scroll-mt-24" data-testid="audio-result-panel">
         {result ? <div>
           <ResultHeader eyebrow="Leitura do áudio" title="O que foi dito, em resumo" fallback={result.used_fallback} model={result.analyzed_by} />
-          <Block label="Resumo"><p className="text-base leading-7 text-[#23384d]" data-testid="audio-summary">{result.summary}</p></Block>
-          <Block label="Interesse"><div className="flex flex-wrap items-center gap-3"><span className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-bold ${interestStyle[result.interest_level]}`} data-testid="audio-interest-level">Interesse {result.interest_level}</span><p className="text-sm leading-6 text-slate-600" data-testid="audio-interest-reason">{result.interest_reason}</p></div></Block>
+          <Block label="Resumo"><p className="text-base leading-7 text-foreground" data-testid="audio-summary">{result.summary}</p></Block>
+          <Block label="Interesse"><div className="flex flex-wrap items-center gap-3"><span className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-bold ${interestStyle[result.interest_level]}`} data-testid="audio-interest-level">Interesse {result.interest_level}</span><p className="text-sm leading-6 text-muted-foreground" data-testid="audio-interest-reason">{result.interest_reason}</p></div></Block>
           <Block label="Próxima ação"><NextAction text={result.next_action} testId="audio-next-action" /></Block>
           <FeedbackPrompt key={result.id} analysisId={result.id} analysisType="audio" usedFallback={result.used_fallback} />
         </div> : <Empty icon={MessageCircleReply} title="Áudio longo, resposta curta" description="Você não precisa ouvir três vezes para decidir o que fazer. Envie o áudio e receba o essencial." />}

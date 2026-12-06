@@ -3,12 +3,13 @@ import { ArrowLeft } from "lucide-react";
 import { Link } from "react-router-dom";
 
 import { apiGet } from "@/lib/api";
+import { ThemeToggle } from "@/lib/theme";
 import type { PublicConfig } from "@/lib/auth";
 
 const DELETE_MESSAGE = "Olá! Quero pedir a exclusão da minha conta do Clarity. Meu e-mail de cadastro é: ";
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
-  return <section className="mt-9"><h2 className="font-heading text-xl font-extrabold text-[#071525]">{title}</h2><div className="mt-3 space-y-3 text-[15px] leading-7 text-slate-600">{children}</div></section>;
+  return <section className="mt-9"><h2 className="font-heading text-xl font-extrabold text-foreground">{title}</h2><div className="mt-3 space-y-3 text-[15px] leading-7 text-muted-foreground">{children}</div></section>;
 }
 
 function Bullets({ items }: { items: React.ReactNode[] }) {
@@ -21,12 +22,12 @@ export default function Privacy() {
   const supportUrl = configQuery.data?.support_whatsapp_url ?? null;
 
   return (
-    <main className="min-h-screen bg-[#f8fafc] px-5 py-10" data-testid="privacy-page">
-      <article className="mx-auto max-w-2xl rounded-3xl border border-slate-200 bg-white p-7 sm:p-10">
-        <Link to="/" className="inline-flex items-center gap-1.5 text-sm font-bold text-[#167c9a]" data-testid="privacy-back-link"><ArrowLeft size={15} /> Voltar</Link>
-        <p className="mt-6 text-xs font-bold uppercase tracking-[0.2em] text-[#167c9a]">Clarity</p>
-        <h1 className="mt-2 font-heading text-3xl font-extrabold tracking-tight text-[#071525] sm:text-4xl">Política de Privacidade</h1>
-        <p className="mt-3 text-sm text-slate-400">Em linguagem simples. Última atualização: dezembro de 2026.</p>
+    <main className="min-h-screen bg-background px-5 py-10" data-testid="privacy-page">
+      <article className="mx-auto max-w-2xl rounded-3xl border border-border bg-card p-7 sm:p-10">
+        <div className="flex items-center justify-between"><Link to="/" className="inline-flex items-center gap-1.5 text-sm font-bold text-brand" data-testid="privacy-back-link"><ArrowLeft size={15} /> Voltar</Link><ThemeToggle /></div>
+        <p className="mt-6 text-xs font-bold uppercase tracking-[0.2em] text-brand">Clarity</p>
+        <h1 className="mt-2 font-heading text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">Política de Privacidade</h1>
+        <p className="mt-3 text-sm text-muted-foreground">Em linguagem simples. Última atualização: dezembro de 2026.</p>
 
         <Section title="Resumo em três frases">
           <p>O Clarity lê a conversa que você envia, devolve uma análise e <strong>não guarda a conversa</strong>. Guardamos só o resultado essencial, para você rever depois. Não vendemos seus dados e não usamos anúncios.</p>
@@ -74,7 +75,7 @@ export default function Privacy() {
         <Section title="Como pedir a exclusão da sua conta">
           <p>Você pode pedir a exclusão da conta e de tudo que está ligado a ela (análises salvas, avaliações e registros de uso) a qualquer momento. Também pode pedir uma cópia dos seus dados ou a correção do seu nome e e-mail.</p>
           {supportUrl
-            ? <p><a href={`${supportUrl}?text=${encodeURIComponent(DELETE_MESSAGE)}`} target="_blank" rel="noreferrer" className="font-bold text-[#167c9a] underline" data-testid="privacy-delete-link">Pedir exclusão pelo WhatsApp do suporte</a></p>
+            ? <p><a href={`${supportUrl}?text=${encodeURIComponent(DELETE_MESSAGE)}`} target="_blank" rel="noreferrer" className="font-bold text-brand underline" data-testid="privacy-delete-link">Pedir exclusão pelo WhatsApp do suporte</a></p>
             : <p data-testid="privacy-delete-fallback">Fale com a pessoa que te enviou o convite do Clarity e peça a exclusão.</p>}
         </Section>
 

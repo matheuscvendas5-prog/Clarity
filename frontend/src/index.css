@@ -25,6 +25,8 @@
     --color-chart-2: var(--chart-2);
     --color-chart-1: var(--chart-1);
     --color-ring: var(--ring);
+    --color-brand: var(--brand);
+    --color-tint: var(--tint);
     --color-input: var(--input);
     --color-border: var(--border);
     --color-destructive: var(--destructive);
@@ -70,6 +72,8 @@
     --border: oklch(0.922 0 0);
     --input: oklch(0.922 0 0);
     --ring: #1b9fc2;
+    --brand: #0f6976;
+    --tint: #e0f2f7;
     --chart-1: oklch(0.87 0 0);
     --chart-2: oklch(0.556 0 0);
     --chart-3: oklch(0.439 0 0);
@@ -87,37 +91,41 @@
 }
 
 .dark {
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.205 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.205 0 0);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.922 0 0);
-    --primary-foreground: oklch(0.205 0 0);
-    --secondary: oklch(0.269 0 0);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
-    --accent-foreground: oklch(0.985 0 0);
+    /* Clarity dark: the same deep navy as the brand panels (#071525 family),
+       one step lighter for surfaces, teal kept as the accent. */
+    --background: #0a1e2e;
+    --foreground: #e8f2f7;
+    --card: #0f2a3f;
+    --card-foreground: #e8f2f7;
+    --popover: #0f2a3f;
+    --popover-foreground: #e8f2f7;
+    --primary: #24c6e8;
+    --primary-foreground: #071525;
+    --secondary: #122e45;
+    --secondary-foreground: #e8f2f7;
+    --muted: #122e45;
+    --muted-foreground: #9db8c6;
+    --accent: #122e45;
+    --accent-foreground: #e8f2f7;
     --destructive: oklch(0.704 0.191 22.216);
     --border: oklch(1 0 0 / 10%);
     --input: oklch(1 0 0 / 15%);
-    --ring: oklch(0.556 0 0);
-    --chart-1: oklch(0.87 0 0);
-    --chart-2: oklch(0.556 0 0);
-    --chart-3: oklch(0.439 0 0);
-    --chart-4: oklch(0.371 0 0);
-    --chart-5: oklch(0.269 0 0);
-    --sidebar: oklch(0.205 0 0);
-    --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.488 0.243 264.376);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.269 0 0);
-    --sidebar-accent-foreground: oklch(0.985 0 0);
+    --ring: #24c6e8;
+    --brand: #24c6e8;
+    --tint: #0f2d42;
+    --chart-1: #24c6e8;
+    --chart-2: #1b9fc2;
+    --chart-3: #5edaf1;
+    --chart-4: #0f6976;
+    --chart-5: #9db8c6;
+    --sidebar: #0c2233;
+    --sidebar-foreground: #e8f2f7;
+    --sidebar-primary: #24c6e8;
+    --sidebar-primary-foreground: #071525;
+    --sidebar-accent: #122e45;
+    --sidebar-accent-foreground: #e8f2f7;
     --sidebar-border: oklch(1 0 0 / 10%);
-    --sidebar-ring: oklch(0.556 0 0);
+    --sidebar-ring: #24c6e8;
 }
 
 @layer base {
@@ -128,6 +136,9 @@
     @apply bg-background text-foreground antialiased;
     font-family: 'Geist Variable', sans-serif;
     background-image: radial-gradient(circle at 90% -10%, rgba(36, 198, 232, 0.10), transparent 34rem);
+    }
+  .dark body {
+    background-image: radial-gradient(circle at 90% -10%, rgba(36, 198, 232, 0.16), transparent 34rem);
     }
   html {
     @apply font-sans;
