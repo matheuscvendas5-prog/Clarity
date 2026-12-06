@@ -26,7 +26,7 @@ export default function Privacy() {
         <Link to="/" className="inline-flex items-center gap-1.5 text-sm font-bold text-[#167c9a]" data-testid="privacy-back-link"><ArrowLeft size={15} /> Voltar</Link>
         <p className="mt-6 text-xs font-bold uppercase tracking-[0.2em] text-[#167c9a]">Clarity</p>
         <h1 className="mt-2 font-heading text-3xl font-extrabold tracking-tight text-[#071525] sm:text-4xl">Política de Privacidade</h1>
-        <p className="mt-3 text-sm text-slate-400">Em linguagem simples. Última atualização: novembro de 2026.</p>
+        <p className="mt-3 text-sm text-slate-400">Em linguagem simples. Última atualização: dezembro de 2026.</p>
 
         <Section title="Resumo em três frases">
           <p>O Clarity lê a conversa que você envia, devolve uma análise e <strong>não guarda a conversa</strong>. Guardamos só o resultado essencial, para você rever depois. Não vendemos seus dados e não usamos anúncios.</p>
@@ -35,7 +35,7 @@ export default function Privacy() {
         <Section title="O que salvamos">
           <Bullets items={[
             <><strong>Sua conta:</strong> nome, e-mail e senha. A senha é guardada embaralhada (bcrypt): nem nós conseguimos lê-la.</>,
-            <><strong>O essencial de cada análise:</strong> o tipo (WhatsApp, áudio, ligação, revisão ou reativação), um diagnóstico curto, o ponto de atenção, a próxima ação, a data e o nome do contato, se você preencher esse campo.</>,
+            <><strong>O essencial de cada análise:</strong> o tipo (WhatsApp, áudio, ligação, revisão ou reativação), um diagnóstico curto, o ponto de atenção, a próxima ação, as mensagens sugeridas, a data e o nome do contato, se você preencher esse campo. As mensagens ficam guardadas para você copiar depois, mesmo dias depois da análise.</>,
             <><strong>Registro de uso:</strong> que função foi usada, quando, o tamanho do envio e se a IA respondeu ou falhou. Esse registro não tem conteúdo e é apagado sozinho depois de 90 dias.</>,
             <><strong>Suas avaliações:</strong> o 👍 ou 👎, o tipo de análise e o comentário, se você escrever um.</>,
             <><strong>Acesso:</strong> a data do seu último acesso e a data em que você aceitou esta política.</>,
@@ -47,9 +47,8 @@ export default function Privacy() {
             "O texto da conversa que você cola.",
             "Prints e imagens.",
             "Áudios e a transcrição dos áudios.",
-            "As mensagens sugeridas, a versão melhorada da sua resposta e as opções de follow-up.",
           ]} />
-          <p>Esse conteúdo é usado só no momento da análise e descartado em seguida. Se você fechar a tela sem copiar uma mensagem sugerida, ela se perde.</p>
+          <p>O texto da conversa, os prints e os áudios são usados só no momento da análise e descartados em seguida. As mensagens sugeridas são a exceção: elas ficam guardadas no histórico, para você copiar quando for enviar.</p>
         </Section>
 
         <Section title="Como a inteligência artificial é usada">
@@ -64,7 +63,7 @@ export default function Privacy() {
             "Suas avaliações (👍/👎) e os comentários que você escrever nelas.",
             <>O diagnóstico e a próxima ação das suas análises, <strong>somente se você ligar</strong> essa permissão em Configurações. Ela vem desligada, e você pode desligar de novo quando quiser.</>,
           ]} />
-          <p>O administrador nunca vê a conversa, o print, o áudio nem o nome do contato. Ele também não vê sua senha: se você esquecer, ele só consegue gerar uma senha temporária, que você troca no primeiro acesso.</p>
+          <p>O administrador nunca vê a conversa, o print, o áudio, as mensagens sugeridas nem o nome do contato. Ele também não vê sua senha: se você esquecer, ele só consegue gerar uma senha temporária, que você troca no primeiro acesso.</p>
         </Section>
 
         <Section title="Onde os dados ficam">

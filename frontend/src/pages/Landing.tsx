@@ -249,8 +249,8 @@ export default function Landing() {
             </div>
             <h3 className="mt-4 font-heading text-xl font-extrabold text-[#071525]">Sua conversa não fica guardada</h3>
             <p className="mt-2 text-sm leading-6 text-slate-500">
-              A análise não salva a conversa original, o print ou o áudio. No histórico ficam só o diagnóstico, o
-              ponto de atenção e a próxima ação.
+              A análise não salva a conversa original, o print ou o áudio. No histórico ficam o diagnóstico, o
+              ponto de atenção, a próxima ação e as mensagens sugeridas.
             </p>
             <Link
               to="/privacidade"

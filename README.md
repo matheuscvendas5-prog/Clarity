@@ -17,9 +17,9 @@ Também existem: a tela **Clareza** (KPIs do dia + **Registro rápido** de conve
 **`/privacidade`** e, para o administrador, o **Painel admin** (`/admin`). Toda análise tem o
 botão **"Foi útil? 👍/👎"**.
 
-**Privacidade:** áudio, print, transcrição, conversa e mensagens geradas **não são salvos**. O
-histórico guarda só tipo, diagnóstico curto, ponto de atenção, próxima ação, data e o nome do
-contato (se preenchido).
+**Privacidade:** áudio, print, transcrição e conversa **não são salvos**. O
+histórico guarda só tipo, diagnóstico curto, ponto de atenção, próxima ação, as
+mensagens sugeridas, data e o nome do contato (se preenchido).
 
 **Limite de envio:** 4 MB por arquivo. A Vercel recusa envios acima de ~4,5 MB.
 
