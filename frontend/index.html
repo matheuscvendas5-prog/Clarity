@@ -1,7 +1,19 @@
 <!doctype html>
 <html lang="pt-BR">
-  <!-- <html lang="en" class="dark"> — uncomment for dark-by-default (replace the tag above; `dark` is a Tailwind variant, never `@apply` it) -->
   <head>
+    <script>
+      // Apply the saved theme (or the system preference) before first paint,
+      // so the page never flashes the wrong theme. Mirrors lib/theme.tsx:
+      // localStorage key "clarity-theme", values "light" | "dark" | "system".
+      try {
+        var t = localStorage.getItem("clarity-theme");
+        var dark = t === "dark" || (t !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        if (dark) document.documentElement.classList.add("dark");
+        document.documentElement.style.colorScheme = dark ? "dark" : "light";
+        var m = document.querySelector('meta[name="theme-color"]');
+        if (m) m.setAttribute("content", dark ? "#071525" : "#f6f8fb");
+      } catch (e) {}
+    </script>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/clarity.svg" />
     <link rel="icon" href="/favicon.ico" sizes="any" />

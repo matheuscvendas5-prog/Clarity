@@ -4,6 +4,7 @@ import { KeyRound } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import { ThemeToggle } from "@/lib/theme";
 import PasswordField from "@/components/PasswordField";
 import { ApiError, apiPost } from "@/lib/api";
 import type { AuthResponse, AuthUser } from "@/lib/auth";
@@ -33,18 +34,18 @@ export default function ChangePassword({ user }: { user: AuthUser }) {
   });
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#f8fafc] px-5 py-10" data-testid="change-password-page">
-      <section className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-7 shadow-[0_18px_55px_rgba(10,58,64,0.10)] sm:p-9">
-        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#24c6e8] text-[#071525]"><KeyRound size={21} /></div>
-        <h1 className="mt-5 font-heading text-3xl font-extrabold tracking-tight text-[#0f292f]">Crie sua nova senha</h1>
-        <p className="mt-2 text-sm leading-6 text-slate-500">Você entrou com uma senha temporária. Para continuar, escolha uma senha que só você conheça.</p>
-        <p className="mt-1 text-xs text-slate-400">{user.email}</p>
+    <main className="flex min-h-screen items-center justify-center bg-background px-5 py-10" data-testid="change-password-page">
+      <section className="w-full max-w-md rounded-3xl border border-border bg-card p-7 shadow-[0_18px_55px_rgba(10,58,64,0.10)] sm:p-9">
+        <div className="flex items-start justify-between"><div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#24c6e8] text-[#071525]"><KeyRound size={21} /></div><ThemeToggle /></div>
+        <h1 className="mt-5 font-heading text-3xl font-extrabold tracking-tight text-foreground">Crie sua nova senha</h1>
+        <p className="mt-2 text-sm leading-6 text-muted-foreground">Você entrou com uma senha temporária. Para continuar, escolha uma senha que só você conheça.</p>
+        <p className="mt-1 text-xs text-muted-foreground">{user.email}</p>
         <form className="mt-7 space-y-4" onSubmit={(event) => { event.preventDefault(); if (password === confirmPassword) mutation.mutate(); }} data-testid="change-password-form">
           <PasswordField label="Nova senha" value={password} onChange={setPassword} autoComplete="new-password" placeholder="Mínimo de 8 caracteres" testId="new-password" />
           <PasswordField label="Confirmar nova senha" value={confirmPassword} onChange={setConfirmPassword} autoComplete="new-password" placeholder="Digite a senha de novo" testId="confirm-new-password" error={mismatch ? "As senhas não são iguais." : undefined} />
-          <Button type="submit" disabled={mutation.isPending || password.length < 8 || password !== confirmPassword} className="w-full bg-[#071525] py-5 hover:bg-[#102d48]" data-testid="change-password-submit">{mutation.isPending ? "Salvando..." : "Salvar nova senha"}</Button>
+          <Button type="submit" disabled={mutation.isPending || password.length < 8 || password !== confirmPassword} className="w-full bg-primary py-5 hover:bg-primary/90" data-testid="change-password-submit">{mutation.isPending ? "Salvando..." : "Salvar nova senha"}</Button>
         </form>
-        <button type="button" onClick={() => void endSession()} className="mt-5 w-full text-center text-sm font-semibold text-slate-500 hover:text-slate-700" data-testid="change-password-logout">Sair</button>
+        <button type="button" onClick={() => void endSession()} className="mt-5 w-full text-center text-sm font-semibold text-muted-foreground hover:text-foreground" data-testid="change-password-logout">Sair</button>
       </section>
     </main>
   );

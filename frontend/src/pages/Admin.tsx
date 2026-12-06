@@ -7,6 +7,7 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { copyText } from "@/components/analysis-ui";
 import { apiGet, apiPost } from "@/lib/api";
+import { ThemeToggle } from "@/lib/theme";
 import type { AuthUser } from "@/lib/auth";
 
 // Mirrors backend/models/admin.py. No conversation content ever arrives here; diagnosis and
@@ -91,7 +92,7 @@ const typeLabel = (type: AnalysisKind) => TYPE_LABELS[type] ?? type;
 const weekLabel = (weekStart: string) => `${weekStart.slice(8)}/${weekStart.slice(5, 7)}`;
 
 function Stat({ label, value, testId }: { label: string; value: string | number; testId: string }) {
-  return <div className="rounded-2xl border border-slate-200 bg-white p-5"><p className="font-heading text-2xl font-extrabold text-[#071525]" data-testid={testId}>{value}</p><p className="mt-1 text-xs text-slate-500">{label}</p></div>;
+  return <div className="rounded-2xl border border-border bg-card p-5"><p className="font-heading text-2xl font-extrabold text-foreground" data-testid={testId}>{value}</p><p className="mt-1 text-xs text-muted-foreground">{label}</p></div>;
 }
 
 function Bars({ values, labels, testId }: { values: number[]; labels: string[]; testId: string }) {
@@ -100,8 +101,8 @@ function Bars({ values, labels, testId }: { values: number[]; labels: string[]; 
     <div className="flex h-28 items-end gap-1" data-testid={testId}>
       {values.map((value, index) => (
         <div key={index} className="flex h-full flex-1 flex-col items-center justify-end gap-1" title={`${labels[index]}: ${value}`}>
-          <div className={`w-full rounded-t ${value ? "bg-cyan-500" : "bg-slate-200"}`} style={{ height: value ? `${Math.max(8, (value / max) * 100)}%` : "2px" }} />
-          <span className="h-3 whitespace-nowrap text-[9px] leading-3 text-slate-400">{labels[index]}</span>
+          <div className={`w-full rounded-t ${value ? "bg-cyan-500" : "bg-muted"}`} style={{ height: value ? `${Math.max(8, (value / max) * 100)}%` : "2px" }} />
+          <span className="h-3 whitespace-nowrap text-[9px] leading-3 text-muted-foreground">{labels[index]}</span>
         </div>
       ))}
     </div>
@@ -109,12 +110,12 @@ function Bars({ values, labels, testId }: { values: number[]; labels: string[]; 
 }
 
 function Panel({ title, children }: { title: string; children: React.ReactNode }) {
-  return <section className="rounded-2xl border border-slate-200 bg-white p-5"><h3 className="mb-4 text-xs font-bold uppercase tracking-[0.16em] text-slate-400">{title}</h3>{children}</section>;
+  return <section className="rounded-2xl border border-border bg-card p-5"><h3 className="mb-4 text-xs font-bold uppercase tracking-[0.16em] text-muted-foreground">{title}</h3>{children}</section>;
 }
 
 function CountList({ items, empty }: { items: NamedCount[]; empty: string }) {
-  if (!items.length) return <p className="text-sm text-slate-500">{empty}</p>;
-  return <ul className="space-y-2">{items.map((item) => <li key={item.name} className="flex items-center justify-between gap-4 text-sm text-[#10263c]"><span>{item.name}</span><span className="font-bold">{item.count}</span></li>)}</ul>;
+  if (!items.length) return <p className="text-sm text-muted-foreground">{empty}</p>;
+  return <ul className="space-y-2">{items.map((item) => <li key={item.name} className="flex items-center justify-between gap-4 text-sm text-foreground"><span>{item.name}</span><span className="font-bold">{item.count}</span></li>)}</ul>;
 }
 
 // Usage, fallback and 👍/👎 per function. Numbers only.
@@ -122,15 +123,15 @@ function FunctionsTable({ items, testId }: { items: FunctionStat[]; testId: stri
   return (
     <div className="overflow-x-auto">
       <table className="w-full min-w-[420px] text-left text-sm" data-testid={testId}>
-        <thead><tr className="text-xs uppercase tracking-wider text-slate-400"><th className="pb-2 font-bold">Função</th><th className="pb-2 text-right font-bold">Usos</th><th className="pb-2 text-right font-bold">Contingência</th><th className="pb-2 text-right font-bold">👍 / 👎</th><th className="pb-2 text-right font-bold">Aprovação</th></tr></thead>
+        <thead><tr className="text-xs uppercase tracking-wider text-muted-foreground"><th className="pb-2 font-bold">Função</th><th className="pb-2 text-right font-bold">Usos</th><th className="pb-2 text-right font-bold">Contingência</th><th className="pb-2 text-right font-bold">👍 / 👎</th><th className="pb-2 text-right font-bold">Aprovação</th></tr></thead>
         <tbody>
           {items.map((item) => (
-            <tr key={item.key} className="border-t border-slate-100" data-testid={`${testId}-${item.key}`}>
-              <td className="py-2 text-[#10263c]">{item.name}</td>
+            <tr key={item.key} className="border-t border-border" data-testid={`${testId}-${item.key}`}>
+              <td className="py-2 text-foreground">{item.name}</td>
               <td className="py-2 text-right font-bold">{item.count}</td>
               <td className="py-2 text-right">{item.fallback}</td>
               <td className="py-2 text-right">{item.feedback_up} / {item.feedback_down}</td>
-              <td className="py-2 text-right font-bold">{item.approval_rate === null ? <span className="font-normal text-slate-400">sem notas</span> : `${item.approval_rate}%`}</td>
+              <td className="py-2 text-right font-bold">{item.approval_rate === null ? <span className="font-normal text-muted-foreground">sem notas</span> : `${item.approval_rate}%`}</td>
             </tr>
           ))}
         </tbody>
@@ -156,11 +157,11 @@ function TempPassword({ userId, userLabel }: { userId: string; userLabel: string
     <div data-testid="admin-temp-password">
       <Button type="button" variant="outline" onClick={generate} disabled={mutation.isPending} className="gap-2" data-testid="admin-temp-password-button"><KeyRound size={15} /> {mutation.isPending ? "Gerando..." : "Gerar senha temporária"}</Button>
       {mutation.data && (
-        <div className="mt-3 max-w-md rounded-xl border border-amber-300 bg-amber-50 p-4" role="status" data-testid="admin-temp-password-result">
-          <p className="text-xs font-bold uppercase tracking-wider text-amber-800">Senha temporária — aparece só agora</p>
-          <p className="mt-2 select-all font-mono text-xl font-bold tracking-widest text-[#071525]" data-testid="admin-temp-password-value">{mutation.data.temporary_password}</p>
-          <p className="mt-2 text-xs leading-5 text-amber-900">Copie e envie para a pessoa. Ela vai ter que criar uma senha nova no primeiro acesso. Se você fechar este aviso, não dá para ver a senha de novo: gere outra.</p>
-          <div className="mt-3 flex gap-2"><Button type="button" onClick={() => void copyText(mutation.data.temporary_password, "Senha copiada")} className="h-9 gap-2 bg-[#071525]" data-testid="admin-temp-password-copy"><Copy size={14} /> Copiar</Button><Button type="button" variant="outline" onClick={() => mutation.reset()} className="h-9" data-testid="admin-temp-password-close">Já copiei, fechar</Button></div>
+        <div className="mt-3 max-w-md rounded-xl border border-amber-300 dark:border-amber-400/40 bg-amber-50 dark:bg-amber-400/10 p-4" role="status" data-testid="admin-temp-password-result">
+          <p className="text-xs font-bold uppercase tracking-wider text-amber-800 dark:text-amber-200">Senha temporária — aparece só agora</p>
+          <p className="mt-2 select-all font-mono text-xl font-bold tracking-widest text-foreground" data-testid="admin-temp-password-value">{mutation.data.temporary_password}</p>
+          <p className="mt-2 text-xs leading-5 text-amber-900 dark:text-amber-200">Copie e envie para a pessoa. Ela vai ter que criar uma senha nova no primeiro acesso. Se você fechar este aviso, não dá para ver a senha de novo: gere outra.</p>
+          <div className="mt-3 flex gap-2"><Button type="button" onClick={() => void copyText(mutation.data.temporary_password, "Senha copiada")} className="h-9 gap-2 bg-primary" data-testid="admin-temp-password-copy"><Copy size={14} /> Copiar</Button><Button type="button" variant="outline" onClick={() => mutation.reset()} className="h-9" data-testid="admin-temp-password-close">Já copiei, fechar</Button></div>
         </div>
       )}
     </div>
@@ -169,23 +170,23 @@ function TempPassword({ userId, userLabel }: { userId: string; userLabel: string
 
 function UserDetailView({ userId }: { userId: string }) {
   const detailQuery = useQuery({ queryKey: ["admin", "user", userId], queryFn: () => apiGet<UserDetail>(`/admin/users/${userId}`), retry: false });
-  if (detailQuery.isPending) return <p className="text-sm text-slate-500" data-testid="admin-detail-loading">Carregando…</p>;
-  if (detailQuery.isError) return <p className="text-sm text-red-600">Não foi possível carregar este usuário.</p>;
+  if (detailQuery.isPending) return <p className="text-sm text-muted-foreground" data-testid="admin-detail-loading">Carregando…</p>;
+  if (detailQuery.isError) return <p className="text-sm text-red-600 dark:text-red-400">Não foi possível carregar este usuário.</p>;
   const detail = detailQuery.data;
   const totalAi = detail.ai_success + detail.ai_fallback;
 
   return (
     <div className="space-y-5" data-testid="admin-user-detail">
       <div>
-        <h2 className="font-heading text-xl font-extrabold text-[#071525]" data-testid="admin-detail-name">{detail.user.name || detail.user.email}</h2>
-        <p className="mt-1 text-sm text-slate-500">{detail.user.email} · Último acesso: <span data-testid="admin-detail-last-seen">{formatWhen(detail.user.last_seen_at)}</span></p>
-        {detail.user.must_change_password && <p className="mt-2 text-xs font-bold text-amber-700" data-testid="admin-detail-pending-password">Senha temporária ativa: a pessoa ainda não criou a senha nova.</p>}
+        <h2 className="font-heading text-xl font-extrabold text-foreground" data-testid="admin-detail-name">{detail.user.name || detail.user.email}</h2>
+        <p className="mt-1 text-sm text-muted-foreground">{detail.user.email} · Último acesso: <span data-testid="admin-detail-last-seen">{formatWhen(detail.user.last_seen_at)}</span></p>
+        {detail.user.must_change_password && <p className="mt-2 text-xs font-bold text-amber-700 dark:text-amber-300" data-testid="admin-detail-pending-password">Senha temporária ativa: a pessoa ainda não criou a senha nova.</p>}
         <div className="mt-4"><TempPassword key={userId} userId={userId} userLabel={detail.user.name || detail.user.email} /></div>
       </div>
       <div className="grid gap-5 lg:grid-cols-2">
         <Panel title="Análises por dia (últimos 14 dias)">
           <Bars values={detail.daily.map((day) => day.count)} labels={detail.daily.map((day) => day.date.slice(8))} testId="admin-daily-chart" />
-          <p className="mt-3 text-sm text-slate-600">Hoje: <strong>{detail.user.analyses_today}</strong> · Últimos 7 dias: <strong>{detail.user.analyses_week}</strong></p>
+          <p className="mt-3 text-sm text-muted-foreground">Hoje: <strong>{detail.user.analyses_today}</strong> · Últimos 7 dias: <strong>{detail.user.analyses_week}</strong></p>
         </Panel>
         <Panel title="Horários de uso">
           <Bars values={detail.hours} labels={detail.hours.map((_, hour) => (hour % 3 === 0 ? `${hour}h` : ""))} testId="admin-hours-chart" />
@@ -194,19 +195,19 @@ function UserDetailView({ userId }: { userId: string }) {
           <Bars values={detail.weekly.map((week) => week.count)} labels={detail.weekly.map((week) => weekLabel(week.week_start))} testId="admin-weekly-chart" />
         </Panel>
         <Panel title="IA: erros e contingência">
-          <p className="text-sm text-slate-600">Com IA: <strong data-testid="admin-ai-success">{detail.ai_success}</strong> · Contingência (sem IA): <strong data-testid="admin-ai-fallback">{detail.ai_fallback}</strong>{totalAi > 0 && <> ({Math.round((detail.ai_fallback / totalAi) * 100)}%)</>}</p>
+          <p className="text-sm text-muted-foreground">Com IA: <strong data-testid="admin-ai-success">{detail.ai_success}</strong> · Contingência (sem IA): <strong data-testid="admin-ai-fallback">{detail.ai_fallback}</strong>{totalAi > 0 && <> ({Math.round((detail.ai_fallback / totalAi) * 100)}%)</>}</p>
           <div className="mt-3"><CountList items={detail.ai_errors.map((item) => ({ name: ERROR_LABELS[item.name] ?? item.name, count: item.count }))} empty="Nenhum erro da IA." /></div>
         </Panel>
       </div>
       <Panel title="Uso e aprovação por função"><FunctionsTable items={detail.functions} testId="admin-user-functions" /></Panel>
       <Panel title={`Avaliações — 👍 ${detail.user.feedback_up} · 👎 ${detail.user.feedback_down}`}>
-        {detail.feedback.length ? <ul className="divide-y divide-slate-100" data-testid="admin-feedback-list">{detail.feedback.map((item, index) => <li key={`${item.created_at}-${index}`} className="py-3 text-sm"><span aria-hidden="true">{item.rating === "up" ? "👍" : "👎"}</span> <span className="font-bold text-[#10263c]">{item.rating === "up" ? "Útil" : "Não útil"}</span> <span className="text-slate-400">· {typeLabel(item.analysis_type)}{item.used_fallback ? " · contingência" : ""} · {formatWhen(item.created_at)}</span>{item.comment && <p className="mt-1 text-slate-600">“{item.comment}”</p>}</li>)}</ul> : <p className="text-sm text-slate-500">Nenhuma avaliação ainda.</p>}
+        {detail.feedback.length ? <ul className="divide-y divide-border" data-testid="admin-feedback-list">{detail.feedback.map((item, index) => <li key={`${item.created_at}-${index}`} className="py-3 text-sm"><span aria-hidden="true">{item.rating === "up" ? "👍" : "👎"}</span> <span className="font-bold text-foreground">{item.rating === "up" ? "Útil" : "Não útil"}</span> <span className="text-muted-foreground">· {typeLabel(item.analysis_type)}{item.used_fallback ? " · contingência" : ""} · {formatWhen(item.created_at)}</span>{item.comment && <p className="mt-1 text-muted-foreground">“{item.comment}”</p>}</li>)}</ul> : <p className="text-sm text-muted-foreground">Nenhuma avaliação ainda.</p>}
       </Panel>
       <Panel title="Análises compartilhadas">
         {detail.shares_analyses ? (
-          detail.analyses.length ? <ul className="space-y-4" data-testid="admin-shared-analyses">{detail.analyses.map((item, index) => <li key={`${item.created_at}-${index}`} className="rounded-xl border border-slate-100 p-4"><p className="text-xs text-slate-400">{typeLabel(item.analysis_type)} · {formatWhen(item.created_at)}</p><p className="mt-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">Diagnóstico</p><p className="mt-1 text-sm leading-6 text-slate-600">{item.diagnosis}</p><p className="mt-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">Próxima ação</p><p className="mt-1 text-sm font-bold leading-6 text-[#10263c]">{item.next_action}</p></li>)}</ul> : <p className="text-sm text-slate-500">Este usuário permitiu o acesso, mas ainda não tem análises salvas.</p>
+          detail.analyses.length ? <ul className="space-y-4" data-testid="admin-shared-analyses">{detail.analyses.map((item, index) => <li key={`${item.created_at}-${index}`} className="rounded-xl border border-border p-4"><p className="text-xs text-muted-foreground">{typeLabel(item.analysis_type)} · {formatWhen(item.created_at)}</p><p className="mt-2 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Diagnóstico</p><p className="mt-1 text-sm leading-6 text-muted-foreground">{item.diagnosis}</p><p className="mt-3 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Próxima ação</p><p className="mt-1 text-sm font-bold leading-6 text-foreground">{item.next_action}</p></li>)}</ul> : <p className="text-sm text-muted-foreground">Este usuário permitiu o acesso, mas ainda não tem análises salvas.</p>
         ) : (
-          <p className="flex items-center gap-2 text-sm text-slate-500" data-testid="admin-sharing-off"><Lock size={15} /> Este usuário não permitiu o acesso às análises. Só números de uso são mostrados.</p>
+          <p className="flex items-center gap-2 text-sm text-muted-foreground" data-testid="admin-sharing-off"><Lock size={15} /> Este usuário não permitiu o acesso às análises. Só números de uso são mostrados.</p>
         )}
       </Panel>
     </div>
@@ -219,16 +220,16 @@ export default function Admin({ user }: { user: AuthUser }) {
   const overview = overviewQuery.data;
 
   return (
-    <div className="min-h-screen bg-[#f6f8fb] text-[#10263c]" data-testid="admin-page">
-      <header className="flex h-[70px] items-center justify-between border-b border-slate-200 bg-white px-5 sm:px-8">
-        <div className="flex items-center gap-3"><span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#071525] text-[#24c6e8]"><ShieldCheck size={18} /></span><span className="font-heading text-sm font-extrabold tracking-[0.12em] text-[#071525]">CLARITY · ADMIN</span></div>
-        <div className="flex items-center gap-4"><span className="hidden text-xs text-slate-500 sm:block">{user.email}</span><Link to="/" className="flex items-center gap-1.5 text-sm font-bold text-[#167c9a]" data-testid="admin-back-link"><ArrowLeft size={15} /> Voltar ao app</Link></div>
+    <div className="min-h-screen bg-background text-foreground" data-testid="admin-page">
+      <header className="flex h-[70px] items-center justify-between border-b border-border bg-card px-5 sm:px-8">
+        <div className="flex items-center gap-3"><span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#071525] text-[#24c6e8]"><ShieldCheck size={18} /></span><span className="font-heading text-sm font-extrabold tracking-[0.12em] text-foreground">CLARITY · ADMIN</span></div>
+        <div className="flex items-center gap-4"><ThemeToggle /><span className="hidden text-xs text-muted-foreground sm:block">{user.email}</span><Link to="/" className="flex items-center gap-1.5 text-sm font-bold text-brand" data-testid="admin-back-link"><ArrowLeft size={15} /> Voltar ao app</Link></div>
       </header>
       <main className="mx-auto max-w-[1320px] px-5 py-8 sm:px-8">
-        <h1 className="font-heading text-3xl font-extrabold tracking-tight text-[#071525]">Painel do administrador</h1>
-        <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">Números de uso dos últimos {overview?.period_days ?? 90} dias. O conteúdo das conversas nunca aparece aqui; diagnóstico e próxima ação só aparecem para quem permitiu.</p>
-        {overviewQuery.isPending && <p className="mt-8 text-sm text-slate-500">Carregando…</p>}
-        {overviewQuery.isError && <p className="mt-8 text-sm text-red-600" data-testid="admin-error">Não foi possível carregar o painel. Confira se sua conta é de administrador.</p>}
+        <h1 className="font-heading text-3xl font-extrabold tracking-tight text-foreground">Painel do administrador</h1>
+        <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">Números de uso dos últimos {overview?.period_days ?? 90} dias. O conteúdo das conversas nunca aparece aqui; diagnóstico e próxima ação só aparecem para quem permitiu.</p>
+        {overviewQuery.isPending && <p className="mt-8 text-sm text-muted-foreground">Carregando…</p>}
+        {overviewQuery.isError && <p className="mt-8 text-sm text-red-600 dark:text-red-400" data-testid="admin-error">Não foi possível carregar o painel. Confira se sua conta é de administrador.</p>}
         {overview && (
           <>
             <div className="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-5">
@@ -242,26 +243,26 @@ export default function Admin({ user }: { user: AuthUser }) {
               <Panel title="Uso e aprovação por função (todos os usuários)"><FunctionsTable items={overview.functions} testId="admin-functions" /></Panel>
               <Panel title="Análises por semana (últimas 8 semanas)"><Bars values={overview.weekly.map((week) => week.count)} labels={overview.weekly.map((week) => weekLabel(week.week_start))} testId="admin-overview-weekly-chart" /></Panel>
             </div>
-            <h2 className="mt-10 font-heading text-lg font-extrabold text-[#071525]">Por usuário</h2>
-            <div className="mt-4 overflow-x-auto rounded-2xl border border-slate-200 bg-white">
+            <h2 className="mt-10 font-heading text-lg font-extrabold text-foreground">Por usuário</h2>
+            <div className="mt-4 overflow-x-auto rounded-2xl border border-border bg-card">
               <table className="w-full min-w-[760px] text-left text-sm" data-testid="admin-users-table">
-                <thead><tr className="border-b border-slate-200 text-xs uppercase tracking-wider text-slate-400"><th className="px-4 py-3 font-bold">Usuário</th><th className="px-4 py-3 font-bold">Hoje</th><th className="px-4 py-3 font-bold">7 dias</th><th className="px-4 py-3 font-bold">Contingência</th><th className="px-4 py-3 font-bold">👍 / 👎</th><th className="px-4 py-3 font-bold">Último acesso</th><th className="px-4 py-3 font-bold">Compartilha</th></tr></thead>
+                <thead><tr className="border-b border-border text-xs uppercase tracking-wider text-muted-foreground"><th className="px-4 py-3 font-bold">Usuário</th><th className="px-4 py-3 font-bold">Hoje</th><th className="px-4 py-3 font-bold">7 dias</th><th className="px-4 py-3 font-bold">Contingência</th><th className="px-4 py-3 font-bold">👍 / 👎</th><th className="px-4 py-3 font-bold">Último acesso</th><th className="px-4 py-3 font-bold">Compartilha</th></tr></thead>
                 <tbody>
                   {overview.users.map((row) => (
-                    <tr key={row.id} onClick={() => setSelected(row.id)} className={`cursor-pointer border-b border-slate-100 last:border-b-0 hover:bg-slate-50 ${selected === row.id ? "bg-cyan-50" : ""}`} data-testid={`admin-user-row-${row.id}`}>
-                      <td className="px-4 py-3"><button type="button" className="text-left" onClick={() => setSelected(row.id)}><span className="block font-bold text-[#10263c]">{row.name || "Sem nome"}{row.role === "admin" && <span className="ml-2 rounded-full bg-[#071525] px-2 py-0.5 text-[10px] font-bold text-white">admin</span>}</span><span className="block text-xs text-slate-500">{row.email}</span></button></td>
+                    <tr key={row.id} onClick={() => setSelected(row.id)} className={`cursor-pointer border-b border-border last:border-b-0 hover:bg-muted ${selected === row.id ? "bg-tint" : ""}`} data-testid={`admin-user-row-${row.id}`}>
+                      <td className="px-4 py-3"><button type="button" className="text-left" onClick={() => setSelected(row.id)}><span className="block font-bold text-foreground">{row.name || "Sem nome"}{row.role === "admin" && <span className="ml-2 rounded-full bg-primary px-2 py-0.5 text-[10px] font-bold text-primary-foreground">admin</span>}</span><span className="block text-xs text-muted-foreground">{row.email}</span></button></td>
                       <td className="px-4 py-3 font-bold">{row.analyses_today}</td>
                       <td className="px-4 py-3 font-bold">{row.analyses_week}</td>
                       <td className="px-4 py-3">{row.fallback_count}</td>
                       <td className="px-4 py-3">{row.feedback_up} / {row.feedback_down}</td>
-                      <td className="px-4 py-3 text-slate-600">{formatWhen(row.last_seen_at)}</td>
-                      <td className="px-4 py-3">{row.shares_analyses ? <span className="font-bold text-emerald-700">Sim</span> : <span className="text-slate-400">Não</span>}</td>
+                      <td className="px-4 py-3 text-muted-foreground">{formatWhen(row.last_seen_at)}</td>
+                      <td className="px-4 py-3">{row.shares_analyses ? <span className="font-bold text-emerald-700 dark:text-emerald-300">Sim</span> : <span className="text-muted-foreground">Não</span>}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
-            <div className="mt-8">{selected ? <UserDetailView key={selected} userId={selected} /> : <p className="text-sm text-slate-500" data-testid="admin-select-hint">Clique em um usuário para ver os detalhes.</p>}</div>
+            <div className="mt-8">{selected ? <UserDetailView key={selected} userId={selected} /> : <p className="text-sm text-muted-foreground" data-testid="admin-select-hint">Clique em um usuário para ver os detalhes.</p>}</div>
           </>
         )}
       </main>

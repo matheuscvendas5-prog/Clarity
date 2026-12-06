@@ -26,7 +26,7 @@ interface Props {
 const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
 const MAX_PER_KIND = 500; // one import never creates more than this many entries of a kind
 const IMPORT_NOTE = "Importado da Breeze";
-const fieldClass = "mt-1 block h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm font-normal text-[#10263c] outline-none focus:border-[#24c6e8] focus:ring-2 focus:ring-cyan-100";
+const fieldClass = "mt-1 block h-10 w-full rounded-lg border border-border bg-card px-3 text-sm font-normal text-foreground outline-none focus:border-[#24c6e8] focus:ring-2 focus:ring-border";
 
 const asField = (value: number | null) => (value === null ? "" : String(value));
 const brDate = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}`;
@@ -130,65 +130,65 @@ export default function BreezeImport({ todayIso, todayCalls, todaySales, onSaved
   }
 
   return (
-    <section className="w-full rounded-2xl border border-cyan-200 bg-white p-4 sm:p-5" data-testid="breeze-panel">
+    <section className="w-full rounded-2xl border border-border bg-card p-4 sm:p-5" data-testid="breeze-panel">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="font-heading text-base font-extrabold text-[#071525]">Importar da Breeze</p>
-          <p className="mt-1 text-xs leading-5 text-slate-500">Cole o relatório diário da Breeze IA (HubSpot) ou envie um print. O Clarity lê só os números e você confere antes de registrar.</p>
+          <p className="font-heading text-base font-extrabold text-foreground">Importar da Breeze</p>
+          <p className="mt-1 text-xs leading-5 text-muted-foreground">Cole o relatório diário da Breeze IA (HubSpot) ou envie um print. O Clarity lê só os números e você confere antes de registrar.</p>
         </div>
-        <button type="button" onClick={() => { reset(); setOpen(false); }} className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label="Fechar importação" data-testid="breeze-close-button"><X size={17} /></button>
+        <button type="button" onClick={() => { reset(); setOpen(false); }} className="rounded-lg p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground" aria-label="Fechar importação" data-testid="breeze-close-button"><X size={17} /></button>
       </div>
 
       {!extraction && (
         <div className="mt-4" data-testid="breeze-input">
-          <label className="block text-xs font-bold text-slate-500"><span className="flex items-center gap-1.5"><FileText size={13} /> Texto do relatório</span>
-            <textarea value={reportText} onChange={(event) => setReportText(event.target.value)} maxLength={20000} placeholder="Cole aqui o relatório diário gerado pela Breeze." className="mt-1 min-h-32 w-full resize-y rounded-lg border border-slate-200 p-3 text-sm font-normal leading-6 outline-none focus:border-[#24c6e8] focus:ring-2 focus:ring-cyan-100" data-testid="breeze-textarea" />
+          <label className="block text-xs font-bold text-muted-foreground"><span className="flex items-center gap-1.5"><FileText size={13} /> Texto do relatório</span>
+            <textarea value={reportText} onChange={(event) => setReportText(event.target.value)} maxLength={20000} placeholder="Cole aqui o relatório diário gerado pela Breeze." className="mt-1 min-h-32 w-full resize-y rounded-lg border border-border p-3 text-sm font-normal leading-6 outline-none focus:border-[#24c6e8] focus:ring-2 focus:ring-border" data-testid="breeze-textarea" />
           </label>
-          <label className="mt-3 flex cursor-pointer items-center gap-3 rounded-lg border border-dashed border-cyan-200 bg-[#f7fdff] px-3 py-3 text-sm hover:border-[#24c6e8]" data-testid="breeze-image-dropzone">
-            <ImageIcon size={18} className="shrink-0 text-[#1683a0]" />
-            <span className="min-w-0 flex-1"><span className="block truncate font-bold text-[#125f76]">{image ? image.name : "Ou envie um print do relatório"}</span><span className="block text-xs text-slate-400">PNG, JPG ou WEBP · até 4 MB</span></span>
+          <label className="mt-3 flex cursor-pointer items-center gap-3 rounded-lg border border-dashed border-border bg-tint px-3 py-3 text-sm hover:border-[#24c6e8]" data-testid="breeze-image-dropzone">
+            <ImageIcon size={18} className="shrink-0 text-brand" />
+            <span className="min-w-0 flex-1"><span className="block truncate font-bold text-brand">{image ? image.name : "Ou envie um print do relatório"}</span><span className="block text-xs text-muted-foreground">PNG, JPG ou WEBP · até 4 MB</span></span>
             <input type="file" accept="image/png,image/jpeg,image/webp" onChange={(event) => setImage(event.target.files?.[0] ?? null)} className="sr-only" data-testid="breeze-image-input" />
           </label>
-          {imageTooBig && <p className="mt-2 text-xs font-semibold text-red-600" role="alert">Este print tem mais de 4 MB. Envie uma imagem menor.</p>}
+          {imageTooBig && <p className="mt-2 text-xs font-semibold text-red-600 dark:text-red-400" role="alert">Este print tem mais de 4 MB. Envie uma imagem menor.</p>}
           {aiFailed && (
-            <div className="mt-3 flex gap-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm leading-5 text-amber-900" role="alert" data-testid="breeze-ai-failed">
+            <div className="mt-3 flex gap-2 rounded-lg border border-amber-300 dark:border-amber-400/40 bg-amber-50 dark:bg-amber-400/10 p-3 text-sm leading-5 text-amber-900 dark:text-amber-200" role="alert" data-testid="breeze-ai-failed">
               <AlertTriangle size={16} className="mt-0.5 shrink-0" />
               <span><strong>{aiFailed}</strong> Preencha os números no Registro rápido acima, que continua funcionando normalmente.</span>
             </div>
           )}
-          <Button type="button" onClick={() => extractMutation.mutate()} disabled={extractMutation.isPending || imageTooBig || (!reportText.trim() && !image)} className="mt-4 w-full gap-2 bg-[#071525] sm:w-auto" data-testid="breeze-extract-button">{extractMutation.isPending ? <><LoaderCircle size={15} className="animate-spin" /> Lendo o relatório...</> : "Extrair"}</Button>
-          <p className="mt-2 text-[11px] leading-4 text-slate-400">O texto e o print do relatório não são salvos. Só os números que você confirmar.</p>
+          <Button type="button" onClick={() => extractMutation.mutate()} disabled={extractMutation.isPending || imageTooBig || (!reportText.trim() && !image)} className="mt-4 w-full gap-2 bg-primary sm:w-auto" data-testid="breeze-extract-button">{extractMutation.isPending ? <><LoaderCircle size={15} className="animate-spin" /> Lendo o relatório...</> : "Extrair"}</Button>
+          <p className="mt-2 text-[11px] leading-4 text-muted-foreground">O texto e o print do relatório não são salvos. Só os números que você confirmar.</p>
         </div>
       )}
 
       {extraction && (
         <div className="mt-4" data-testid="breeze-review">
-          <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#167c9a]">Confira os números</p>
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-brand">Confira os números</p>
           {[extraction.conversations, extraction.sales, extraction.revenue].every((value) => value === null) && (
-            <p className="mt-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900" role="alert" data-testid="breeze-nothing-found">Não encontrei conversas, vendas nem valor de vendas neste relatório. Preencha à mão, se quiser.</p>
+            <p className="mt-2 rounded-lg border border-amber-300 dark:border-amber-400/40 bg-amber-50 dark:bg-amber-400/10 p-3 text-sm text-amber-900 dark:text-amber-200" role="alert" data-testid="breeze-nothing-found">Não encontrei conversas, vendas nem valor de vendas neste relatório. Preencha à mão, se quiser.</p>
           )}
           <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <label className="text-xs font-bold text-slate-500">Conversas<input type="number" inputMode="numeric" min="0" max={MAX_PER_KIND} step="1" value={conversations} onChange={(event) => setConversations(event.target.value)} placeholder="Não estava no relatório" className={fieldClass} data-testid="breeze-conversations-input" /></label>
-            <label className="text-xs font-bold text-slate-500">Vendas<input type="number" inputMode="numeric" min="0" max={MAX_PER_KIND} step="1" value={sales} onChange={(event) => setSales(event.target.value)} placeholder="Não estava no relatório" className={fieldClass} data-testid="breeze-sales-input" /></label>
-            <label className="text-xs font-bold text-slate-500">Valor total das vendas (R$)<input type="number" inputMode="decimal" min="0" step="0.01" value={revenue} onChange={(event) => setRevenue(event.target.value)} placeholder="Não estava no relatório" className={fieldClass} data-testid="breeze-revenue-input" /></label>
+            <label className="text-xs font-bold text-muted-foreground">Conversas<input type="number" inputMode="numeric" min="0" max={MAX_PER_KIND} step="1" value={conversations} onChange={(event) => setConversations(event.target.value)} placeholder="Não estava no relatório" className={fieldClass} data-testid="breeze-conversations-input" /></label>
+            <label className="text-xs font-bold text-muted-foreground">Vendas<input type="number" inputMode="numeric" min="0" max={MAX_PER_KIND} step="1" value={sales} onChange={(event) => setSales(event.target.value)} placeholder="Não estava no relatório" className={fieldClass} data-testid="breeze-sales-input" /></label>
+            <label className="text-xs font-bold text-muted-foreground">Valor total das vendas (R$)<input type="number" inputMode="decimal" min="0" step="0.01" value={revenue} onChange={(event) => setRevenue(event.target.value)} placeholder="Não estava no relatório" className={fieldClass} data-testid="breeze-revenue-input" /></label>
           </div>
-          <p className="mt-2 text-[11px] leading-4 text-slate-400">Campo vazio = não estava no relatório (conta como zero ao registrar). O valor total vai na primeira venda.</p>
+          <p className="mt-2 text-[11px] leading-4 text-muted-foreground">Campo vazio = não estava no relatório (conta como zero ao registrar). O valor total vai na primeira venda.</p>
 
-          {otherDay && <p className="mt-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900" role="alert" data-testid="breeze-other-day">Este relatório parece ser de <strong>{brDate(otherDay)}</strong>. O Clarity registra tudo com a data de <strong>hoje</strong>.</p>}
-          {(todayCalls > 0 || todaySales > 0) && <p className="mt-3 rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm text-slate-600" data-testid="breeze-today-warning">Hoje já tem {todayCalls} {todayCalls === 1 ? "conversa" : "conversas"} e {todaySales} {todaySales === 1 ? "venda" : "vendas"} registradas. Importar <strong>soma</strong> a esses números.</p>}
-          {invalid && <p className="mt-3 text-sm font-semibold text-red-600" role="alert" data-testid="breeze-invalid">Use números inteiros de 0 a {MAX_PER_KIND} para conversas e vendas, e um valor positivo em reais.</p>}
-          {revenueWithoutSales && <p className="mt-3 text-sm font-semibold text-red-600" role="alert" data-testid="breeze-revenue-without-sales">Há valor de vendas, mas nenhuma venda. Informe quantas vendas foram.</p>}
+          {otherDay && <p className="mt-3 rounded-lg border border-amber-300 dark:border-amber-400/40 bg-amber-50 dark:bg-amber-400/10 p-3 text-sm text-amber-900 dark:text-amber-200" role="alert" data-testid="breeze-other-day">Este relatório parece ser de <strong>{brDate(otherDay)}</strong>. O Clarity registra tudo com a data de <strong>hoje</strong>.</p>}
+          {(todayCalls > 0 || todaySales > 0) && <p className="mt-3 rounded-lg border border-border bg-muted p-3 text-sm text-muted-foreground" data-testid="breeze-today-warning">Hoje já tem {todayCalls} {todayCalls === 1 ? "conversa" : "conversas"} e {todaySales} {todaySales === 1 ? "venda" : "vendas"} registradas. Importar <strong>soma</strong> a esses números.</p>}
+          {invalid && <p className="mt-3 text-sm font-semibold text-red-600 dark:text-red-400" role="alert" data-testid="breeze-invalid">Use números inteiros de 0 a {MAX_PER_KIND} para conversas e vendas, e um valor positivo em reais.</p>}
+          {revenueWithoutSales && <p className="mt-3 text-sm font-semibold text-red-600 dark:text-red-400" role="alert" data-testid="breeze-revenue-without-sales">Há valor de vendas, mas nenhuma venda. Informe quantas vendas foram.</p>}
 
           {extraction.other_metrics.length > 0 && (
-            <div className="mt-4 rounded-lg border border-slate-200 p-3" data-testid="breeze-other-metrics">
-              <p className="text-xs font-bold text-slate-600">Também estava no relatório</p>
-              <p className="mt-0.5 text-[11px] leading-4 text-slate-400">O Clarity ainda não tem campo para estes números. Eles não são salvos.</p>
-              <ul className="mt-2 grid gap-1 text-sm text-slate-600 sm:grid-cols-2">{extraction.other_metrics.map((metric, index) => <li key={`${metric.label}-${index}`} className="flex justify-between gap-3"><span>{metric.label}</span><span className="font-bold text-[#10263c]">{metric.value}</span></li>)}</ul>
+            <div className="mt-4 rounded-lg border border-border p-3" data-testid="breeze-other-metrics">
+              <p className="text-xs font-bold text-muted-foreground">Também estava no relatório</p>
+              <p className="mt-0.5 text-[11px] leading-4 text-muted-foreground">O Clarity ainda não tem campo para estes números. Eles não são salvos.</p>
+              <ul className="mt-2 grid gap-1 text-sm text-muted-foreground sm:grid-cols-2">{extraction.other_metrics.map((metric, index) => <li key={`${metric.label}-${index}`} className="flex justify-between gap-3"><span>{metric.label}</span><span className="font-bold text-foreground">{metric.value}</span></li>)}</ul>
             </div>
           )}
 
           <div className="mt-4 flex flex-col gap-2 sm:flex-row">
-            <Button type="button" onClick={() => saveMutation.mutate()} disabled={saveMutation.isPending || invalid || revenueWithoutSales || nothingToSave} className="h-10 gap-2 bg-[#071525]" data-testid="breeze-save-button">{saveMutation.isPending ? <LoaderCircle className="animate-spin" size={15} /> : <Plus size={15} />} {invalid ? "Registrar" : `Registrar ${conversationsCount} ${conversationsCount === 1 ? "conversa" : "conversas"} e ${salesCount} ${salesCount === 1 ? "venda" : "vendas"}`}</Button>
+            <Button type="button" onClick={() => saveMutation.mutate()} disabled={saveMutation.isPending || invalid || revenueWithoutSales || nothingToSave} className="h-10 gap-2 bg-primary" data-testid="breeze-save-button">{saveMutation.isPending ? <LoaderCircle className="animate-spin" size={15} /> : <Plus size={15} />} {invalid ? "Registrar" : `Registrar ${conversationsCount} ${conversationsCount === 1 ? "conversa" : "conversas"} e ${salesCount} ${salesCount === 1 ? "venda" : "vendas"}`}</Button>
             <Button type="button" variant="outline" onClick={reset} disabled={saveMutation.isPending} className="h-10" data-testid="breeze-restart-button">Importar outro relatório</Button>
           </div>
         </div>
