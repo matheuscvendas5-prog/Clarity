@@ -5,6 +5,7 @@ import Clarity from "@/pages/Clarity";
 import Admin from "@/pages/Admin";
 import ChangePassword from "@/pages/ChangePassword";
 import Privacy from "@/pages/Privacy";
+import Landing from "@/pages/Landing";
 import { fetchSession } from "@/lib/auth";
 import { Toaster } from "@/components/ui/sonner";
 
@@ -21,14 +22,19 @@ function ProtectedAdmin() {
   return <Admin user={userQuery.data.user} />;
 }
 
-function ProtectedHome() {
+// Public landing page for visitors, app for logged-in users.
+// The root route is public now: unauthenticated visitors see the landing page
+// instead of being redirected to /login.
+function HomeRoute() {
   const userQuery = useQuery({ queryKey: ["auth", "session"], queryFn: fetchSession, retry: false });
   if (userQuery.isPending) {
     return <div className="flex min-h-screen items-center justify-center bg-[#f8fafc] text-sm text-slate-500" data-testid="auth-loading">Validando seu acesso...</div>;
   }
-  if (userQuery.isError || !userQuery.data?.authenticated || !userQuery.data.user) return <Navigate to="/login" replace />;
-  if (userQuery.data.user.must_change_password) return <ChangePassword user={userQuery.data.user} />;
-  return <Clarity user={userQuery.data.user} />;
+  if (!userQuery.isError && userQuery.data?.authenticated && userQuery.data.user) {
+    if (userQuery.data.user.must_change_password) return <ChangePassword user={userQuery.data.user} />;
+    return <Clarity user={userQuery.data.user} />;
+  }
+  return <Landing />;
 }
 
 // One <Route> per page in src/pages; BrowserRouter already wraps this in main.tsx.
@@ -39,7 +45,7 @@ export default function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/privacidade" element={<Privacy />} />
         <Route path="/admin" element={<ProtectedAdmin />} />
-        <Route path="/" element={<ProtectedHome />} />
+        <Route path="/" element={<HomeRoute />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       <Toaster richColors />
