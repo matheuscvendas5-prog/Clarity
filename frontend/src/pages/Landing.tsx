@@ -52,7 +52,7 @@ export default function Landing() {
 
   return (
     <main className="min-h-screen bg-background" data-testid="landing-page">
-      <header className="sticky top-0 z-10 border-b border-border bg-white/90 backdrop-blur">
+      <header className="sticky top-0 z-10 border-b border-border bg-background/90 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-5">
           <div className="flex items-center gap-3" data-testid="landing-brand">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#24c6e8] text-[#071525]">
@@ -73,11 +73,20 @@ export default function Landing() {
             </Button>
           </div>
         </div>
+        {/* Linha de sinal: a marca do Clarity sob o cabeçalho, teal que some no escuro. */}
+        <div aria-hidden="true" className="h-px bg-gradient-to-r from-[#24c6e8] via-[#24c6e8]/40 to-transparent" />
       </header>
 
       {/* Hero */}
       <section className="mx-auto max-w-5xl px-5 pb-14 pt-14 sm:pt-20" data-testid="landing-hero">
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand">Piloto privado</p>
+        <div className="flex items-center gap-2.5">
+          <span aria-hidden="true" className="flex items-end gap-[3px]">
+            <span className="h-2 w-1 rounded-full bg-brand/50" />
+            <span className="h-3 w-1 rounded-full bg-brand/75" />
+            <span className="h-4 w-1 rounded-full bg-brand" />
+          </span>
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand">Piloto privado</p>
+        </div>
         <h1 className="mt-3 max-w-2xl font-heading text-4xl font-extrabold tracking-tight text-foreground sm:text-5xl">
           Seu copiloto comercial
         </h1>
@@ -87,7 +96,7 @@ export default function Landing() {
         </p>
         <div className="mt-7 flex flex-col gap-3 sm:flex-row">
           <Button
-            className="gap-2 bg-primary py-6 text-base hover:bg-primary/90"
+            className="gap-2 bg-primary py-6 text-base hover:bg-primary/90 dark:shadow-[0_10px_36px_rgba(36,198,232,0.28)]"
             render={<Link to="/login" data-testid="landing-hero-cta-link" />}
           >
             Testar com minha conversa <ArrowRight size={18} />

@@ -92,21 +92,23 @@
 
 .dark {
     /* Clarity dark: the same deep navy as the brand panels (#071525 family),
-       one step lighter for surfaces, teal kept as the accent. */
+       one step lighter for surfaces, teal kept as the accent.
+       Secondary text is deliberately bright here: the previous slate-blue
+       (#9db8c6) looked washed out and lost focus on the navy background. */
     --background: #0a1e2e;
-    --foreground: #e8f2f7;
+    --foreground: #f2f8fc;
     --card: #0f2a3f;
-    --card-foreground: #e8f2f7;
+    --card-foreground: #f2f8fc;
     --popover: #0f2a3f;
-    --popover-foreground: #e8f2f7;
+    --popover-foreground: #f2f8fc;
     --primary: #24c6e8;
     --primary-foreground: #071525;
     --secondary: #122e45;
-    --secondary-foreground: #e8f2f7;
+    --secondary-foreground: #f2f8fc;
     --muted: #122e45;
-    --muted-foreground: #9db8c6;
+    --muted-foreground: #c4d8e3;
     --accent: #122e45;
-    --accent-foreground: #e8f2f7;
+    --accent-foreground: #f2f8fc;
     --destructive: oklch(0.704 0.191 22.216);
     --border: oklch(1 0 0 / 10%);
     --input: oklch(1 0 0 / 15%);
@@ -117,13 +119,13 @@
     --chart-2: #1b9fc2;
     --chart-3: #5edaf1;
     --chart-4: #0f6976;
-    --chart-5: #9db8c6;
+    --chart-5: #c4d8e3;
     --sidebar: #0c2233;
-    --sidebar-foreground: #e8f2f7;
+    --sidebar-foreground: #f2f8fc;
     --sidebar-primary: #24c6e8;
     --sidebar-primary-foreground: #071525;
     --sidebar-accent: #122e45;
-    --sidebar-accent-foreground: #e8f2f7;
+    --sidebar-accent-foreground: #f2f8fc;
     --sidebar-border: oklch(1 0 0 / 10%);
     --sidebar-ring: #24c6e8;
 }
@@ -143,4 +145,21 @@
   html {
     @apply font-sans;
     }
+}
+
+@layer utilities {
+  /* Dark mode: small secondary text in normal weight looked thin and washed
+     out on the navy background. Medium weight restores its focus; the color
+     comes from the brighter --muted-foreground token above. */
+  .dark .text-muted-foreground {
+    font-weight: 500;
+  }
+
+  /* Placeholders in the app inputs have no color class of their own, so they
+     inherit the browser's dimmed default. Same bright tone, full opacity. */
+  .dark input::placeholder,
+  .dark textarea::placeholder {
+    color: var(--muted-foreground);
+    opacity: 1;
+  }
 }
