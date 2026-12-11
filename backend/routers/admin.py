@@ -39,6 +39,7 @@ FUNCTION_LABELS = {
     "review": "Revisar antes de enviar",
     "reactivate": "Reativar lead que sumiu",
     "breeze": "Importar da Breeze",
+    "refine": "Adicionar contexto",
 }
 WEEKS_SHOWN = 8
 

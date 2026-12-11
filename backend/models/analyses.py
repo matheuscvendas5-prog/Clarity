@@ -10,6 +10,33 @@ InterestLevel = Literal["alto", "médio", "baixo", "incerto"]
 RiskLevel = Literal["alto", "médio", "baixo"]
 
 
+MAX_REFINEMENTS = 3  # per analysis — protects the free Groq quota
+MAX_REFINE_CONTEXT_CHARS = 1000
+
+
+class AnalysisRefinement(BaseModel):
+    """"Carta na manga": a new approach generated from the saved analysis plus context the
+    seller added afterwards. Stores only the seller's short context and the generated result —
+    never the original conversation, screenshot or audio."""
+
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    context: str
+    approach: str
+    next_action: str
+    suggested_messages: list[str]
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+
+
+class RefineRequest(BaseModel):
+    context: str = Field(min_length=1, max_length=MAX_REFINE_CONTEXT_CHARS)
+
+
+class RefineResponse(BaseModel):
+    analysis_id: str
+    refinement: AnalysisRefinement
+    remaining: int
+
+
 class AnalysisHistory(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     user_id: str
@@ -22,6 +49,9 @@ class AnalysisHistory(BaseModel):
     # call script, improved reply or reactivation follow-ups). Empty for old
     # records saved before this field existed, and for audio analyses.
     suggested_messages: list[str] = []
+    # Up to MAX_REFINEMENTS "Adicionar contexto" results, oldest first. The original
+    # diagnosis and suggested messages above are never overwritten.
+    refinements: list[AnalysisRefinement] = []
     created_at: datetime = Field(default_factory=datetime.utcnow)
 
 

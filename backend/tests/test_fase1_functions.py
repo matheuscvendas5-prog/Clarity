@@ -9,9 +9,9 @@ import pytest
 
 from tests.conftest import API_URL, signup_new_client
 
-ALLOWED_HISTORY_FIELDS = {"id", "user_id", "analysis_type", "contact", "diagnosis", "blind_spot", "next_action", "created_at"}
+ALLOWED_HISTORY_FIELDS = {"id", "user_id", "analysis_type", "contact", "diagnosis", "blind_spot", "next_action", "suggested_messages", "refinements", "created_at"}
 FUNCTION_KEYS = {"whatsapp", "audio", "call", "review", "reactivate"}  # analyses with 👍/👎
-ADMIN_FUNCTION_KEYS = FUNCTION_KEYS | {"breeze"}
+ADMIN_FUNCTION_KEYS = FUNCTION_KEYS | {"breeze", "refine"}
 BANNED = ("conseguiu ver a proposta", "alguma novidade", "só passando para", "fico no aguardo")
 
 
