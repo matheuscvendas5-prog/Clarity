@@ -8,7 +8,7 @@ own history.
 
 from tests.conftest import signup_new_client
 
-ALLOWED_HISTORY_FIELDS = {"id", "user_id", "analysis_type", "contact", "diagnosis", "blind_spot", "next_action", "suggested_messages", "created_at"}
+ALLOWED_HISTORY_FIELDS = {"id", "user_id", "analysis_type", "contact", "diagnosis", "blind_spot", "next_action", "suggested_messages", "refinements", "created_at"}
 
 
 def test_history_only_stores_minimal_fields_and_is_private():

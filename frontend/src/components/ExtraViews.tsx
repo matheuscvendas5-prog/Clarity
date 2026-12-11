@@ -5,6 +5,7 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import FeedbackPrompt from "@/components/FeedbackPrompt";
+import RefineAnalysis from "@/components/RefineAnalysis";
 import { Block, CopyableMessage, Empty, Heading, NextAction, PrivacyNote, ResultHeader, TextList, apiErrorMessage, inputClass, showResult } from "@/components/analysis-ui";
 import { apiPostFormData } from "@/lib/api";
 
@@ -89,6 +90,7 @@ export function ReviewView() {
           <Block label="O que falta" accent><div data-testid="review-missing"><TextList items={result.missing} empty="Não falta nada importante." /></div></Block>
           <Block label="Versão melhorada"><CopyableMessage text={result.improved_message} testId="review-improved-message" /></Block>
           <Block label="Próxima ação"><NextAction text={result.recommendation} testId="review-recommendation" /></Block>
+          {!result.used_fallback && <RefineAnalysis key={`refine-${result.id}`} analysisId={result.id} />}
           <FeedbackPrompt key={result.id} analysisId={result.id} analysisType="review" usedFallback={result.used_fallback} />
         </div> : <Empty icon={PenLine} title="Uma segunda leitura antes de enviar" description="A mesma resposta pode abrir ou fechar uma conversa. Veja o que o lead vai ler nas entrelinhas." />}
       </section>
@@ -127,6 +129,7 @@ export function ReactivateView() {
           <Block label="Por que provavelmente sumiu"><p className="text-base leading-7 text-foreground" data-testid="reactivate-diagnosis">{result.diagnosis}</p></Block>
           <Block label="Opções de follow-up" accent><div className="space-y-3" data-testid="reactivate-options">{result.options.map((option, index) => <CopyableMessage key={`${option.tone}-${index}`} label={option.tone} text={option.message} testId={`reactivate-option-${index}`} />)}</div></Block>
           <Block label="Próxima ação"><NextAction text={result.next_action} testId="reactivate-next-action" /></Block>
+          {!result.used_fallback && <RefineAnalysis key={`refine-${result.id}`} analysisId={result.id} />}
           <FeedbackPrompt key={result.id} analysisId={result.id} analysisType="reactivate" usedFallback={result.used_fallback} />
         </div> : <Empty icon={UserRoundSearch} title="Silêncio não é um não" description="Quase sempre o lead sumiu por um motivo que está na própria conversa. Vamos achar o gancho certo." />}
       </section>
@@ -180,6 +183,7 @@ export function AudioView({ initialFile }: { initialFile: File | null }) {
           <Block label="Resumo"><p className="text-base leading-7 text-foreground" data-testid="audio-summary">{result.summary}</p></Block>
           <Block label="Interesse"><div className="flex flex-wrap items-center gap-3"><span className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-bold ${interestStyle[result.interest_level]}`} data-testid="audio-interest-level">Interesse {result.interest_level}</span><p className="text-sm leading-6 text-muted-foreground" data-testid="audio-interest-reason">{result.interest_reason}</p></div></Block>
           <Block label="Próxima ação"><NextAction text={result.next_action} testId="audio-next-action" /></Block>
+          {!result.used_fallback && <RefineAnalysis key={`refine-${result.id}`} analysisId={result.id} />}
           <FeedbackPrompt key={result.id} analysisId={result.id} analysisType="audio" usedFallback={result.used_fallback} />
         </div> : <Empty icon={MessageCircleReply} title="Áudio longo, resposta curta" description="Você não precisa ouvir três vezes para decidir o que fazer. Envie o áudio e receba o essencial." />}
       </section>

@@ -21,6 +21,23 @@ botão **"Foi útil? 👍/👎"**.
 histórico guarda só tipo, diagnóstico curto, ponto de atenção, próxima ação, as
 mensagens sugeridas, data e o nome do contato (se preenchido).
 
+## "Adicionar contexto" (carta na manga)
+
+Depois de qualquer análise, o vendedor pode tocar em **Adicionar contexto** (recolhido por padrão)
+e escrever um objetivo ou detalhe que a conversa não mostrava — por exemplo, "o objetivo é que ele
+entre para a Nova Aliança". O Clarity gera uma **nova abordagem**, uma próxima ação e novas mensagens
+sugeridas **sem refazer a análise**: usa só o que já está salvo no histórico (diagnóstico, ponto cego,
+próxima ação e mensagens) mais o contexto novo. A conversa original, o print e o áudio continuam sem
+ser salvos.
+
+- Rota: `POST /api/analyses/{id}/refine` com `{"context": "..."}` (até 1.000 caracteres).
+- Só funciona para análises do próprio usuário (de outra conta responde 404).
+- **Limite de 3 refinamentos por análise** (resposta 429 com mensagem clara), para poupar a cota
+  gratuita da Groq. Cada refinamento também conta no limite por hora de uso da IA.
+- O contexto e o resultado ficam no histórico, em `refinements`, sem apagar a sugestão original.
+- Se a IA falhar, a rota responde 502 e nada é gravado; tentativas que falharam não contam no limite.
+- Funciona logo após a análise e ao abrir uma análise em **Minhas análises**.
+
 **Limite de envio:** 4 MB por arquivo. A Vercel recusa envios acima de ~4,5 MB.
 
 ## Registro rápido e "Importar da Breeze"
