@@ -92,7 +92,7 @@ const typeLabel = (type: AnalysisKind) => TYPE_LABELS[type] ?? type;
 const weekLabel = (weekStart: string) => `${weekStart.slice(8)}/${weekStart.slice(5, 7)}`;
 
 function Stat({ label, value, testId }: { label: string; value: string | number; testId: string }) {
-  return <div className="rounded-2xl border border-border bg-card p-5"><p className="font-heading text-2xl font-extrabold text-foreground" data-testid={testId}>{value}</p><p className="mt-1 text-xs text-muted-foreground">{label}</p></div>;
+  return <div className="rounded-2xl border border-border bg-card p-5"><p className="font-heading text-2xl font-bold text-foreground" data-testid={testId}>{value}</p><p className="mt-1 text-xs text-muted-foreground">{label}</p></div>;
 }
 
 function Bars({ values, labels, testId }: { values: number[]; labels: string[]; testId: string }) {
@@ -102,7 +102,7 @@ function Bars({ values, labels, testId }: { values: number[]; labels: string[]; 
       {values.map((value, index) => (
         <div key={index} className="flex h-full flex-1 flex-col items-center justify-end gap-1" title={`${labels[index]}: ${value}`}>
           <div className={`w-full rounded-t ${value ? "bg-cyan-500" : "bg-muted"}`} style={{ height: value ? `${Math.max(8, (value / max) * 100)}%` : "2px" }} />
-          <span className="h-3 whitespace-nowrap text-[9px] leading-3 text-muted-foreground">{labels[index]}</span>
+          <span className="h-3 whitespace-nowrap text-xs leading-3 text-muted-foreground">{labels[index]}</span>
         </div>
       ))}
     </div>
@@ -110,7 +110,7 @@ function Bars({ values, labels, testId }: { values: number[]; labels: string[]; 
 }
 
 function Panel({ title, children }: { title: string; children: React.ReactNode }) {
-  return <section className="rounded-2xl border border-border bg-card p-5"><h3 className="mb-4 text-xs font-bold uppercase tracking-[0.16em] text-muted-foreground">{title}</h3>{children}</section>;
+  return <section className="rounded-2xl border border-border bg-card p-5"><h3 className="mb-4 text-xs font-bold text-muted-foreground">{title}</h3>{children}</section>;
 }
 
 function CountList({ items, empty }: { items: NamedCount[]; empty: string }) {
@@ -123,7 +123,7 @@ function FunctionsTable({ items, testId }: { items: FunctionStat[]; testId: stri
   return (
     <div className="overflow-x-auto">
       <table className="w-full min-w-[420px] text-left text-sm" data-testid={testId}>
-        <thead><tr className="text-xs uppercase tracking-wider text-muted-foreground"><th className="pb-2 font-bold">Função</th><th className="pb-2 text-right font-bold">Usos</th><th className="pb-2 text-right font-bold">Contingência</th><th className="pb-2 text-right font-bold">👍 / 👎</th><th className="pb-2 text-right font-bold">Aprovação</th></tr></thead>
+        <thead><tr className="text-xs text-muted-foreground"><th className="pb-2 font-bold">Função</th><th className="pb-2 text-right font-bold">Usos</th><th className="pb-2 text-right font-bold">Contingência</th><th className="pb-2 text-right font-bold">👍 / 👎</th><th className="pb-2 text-right font-bold">Aprovação</th></tr></thead>
         <tbody>
           {items.map((item) => (
             <tr key={item.key} className="border-t border-border" data-testid={`${testId}-${item.key}`}>
@@ -158,7 +158,7 @@ function TempPassword({ userId, userLabel }: { userId: string; userLabel: string
       <Button type="button" variant="outline" onClick={generate} disabled={mutation.isPending} className="gap-2" data-testid="admin-temp-password-button"><KeyRound size={15} /> {mutation.isPending ? "Gerando..." : "Gerar senha temporária"}</Button>
       {mutation.data && (
         <div className="mt-3 max-w-md rounded-xl border border-amber-300 dark:border-amber-400/40 bg-amber-50 dark:bg-amber-400/10 p-4" role="status" data-testid="admin-temp-password-result">
-          <p className="text-xs font-bold uppercase tracking-wider text-amber-800 dark:text-amber-200">Senha temporária — aparece só agora</p>
+          <p className="text-xs font-bold text-amber-800 dark:text-amber-200">Senha temporária — aparece só agora</p>
           <p className="mt-2 select-all font-mono text-xl font-bold tracking-widest text-foreground" data-testid="admin-temp-password-value">{mutation.data.temporary_password}</p>
           <p className="mt-2 text-xs leading-5 text-amber-900 dark:text-amber-200">Copie e envie para a pessoa. Ela vai ter que criar uma senha nova no primeiro acesso. Se você fechar este aviso, não dá para ver a senha de novo: gere outra.</p>
           <div className="mt-3 flex gap-2"><Button type="button" onClick={() => void copyText(mutation.data.temporary_password, "Senha copiada")} className="h-9 gap-2 bg-primary" data-testid="admin-temp-password-copy"><Copy size={14} /> Copiar</Button><Button type="button" variant="outline" onClick={() => mutation.reset()} className="h-9" data-testid="admin-temp-password-close">Já copiei, fechar</Button></div>
@@ -178,7 +178,7 @@ function UserDetailView({ userId }: { userId: string }) {
   return (
     <div className="space-y-5" data-testid="admin-user-detail">
       <div>
-        <h2 className="font-heading text-xl font-extrabold text-foreground" data-testid="admin-detail-name">{detail.user.name || detail.user.email}</h2>
+        <h2 className="font-heading text-xl font-bold text-foreground" data-testid="admin-detail-name">{detail.user.name || detail.user.email}</h2>
         <p className="mt-1 text-sm text-muted-foreground">{detail.user.email} · Último acesso: <span data-testid="admin-detail-last-seen">{formatWhen(detail.user.last_seen_at)}</span></p>
         {detail.user.must_change_password && <p className="mt-2 text-xs font-bold text-amber-700 dark:text-amber-300" data-testid="admin-detail-pending-password">Senha temporária ativa: a pessoa ainda não criou a senha nova.</p>}
         <div className="mt-4"><TempPassword key={userId} userId={userId} userLabel={detail.user.name || detail.user.email} /></div>
@@ -205,7 +205,7 @@ function UserDetailView({ userId }: { userId: string }) {
       </Panel>
       <Panel title="Análises compartilhadas">
         {detail.shares_analyses ? (
-          detail.analyses.length ? <ul className="space-y-4" data-testid="admin-shared-analyses">{detail.analyses.map((item, index) => <li key={`${item.created_at}-${index}`} className="rounded-xl border border-border p-4"><p className="text-xs text-muted-foreground">{typeLabel(item.analysis_type)} · {formatWhen(item.created_at)}</p><p className="mt-2 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Diagnóstico</p><p className="mt-1 text-sm leading-6 text-muted-foreground">{item.diagnosis}</p><p className="mt-3 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Próxima ação</p><p className="mt-1 text-sm font-bold leading-6 text-foreground">{item.next_action}</p></li>)}</ul> : <p className="text-sm text-muted-foreground">Este usuário permitiu o acesso, mas ainda não tem análises salvas.</p>
+          detail.analyses.length ? <ul className="space-y-4" data-testid="admin-shared-analyses">{detail.analyses.map((item, index) => <li key={`${item.created_at}-${index}`} className="rounded-xl border border-border p-4"><p className="text-xs text-muted-foreground">{typeLabel(item.analysis_type)} · {formatWhen(item.created_at)}</p><p className="mt-2 text-xs font-bold text-muted-foreground">Diagnóstico</p><p className="mt-1 text-sm leading-6 text-muted-foreground">{item.diagnosis}</p><p className="mt-3 text-xs font-bold text-muted-foreground">Próxima ação</p><p className="mt-1 text-sm font-bold leading-6 text-foreground">{item.next_action}</p></li>)}</ul> : <p className="text-sm text-muted-foreground">Este usuário permitiu o acesso, mas ainda não tem análises salvas.</p>
         ) : (
           <p className="flex items-center gap-2 text-sm text-muted-foreground" data-testid="admin-sharing-off"><Lock size={15} /> Este usuário não permitiu o acesso às análises. Só números de uso são mostrados.</p>
         )}
@@ -222,11 +222,11 @@ export default function Admin({ user }: { user: AuthUser }) {
   return (
     <div className="min-h-screen bg-background text-foreground" data-testid="admin-page">
       <header className="flex h-[70px] items-center justify-between border-b border-border bg-card px-5 sm:px-8">
-        <div className="flex items-center gap-3"><span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#071525] text-[#24c6e8]"><ShieldCheck size={18} /></span><span className="font-heading text-sm font-extrabold tracking-[0.12em] text-foreground">CLARITY · ADMIN</span></div>
+        <div className="flex items-center gap-3"><span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#071525] text-[#24c6e8]"><ShieldCheck size={18} /></span><span className="font-heading text-sm font-bold tracking-[0.12em] text-foreground">CLARITY · ADMIN</span></div>
         <div className="flex items-center gap-4"><ThemeToggle /><span className="hidden text-xs text-muted-foreground sm:block">{user.email}</span><Link to="/" className="flex items-center gap-1.5 text-sm font-bold text-brand" data-testid="admin-back-link"><ArrowLeft size={15} /> Voltar ao app</Link></div>
       </header>
       <main className="mx-auto max-w-[1320px] px-5 py-8 sm:px-8">
-        <h1 className="font-heading text-3xl font-extrabold tracking-tight text-foreground">Painel do administrador</h1>
+        <h1 className="font-heading text-3xl font-bold tracking-tight text-foreground">Painel do administrador</h1>
         <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">Números de uso dos últimos {overview?.period_days ?? 90} dias. O conteúdo das conversas nunca aparece aqui; diagnóstico e próxima ação só aparecem para quem permitiu.</p>
         {overviewQuery.isPending && <p className="mt-8 text-sm text-muted-foreground">Carregando…</p>}
         {overviewQuery.isError && <p className="mt-8 text-sm text-red-600 dark:text-red-400" data-testid="admin-error">Não foi possível carregar o painel. Confira se sua conta é de administrador.</p>}
@@ -243,14 +243,14 @@ export default function Admin({ user }: { user: AuthUser }) {
               <Panel title="Uso e aprovação por função (todos os usuários)"><FunctionsTable items={overview.functions} testId="admin-functions" /></Panel>
               <Panel title="Análises por semana (últimas 8 semanas)"><Bars values={overview.weekly.map((week) => week.count)} labels={overview.weekly.map((week) => weekLabel(week.week_start))} testId="admin-overview-weekly-chart" /></Panel>
             </div>
-            <h2 className="mt-10 font-heading text-lg font-extrabold text-foreground">Por usuário</h2>
+            <h2 className="mt-10 font-heading text-lg font-bold text-foreground">Por usuário</h2>
             <div className="mt-4 overflow-x-auto rounded-2xl border border-border bg-card">
               <table className="w-full min-w-[760px] text-left text-sm" data-testid="admin-users-table">
-                <thead><tr className="border-b border-border text-xs uppercase tracking-wider text-muted-foreground"><th className="px-4 py-3 font-bold">Usuário</th><th className="px-4 py-3 font-bold">Hoje</th><th className="px-4 py-3 font-bold">7 dias</th><th className="px-4 py-3 font-bold">Contingência</th><th className="px-4 py-3 font-bold">👍 / 👎</th><th className="px-4 py-3 font-bold">Último acesso</th><th className="px-4 py-3 font-bold">Compartilha</th></tr></thead>
+                <thead><tr className="border-b border-border text-xs text-muted-foreground"><th className="px-4 py-3 font-bold">Usuário</th><th className="px-4 py-3 font-bold">Hoje</th><th className="px-4 py-3 font-bold">7 dias</th><th className="px-4 py-3 font-bold">Contingência</th><th className="px-4 py-3 font-bold">👍 / 👎</th><th className="px-4 py-3 font-bold">Último acesso</th><th className="px-4 py-3 font-bold">Compartilha</th></tr></thead>
                 <tbody>
                   {overview.users.map((row) => (
                     <tr key={row.id} onClick={() => setSelected(row.id)} className={`cursor-pointer border-b border-border last:border-b-0 hover:bg-muted ${selected === row.id ? "bg-tint" : ""}`} data-testid={`admin-user-row-${row.id}`}>
-                      <td className="px-4 py-3"><button type="button" className="text-left" onClick={() => setSelected(row.id)}><span className="block font-bold text-foreground">{row.name || "Sem nome"}{row.role === "admin" && <span className="ml-2 rounded-full bg-primary px-2 py-0.5 text-[10px] font-bold text-primary-foreground">admin</span>}</span><span className="block text-xs text-muted-foreground">{row.email}</span></button></td>
+                      <td className="px-4 py-3"><button type="button" className="text-left" onClick={() => setSelected(row.id)}><span className="block font-bold text-foreground">{row.name || "Sem nome"}{row.role === "admin" && <span className="ml-2 rounded-full bg-primary px-2 py-0.5 text-xs font-bold text-primary-foreground">admin</span>}</span><span className="block text-xs text-muted-foreground">{row.email}</span></button></td>
                       <td className="px-4 py-3 font-bold">{row.analyses_today}</td>
                       <td className="px-4 py-3 font-bold">{row.analyses_week}</td>
                       <td className="px-4 py-3">{row.fallback_count}</td>

@@ -29,10 +29,10 @@ const MAX_CONTEXT = 1000;
 function RefinementCard({ refinement, index }: { refinement: AnalysisRefinement; index: number }) {
   return (
     <div className="rounded-2xl border border-border bg-tint p-4 sm:p-5" data-testid={`refinement-${index}`}>
-      <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-brand">Nova abordagem {index + 1}</p>
+      <p className="text-xs font-bold text-brand">Nova abordagem {index + 1}</p>
       <p className="mt-2 border-l-2 border-border pl-3 text-xs italic leading-5 text-muted-foreground" data-testid={`refinement-context-${index}`}>“{refinement.context}”</p>
       <p className="mt-3 text-sm leading-6 text-foreground" data-testid={`refinement-approach-${index}`}>{refinement.approach}</p>
-      <p className="mt-3 text-[11px] font-bold uppercase tracking-[0.18em] text-muted-foreground">Próxima ação</p>
+      <p className="mt-3 text-xs font-bold text-muted-foreground">Próxima ação</p>
       <p className="mt-1 text-sm font-bold leading-6 text-foreground" data-testid={`refinement-next-action-${index}`}>{refinement.next_action}</p>
       <div className="mt-4 space-y-3">
         {refinement.suggested_messages.map((message, messageIndex) => <CopyableMessage key={`${message}-${messageIndex}`} text={message} testId={`refinement-message-${index}-${messageIndex}`} />)}
@@ -103,7 +103,7 @@ export default function RefineAnalysis({ analysisId, initialRefinements = [] }: 
             className={`${inputClass} min-h-24 resize-y bg-transparent p-3 leading-6`}
             data-testid="refine-context-input"
           />
-          <div className="mt-1 flex justify-between text-[11px] text-muted-foreground">
+          <div className="mt-1 flex justify-between text-xs text-muted-foreground">
             <span>{MAX_REFINEMENTS - used} de {MAX_REFINEMENTS} restantes</span>
             <span>{context.length}/{MAX_CONTEXT}</span>
           </div>

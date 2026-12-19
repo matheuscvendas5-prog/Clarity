@@ -2,21 +2,21 @@ import { Moon, Sun } from "lucide-react";
 import { ThemeProvider as NextThemeProvider, useTheme as useNextTheme } from "next-themes";
 import type { ReactNode } from "react";
 
-// Theme lives in localStorage ("clarity-theme") and defaults to the system
-// preference when the user never picked one. next-themes toggles the .dark
+// Theme lives in localStorage ("clarity-theme") and defaults to dark
+// (the Clarity look) when the user never picked one. next-themes toggles the .dark
 // class on <html>, which is what Tailwind's dark variant listens to
 // (see index.css). An inline script in index.html applies the same choice
 // before first paint, so the page never flashes the wrong theme.
 export function ThemeProvider({ children }: { children: ReactNode }) {
   return (
-    <NextThemeProvider attribute="class" defaultTheme="system" enableSystem storageKey="clarity-theme" disableTransitionOnChange>
+    <NextThemeProvider attribute="class" defaultTheme="dark" enableSystem storageKey="clarity-theme" disableTransitionOnChange>
       {children}
     </NextThemeProvider>
   );
 }
 
 // One discreet Sun/Moon button. It always flips between light and dark and
-// saves that as the explicit choice (system is only the default).
+// saves that as the explicit choice (dark is only the default).
 export function ThemeToggle() {
   const { resolvedTheme, setTheme } = useNextTheme();
   const dark = resolvedTheme === "dark";

@@ -244,11 +244,11 @@ function ReportView({ report, transcript }: { report: CallReport; transcript: st
       <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
         <div className={panel}>
           <p className="text-xs font-bold text-brand">{[report.contact, report.product_name].filter(Boolean).join(" · ") || "Relatório da call"}</p>
-          <h2 className="mt-1 font-heading text-2xl font-extrabold leading-tight text-foreground" data-testid="call-report-headline">{report.headline}</h2>
+          <h2 className="mt-1 font-heading text-2xl font-bold leading-tight text-foreground" data-testid="call-report-headline">{report.headline}</h2>
           <p className="mt-3 text-sm leading-6 text-foreground">{report.verdict}</p>
         </div>
         <div className={panel}>
-          <div className="flex items-end gap-2"><span className="font-heading text-5xl font-extrabold leading-none text-foreground" data-testid="call-report-score">{fmt(report.overall_score)}</span><span className="pb-1 text-sm text-muted-foreground">/10</span></div>
+          <div className="flex items-end gap-2"><span className="font-heading text-5xl font-bold leading-none text-foreground" data-testid="call-report-score">{fmt(report.overall_score)}</span><span className="pb-1 text-sm text-muted-foreground">/10</span></div>
           <div className="mt-4 space-y-2">
             {report.pillars.map((p) => (
               <div key={p.key} className="grid grid-cols-[6.5rem_minmax(0,1fr)_2.5rem] items-center gap-2 text-sm">
@@ -287,7 +287,7 @@ function ReportView({ report, transcript }: { report: CallReport; transcript: st
         <div className="grid gap-4 lg:grid-cols-3">
           {report.pillars.map((p) => (
             <div key={p.key} className={panel}>
-              <div className="flex items-end justify-between gap-2"><div><p className="text-xs text-muted-foreground">Pilar {p.key}</p><h3 className="font-heading text-xl font-extrabold">{p.name}</h3></div><span className={`font-heading text-4xl font-extrabold ${scoreColor(p.score)}`}>{fmt(p.score)}</span></div>
+              <div className="flex items-end justify-between gap-2"><div><p className="text-xs text-muted-foreground">Pilar {p.key}</p><h3 className="font-heading text-xl font-bold">{p.name}</h3></div><span className={`font-heading text-4xl font-bold ${scoreColor(p.score)}`}>{fmt(p.score)}</span></div>
               {p.criteria.map((c) => (
                 <div key={c.name} className="mt-3 border-t border-border pt-3">
                   <div className="flex justify-between gap-3 text-sm"><span>{c.name}</span><b className={scoreColor(c.score)}>{c.score ?? "–"}</b></div>
@@ -377,7 +377,7 @@ function SetupEditor({ setup, onSaved }: { setup: CallSetup; onSaved: () => void
   return (
     <div className="space-y-8">
       <section className={panel} data-testid="rubric-editor">
-        <h2 className="font-heading text-xl font-extrabold">Rubrica</h2>
+        <h2 className="font-heading text-xl font-bold">Rubrica</h2>
         {setup.is_default_rubric && <p className="mt-2 rounded-xl bg-tint p-3 text-sm text-brand">Esta é a rubrica DEF proposta pelo Clarity. Ajuste os pilares e critérios e salve para usar a sua.</p>}
         <label className="mt-4 block text-xs font-bold text-muted-foreground">Nome da rubrica<input value={rubric.name} onChange={(e) => setRubric({ ...rubric, name: e.target.value })} maxLength={60} className={field} data-testid="rubric-name" /></label>
         <div className="mt-5 grid gap-4 lg:grid-cols-3">
@@ -402,7 +402,7 @@ function SetupEditor({ setup, onSaved }: { setup: CallSetup; onSaved: () => void
       </section>
 
       <section className={panel} data-testid="products-editor">
-        <h2 className="font-heading text-xl font-extrabold">Produtos</h2>
+        <h2 className="font-heading text-xl font-bold">Produtos</h2>
         <p className="mt-1 text-sm text-muted-foreground">O Clarity usa estes dados para julgar se o vendedor apresentou o produto certo, para a pessoa certa, com a prova certa.</p>
         <div className="mt-4 grid gap-4 lg:grid-cols-2">
           {products.map((product, index) => (

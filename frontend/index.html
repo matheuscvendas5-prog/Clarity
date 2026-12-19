@@ -2,16 +2,16 @@
 <html lang="pt-BR">
   <head>
     <script>
-      // Apply the saved theme (or the system preference) before first paint,
+      // Apply the saved theme (dark by default) before first paint,
       // so the page never flashes the wrong theme. Mirrors lib/theme.tsx:
       // localStorage key "clarity-theme", values "light" | "dark" | "system".
       try {
         var t = localStorage.getItem("clarity-theme");
-        var dark = t === "dark" || (t !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        var dark = t === "system" ? window.matchMedia("(prefers-color-scheme: dark)").matches : t !== "light";
         if (dark) document.documentElement.classList.add("dark");
         document.documentElement.style.colorScheme = dark ? "dark" : "light";
         var m = document.querySelector('meta[name="theme-color"]');
-        if (m) m.setAttribute("content", dark ? "#071525" : "#f6f8fb");
+        if (m) m.setAttribute("content", dark ? "#060f1a" : "#f6f8fb");
       } catch (e) {}
     </script>
     <meta charset="UTF-8" />
@@ -22,7 +22,7 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <meta name="theme-color" content="#071525" />
+    <meta name="theme-color" content="#060f1a" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Clarity" />

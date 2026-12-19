@@ -9,7 +9,7 @@ import type { PublicConfig } from "@/lib/auth";
 const DELETE_MESSAGE = "Olá! Quero pedir a exclusão da minha conta do Clarity. Meu e-mail de cadastro é: ";
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
-  return <section className="mt-9"><h2 className="font-heading text-xl font-extrabold text-foreground">{title}</h2><div className="mt-3 space-y-3 text-[15px] leading-7 text-muted-foreground">{children}</div></section>;
+  return <section className="mt-9"><h2 className="font-heading text-xl font-bold text-foreground">{title}</h2><div className="mt-3 space-y-3 text-[15px] leading-7 text-muted-foreground">{children}</div></section>;
 }
 
 function Bullets({ items }: { items: React.ReactNode[] }) {
@@ -25,8 +25,8 @@ export default function Privacy() {
     <main className="min-h-screen bg-background px-5 py-10" data-testid="privacy-page">
       <article className="mx-auto max-w-2xl rounded-3xl border border-border bg-card p-7 sm:p-10">
         <div className="flex items-center justify-between"><Link to="/" className="inline-flex items-center gap-1.5 text-sm font-bold text-brand" data-testid="privacy-back-link"><ArrowLeft size={15} /> Voltar</Link><ThemeToggle /></div>
-        <p className="mt-6 text-xs font-bold uppercase tracking-[0.2em] text-brand">Clarity</p>
-        <h1 className="mt-2 font-heading text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">Política de Privacidade</h1>
+        <p className="mt-6 text-xs font-bold text-brand">Clarity</p>
+        <h1 className="mt-2 font-heading text-3xl font-bold tracking-tight text-foreground sm:text-4xl">Política de Privacidade</h1>
         <p className="mt-3 text-sm text-muted-foreground">Em linguagem simples. Última atualização: dezembro de 2026.</p>
 
         <Section title="Resumo em três frases">

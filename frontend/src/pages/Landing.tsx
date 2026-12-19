@@ -25,8 +25,8 @@ const SUGGESTED_MESSAGES = [
 function SectionTitle({ eyebrow, title, description }: { eyebrow: string; title: string; description?: string }) {
   return (
     <div className="mx-auto max-w-2xl text-center">
-      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand">{eyebrow}</p>
-      <h2 className="mt-2 font-heading text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">{title}</h2>
+      <p className="text-xs font-semibold text-brand">{eyebrow}</p>
+      <h2 className="mt-2 font-heading text-2xl font-bold tracking-tight text-foreground sm:text-3xl">{title}</h2>
       {description ? <p className="mt-3 text-sm leading-6 text-muted-foreground sm:text-base">{description}</p> : null}
     </div>
   );
@@ -59,8 +59,8 @@ export default function Landing() {
               <Sparkles size={20} />
             </div>
             <div>
-              <p className="font-heading text-lg font-extrabold tracking-[0.12em] text-foreground">CLARITY</p>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-brand">Seu copiloto comercial</p>
+              <p className="font-heading text-lg font-bold tracking-[0.12em] text-foreground">CLARITY</p>
+              <p className="text-xs font-semibold text-brand">Seu copiloto comercial</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -85,9 +85,9 @@ export default function Landing() {
             <span className="h-3 w-1 rounded-full bg-brand/75" />
             <span className="h-4 w-1 rounded-full bg-brand" />
           </span>
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand">Piloto privado</p>
+          <p className="text-xs font-semibold text-brand">Piloto privado</p>
         </div>
-        <h1 className="mt-3 max-w-2xl font-heading text-4xl font-extrabold tracking-tight text-foreground sm:text-5xl">
+        <h1 className="mt-3 max-w-2xl font-heading text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
           Seu copiloto comercial
         </h1>
         <p className="mt-4 max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg">
@@ -120,8 +120,8 @@ export default function Landing() {
             <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-tint text-brand">
               <MessageCircle size={21} />
             </div>
-            <p className="mt-4 text-xs font-semibold uppercase tracking-[0.18em] text-brand">Passo 1</p>
-            <h3 className="mt-1 font-heading text-lg font-extrabold text-foreground">Envie a conversa</h3>
+            <p className="mt-4 text-xs font-semibold text-brand">Passo 1</p>
+            <h3 className="mt-1 font-heading text-lg font-bold text-foreground">Envie a conversa</h3>
             <p className="mt-2 text-sm leading-6 text-muted-foreground">
               Cole o texto do WhatsApp, envie um print, um áudio ou o resumo de uma ligação.
             </p>
@@ -130,8 +130,8 @@ export default function Landing() {
             <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-tint text-brand">
               <Eye size={21} />
             </div>
-            <p className="mt-4 text-xs font-semibold uppercase tracking-[0.18em] text-brand">Passo 2</p>
-            <h3 className="mt-1 font-heading text-lg font-extrabold text-foreground">Receba a análise</h3>
+            <p className="mt-4 text-xs font-semibold text-brand">Passo 2</p>
+            <h3 className="mt-1 font-heading text-lg font-bold text-foreground">Receba a análise</h3>
             <p className="mt-2 text-sm leading-6 text-muted-foreground">
               Diagnóstico, ponto de atenção e próxima ação — sem enrolação, direto ao que fazer agora.
             </p>
@@ -140,8 +140,8 @@ export default function Landing() {
             <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-tint text-brand">
               <ClipboardCopy size={21} />
             </div>
-            <p className="mt-4 text-xs font-semibold uppercase tracking-[0.18em] text-brand">Passo 3</p>
-            <h3 className="mt-1 font-heading text-lg font-extrabold text-foreground">Copie e envie</h3>
+            <p className="mt-4 text-xs font-semibold text-brand">Passo 3</p>
+            <h3 className="mt-1 font-heading text-lg font-bold text-foreground">Copie e envie</h3>
             <p className="mt-2 text-sm leading-6 text-muted-foreground">
               Mensagens sugeridas prontas para copiar e enviar ao cliente, no seu tom.
             </p>
@@ -169,10 +169,10 @@ export default function Landing() {
         />
         <div className="mx-auto mt-8 max-w-3xl rounded-3xl border border-border bg-card p-6 shadow-[0_18px_55px_rgba(10,58,64,0.10)] sm:p-8">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand">Exemplo fictício</p>
+            <p className="text-xs font-semibold text-brand">Exemplo fictício</p>
             <span className="rounded-full bg-tint px-3 py-1 text-xs font-semibold text-brand">Revisão • WhatsApp</span>
           </div>
-          <h3 className="mt-3 font-heading text-xl font-extrabold text-foreground">Cliente: Ana</h3>
+          <h3 className="mt-3 font-heading text-xl font-bold text-foreground">Cliente: Ana</h3>
           <p className="mt-2 text-sm leading-6 text-muted-foreground">
             A cliente demonstrou interesse na proposta, mas resistiu ao preço e disse que precisa validar com o sócio
             antes de decidir. O vendedor encerrou a conversa sem combinar um retorno concreto.
@@ -180,7 +180,7 @@ export default function Landing() {
 
           <div className="mt-6 space-y-5">
             <div>
-              <h4 className="text-xs font-semibold uppercase tracking-[0.18em] text-brand">Diagnóstico</h4>
+              <h4 className="text-xs font-semibold text-brand">Diagnóstico</h4>
               <p className="mt-1.5 text-[15px] leading-7 text-muted-foreground">
                 A cliente demonstrou interesse inicial ao receber a proposta, mas sinalizou resistência ao preço e
                 necessidade de validação interna. O vendedor encerrou a interação sem estabelecer um compromisso
@@ -189,21 +189,21 @@ export default function Landing() {
               </p>
             </div>
             <div>
-              <h4 className="text-xs font-semibold uppercase tracking-[0.18em] text-brand">Ponto de atenção</h4>
+              <h4 className="text-xs font-semibold text-brand">Ponto de atenção</h4>
               <p className="mt-1.5 text-[15px] leading-7 text-muted-foreground">
                 O vendedor não explorou o valor percebido da solução para justificar o investimento nem definiu um
                 prazo específico para o retorno, aceitando passivamente a demora.
               </p>
             </div>
             <div>
-              <h4 className="text-xs font-semibold uppercase tracking-[0.18em] text-brand">Próxima ação</h4>
+              <h4 className="text-xs font-semibold text-brand">Próxima ação</h4>
               <p className="mt-1.5 text-[15px] leading-7 text-muted-foreground">
                 Enviar uma mensagem de follow-up em 3 dias úteis, oferecendo ajuda para a conversa com o sócio e
                 propondo um horário específico para um breve alinhamento.
               </p>
             </div>
             <div>
-              <h4 className="text-xs font-semibold uppercase tracking-[0.18em] text-brand">Mensagens sugeridas</h4>
+              <h4 className="text-xs font-semibold text-brand">Mensagens sugeridas</h4>
               <ul className="mt-3 space-y-3">
                 {SUGGESTED_MESSAGES.map((message, index) => (
                   <li
@@ -242,7 +242,7 @@ export default function Landing() {
             <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-tint text-brand">
               <LockKeyhole size={21} />
             </div>
-            <h3 className="mt-4 font-heading text-xl font-extrabold text-foreground">Piloto privado</h3>
+            <h3 className="mt-4 font-heading text-xl font-bold text-foreground">Piloto privado</h3>
             <p className="mt-2 text-sm leading-6 text-muted-foreground">
               O Clarity está em piloto privado: para criar o acesso, você precisa de um Código do piloto, enviado por
               quem te convidou. Com o código em mãos, crie sua conta na tela de login.
@@ -258,7 +258,7 @@ export default function Landing() {
             <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-tint text-brand">
               <ShieldCheck size={21} />
             </div>
-            <h3 className="mt-4 font-heading text-xl font-extrabold text-foreground">Sua conversa não fica guardada</h3>
+            <h3 className="mt-4 font-heading text-xl font-bold text-foreground">Sua conversa não fica guardada</h3>
             <p className="mt-2 text-sm leading-6 text-muted-foreground">
               A análise não salva a conversa original, o print ou o áudio. No histórico ficam o diagnóstico, o
               ponto de atenção, a próxima ação e as mensagens sugeridas.

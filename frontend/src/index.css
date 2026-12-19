@@ -8,7 +8,7 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-    --font-heading: 'Manrope', sans-serif;
+    --font-heading: 'Geist Variable', sans-serif;
     --font-sans: 'Geist Variable', sans-serif;
     --font-mono: 'JetBrains Mono', monospace;
     --color-sidebar-ring: var(--sidebar-ring);
@@ -27,6 +27,8 @@
     --color-ring: var(--ring);
     --color-brand: var(--brand);
     --color-tint: var(--tint);
+    --color-panel: var(--panel);
+    --color-panel-foreground: var(--panel-foreground);
     --color-input: var(--input);
     --color-border: var(--border);
     --color-destructive: var(--destructive);
@@ -79,8 +81,10 @@
     --chart-3: oklch(0.439 0 0);
     --chart-4: oklch(0.371 0 0);
     --chart-5: oklch(0.269 0 0);
-    --radius: 0.625rem;
-    --sidebar: oklch(0.985 0 0);
+    --radius: 0.75rem;
+    --panel: #071525;
+    --panel-foreground: #eaf4f8;
+    --sidebar: #071525;
     --sidebar-foreground: oklch(0.145 0 0);
     --sidebar-primary: oklch(0.205 0 0);
     --sidebar-primary-foreground: oklch(0.985 0 0);
@@ -91,42 +95,43 @@
 }
 
 .dark {
-    /* Clarity dark: the same deep navy as the brand panels (#071525 family),
-       one step lighter for surfaces, teal kept as the accent.
-       Secondary text is deliberately bright here: the previous slate-blue
-       (#9db8c6) looked washed out and lost focus on the navy background. */
-    --background: #0a1e2e;
-    --foreground: #f2f8fc;
-    --card: #0f2a3f;
-    --card-foreground: #f2f8fc;
-    --popover: #0f2a3f;
-    --popover-foreground: #f2f8fc;
+    /* Clarity "noturno" (Dec 2026 redesign): near-black navy ground, one
+       step lighter surfaces, hairline borders and cyan as the only accent.
+       Secondary text stays bright enough to read on the dark ground. */
+    --background: #060f1a;
+    --foreground: #e8f3f8;
+    --card: #0c1b2b;
+    --card-foreground: #e8f3f8;
+    --popover: #0c1b2b;
+    --popover-foreground: #e8f3f8;
     --primary: #24c6e8;
-    --primary-foreground: #071525;
-    --secondary: #122e45;
-    --secondary-foreground: #f2f8fc;
-    --muted: #122e45;
-    --muted-foreground: #c4d8e3;
-    --accent: #122e45;
-    --accent-foreground: #f2f8fc;
-    --destructive: oklch(0.704 0.191 22.216);
-    --border: oklch(1 0 0 / 10%);
-    --input: oklch(1 0 0 / 15%);
+    --primary-foreground: #04101b;
+    --secondary: #12243a;
+    --secondary-foreground: #e8f3f8;
+    --muted: #12243a;
+    --muted-foreground: #a9c0cc;
+    --accent: #13283b;
+    --accent-foreground: #e8f3f8;
+    --destructive: #f87171;
+    --border: #17293b;
+    --input: #1d3147;
     --ring: #24c6e8;
     --brand: #24c6e8;
-    --tint: #0f2d42;
+    --tint: #0e2c3a;
+    --panel: #0f2236;
+    --panel-foreground: #eaf4f8;
     --chart-1: #24c6e8;
-    --chart-2: #1b9fc2;
-    --chart-3: #5edaf1;
-    --chart-4: #0f6976;
-    --chart-5: #c4d8e3;
-    --sidebar: #0c2233;
-    --sidebar-foreground: #f2f8fc;
+    --chart-2: #34d399;
+    --chart-3: #fbbf24;
+    --chart-4: #65dff5;
+    --chart-5: #a9c0cc;
+    --sidebar: #08131f;
+    --sidebar-foreground: #e8f3f8;
     --sidebar-primary: #24c6e8;
-    --sidebar-primary-foreground: #071525;
-    --sidebar-accent: #122e45;
-    --sidebar-accent-foreground: #f2f8fc;
-    --sidebar-border: oklch(1 0 0 / 10%);
+    --sidebar-primary-foreground: #04101b;
+    --sidebar-accent: #13283b;
+    --sidebar-accent-foreground: #e8f3f8;
+    --sidebar-border: #17293b;
     --sidebar-ring: #24c6e8;
 }
 
@@ -137,10 +142,6 @@
   body {
     @apply bg-background text-foreground antialiased;
     font-family: 'Geist Variable', sans-serif;
-    background-image: radial-gradient(circle at 90% -10%, rgba(36, 198, 232, 0.10), transparent 34rem);
-    }
-  .dark body {
-    background-image: radial-gradient(circle at 90% -10%, rgba(36, 198, 232, 0.16), transparent 34rem);
     }
   html {
     @apply font-sans;

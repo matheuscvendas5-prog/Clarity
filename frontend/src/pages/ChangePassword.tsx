@@ -37,7 +37,7 @@ export default function ChangePassword({ user }: { user: AuthUser }) {
     <main className="flex min-h-screen items-center justify-center bg-background px-5 py-10" data-testid="change-password-page">
       <section className="w-full max-w-md rounded-3xl border border-border bg-card p-7 shadow-[0_18px_55px_rgba(10,58,64,0.10)] sm:p-9">
         <div className="flex items-start justify-between"><div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#24c6e8] text-[#071525]"><KeyRound size={21} /></div><ThemeToggle /></div>
-        <h1 className="mt-5 font-heading text-3xl font-extrabold tracking-tight text-foreground">Crie sua nova senha</h1>
+        <h1 className="mt-5 font-heading text-3xl font-bold tracking-tight text-foreground">Crie sua nova senha</h1>
         <p className="mt-2 text-sm leading-6 text-muted-foreground">Você entrou com uma senha temporária. Para continuar, escolha uma senha que só você conheça.</p>
         <p className="mt-1 text-xs text-muted-foreground">{user.email}</p>
         <form className="mt-7 space-y-4" onSubmit={(event) => { event.preventDefault(); if (password === confirmPassword) mutation.mutate(); }} data-testid="change-password-form">

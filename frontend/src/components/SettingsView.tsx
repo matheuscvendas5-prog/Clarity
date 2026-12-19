@@ -24,8 +24,8 @@ export default function SettingsView() {
   return (
     <>
       <div className="mb-8 max-w-3xl" data-testid="page-heading">
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-brand">Configurações</p>
-        <h1 className="mt-2 font-heading text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">Você decide o que é compartilhado.</h1>
+        <p className="text-xs font-bold text-brand">Configurações</p>
+        <h1 className="mt-2 font-heading text-3xl font-bold tracking-tight text-foreground sm:text-4xl">Você decide o que é compartilhado.</h1>
         <p className="mt-3 text-sm leading-6 text-muted-foreground sm:text-base">Suas conversas, prints e contatos nunca são mostrados ao administrador.</p>
       </div>
       <section className="max-w-2xl rounded-2xl border border-border bg-card p-6" data-testid="settings-privacy">

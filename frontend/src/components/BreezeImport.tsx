@@ -133,7 +133,7 @@ export default function BreezeImport({ todayIso, todayCalls, todaySales, onSaved
     <section className="w-full rounded-2xl border border-border bg-card p-4 sm:p-5" data-testid="breeze-panel">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="font-heading text-base font-extrabold text-foreground">Importar da Breeze</p>
+          <p className="font-heading text-base font-bold text-foreground">Importar da Breeze</p>
           <p className="mt-1 text-xs leading-5 text-muted-foreground">Cole o relatório diário da Breeze IA (HubSpot) ou envie um print. O Clarity lê só os números e você confere antes de registrar.</p>
         </div>
         <button type="button" onClick={() => { reset(); setOpen(false); }} className="rounded-lg p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground" aria-label="Fechar importação" data-testid="breeze-close-button"><X size={17} /></button>
@@ -157,13 +157,13 @@ export default function BreezeImport({ todayIso, todayCalls, todaySales, onSaved
             </div>
           )}
           <Button type="button" onClick={() => extractMutation.mutate()} disabled={extractMutation.isPending || imageTooBig || (!reportText.trim() && !image)} className="mt-4 w-full gap-2 bg-primary sm:w-auto" data-testid="breeze-extract-button">{extractMutation.isPending ? <><LoaderCircle size={15} className="animate-spin" /> Lendo o relatório...</> : "Extrair"}</Button>
-          <p className="mt-2 text-[11px] leading-4 text-muted-foreground">O texto e o print do relatório não são salvos. Só os números que você confirmar.</p>
+          <p className="mt-2 text-xs leading-4 text-muted-foreground">O texto e o print do relatório não são salvos. Só os números que você confirmar.</p>
         </div>
       )}
 
       {extraction && (
         <div className="mt-4" data-testid="breeze-review">
-          <p className="text-xs font-bold uppercase tracking-[0.16em] text-brand">Confira os números</p>
+          <p className="text-xs font-bold text-brand">Confira os números</p>
           {[extraction.conversations, extraction.sales, extraction.revenue].every((value) => value === null) && (
             <p className="mt-2 rounded-lg border border-amber-300 dark:border-amber-400/40 bg-amber-50 dark:bg-amber-400/10 p-3 text-sm text-amber-900 dark:text-amber-200" role="alert" data-testid="breeze-nothing-found">Não encontrei conversas, vendas nem valor de vendas neste relatório. Preencha à mão, se quiser.</p>
           )}
@@ -172,7 +172,7 @@ export default function BreezeImport({ todayIso, todayCalls, todaySales, onSaved
             <label className="text-xs font-bold text-muted-foreground">Vendas<input type="number" inputMode="numeric" min="0" max={MAX_PER_KIND} step="1" value={sales} onChange={(event) => setSales(event.target.value)} placeholder="Não estava no relatório" className={fieldClass} data-testid="breeze-sales-input" /></label>
             <label className="text-xs font-bold text-muted-foreground">Valor total das vendas (R$)<input type="number" inputMode="decimal" min="0" step="0.01" value={revenue} onChange={(event) => setRevenue(event.target.value)} placeholder="Não estava no relatório" className={fieldClass} data-testid="breeze-revenue-input" /></label>
           </div>
-          <p className="mt-2 text-[11px] leading-4 text-muted-foreground">Campo vazio = não estava no relatório (conta como zero ao registrar). O valor total vai na primeira venda.</p>
+          <p className="mt-2 text-xs leading-4 text-muted-foreground">Campo vazio = não estava no relatório (conta como zero ao registrar). O valor total vai na primeira venda.</p>
 
           {otherDay && <p className="mt-3 rounded-lg border border-amber-300 dark:border-amber-400/40 bg-amber-50 dark:bg-amber-400/10 p-3 text-sm text-amber-900 dark:text-amber-200" role="alert" data-testid="breeze-other-day">Este relatório parece ser de <strong>{brDate(otherDay)}</strong>. O Clarity registra tudo com a data de <strong>hoje</strong>.</p>}
           {(todayCalls > 0 || todaySales > 0) && <p className="mt-3 rounded-lg border border-border bg-muted p-3 text-sm text-muted-foreground" data-testid="breeze-today-warning">Hoje já tem {todayCalls} {todayCalls === 1 ? "conversa" : "conversas"} e {todaySales} {todaySales === 1 ? "venda" : "vendas"} registradas. Importar <strong>soma</strong> a esses números.</p>}
@@ -182,7 +182,7 @@ export default function BreezeImport({ todayIso, todayCalls, todaySales, onSaved
           {extraction.other_metrics.length > 0 && (
             <div className="mt-4 rounded-lg border border-border p-3" data-testid="breeze-other-metrics">
               <p className="text-xs font-bold text-muted-foreground">Também estava no relatório</p>
-              <p className="mt-0.5 text-[11px] leading-4 text-muted-foreground">O Clarity ainda não tem campo para estes números. Eles não são salvos.</p>
+              <p className="mt-0.5 text-xs leading-4 text-muted-foreground">O Clarity ainda não tem campo para estes números. Eles não são salvos.</p>
               <ul className="mt-2 grid gap-1 text-sm text-muted-foreground sm:grid-cols-2">{extraction.other_metrics.map((metric, index) => <li key={`${metric.label}-${index}`} className="flex justify-between gap-3"><span>{metric.label}</span><span className="font-bold text-foreground">{metric.value}</span></li>)}</ul>
             </div>
           )}

@@ -70,11 +70,11 @@ export default function Login() {
       <section className="w-full max-w-md rounded-3xl border border-border bg-card p-7 shadow-[0_18px_55px_rgba(10,58,64,0.10)] sm:p-9" data-testid="auth-card">
         <div className="mb-8 flex items-center gap-3" data-testid="auth-brand">
           <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#24c6e8] text-[#071525]"><Sparkles size={21} /></div>
-          <div><p className="font-heading text-xl font-extrabold tracking-[0.12em] text-foreground" data-testid="auth-brand-name">CLARITY</p><p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-brand" data-testid="auth-brand-subtitle">Seu copiloto comercial</p></div>
+          <div><p className="font-heading text-xl font-bold tracking-[0.12em] text-foreground" data-testid="auth-brand-name">CLARITY</p><p className="text-xs font-semibold text-brand" data-testid="auth-brand-subtitle">Seu copiloto comercial</p></div>
           <div className="ml-auto"><ThemeToggle /></div>
         </div>
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand" data-testid="auth-eyebrow">Piloto privado</p>
-        <h1 className="mt-2 font-heading text-3xl font-extrabold tracking-tight text-foreground" data-testid="auth-heading">{isSignup ? "Crie seu acesso" : "Entre no seu painel"}</h1>
+        <p className="text-xs font-semibold text-brand" data-testid="auth-eyebrow">Piloto privado</p>
+        <h1 className="mt-2 font-heading text-3xl font-bold tracking-tight text-foreground" data-testid="auth-heading">{isSignup ? "Crie seu acesso" : "Entre no seu painel"}</h1>
         <p className="mt-2 text-sm leading-6 text-muted-foreground" data-testid="auth-description">{isSignup ? "Seus registros ficam isolados e visíveis somente para você." : "Acompanhe suas conversas e próximos passos com segurança."}</p>
         <form className="mt-7 space-y-4" onSubmit={submit} data-testid="auth-form">
           {isSignup && <label className="block text-xs font-semibold text-muted-foreground" data-testid="auth-name-label">Nome<input value={name} onChange={(event) => setName(event.target.value)} autoComplete="name" placeholder="Seu nome" className={inputClass} data-testid="auth-name-input" /></label>}
