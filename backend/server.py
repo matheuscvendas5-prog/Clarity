@@ -25,7 +25,7 @@ log_config_status()
 from lib.auth import apply_admin_reset
 from lib.config import support_whatsapp_url
 from lib.db import client, db_configured, ensure_indexes
-from routers import admin, analysis, analysis_extra, auth, dashboard, feedback, history, logs, tasks
+from routers import admin, analysis, analysis_extra, auth, call_report, dashboard, feedback, history, logs, tasks
 
 
 async def _startup_admin_reset() -> None:
@@ -91,6 +91,7 @@ api_router.include_router(logs.router)
 api_router.include_router(tasks.router)
 api_router.include_router(analysis.router)
 api_router.include_router(analysis_extra.router)
+api_router.include_router(call_report.router)
 api_router.include_router(auth.router)
 api_router.include_router(history.router)
 api_router.include_router(feedback.router)

@@ -7,6 +7,7 @@ import {
   Check,
   ChevronDown,
   ChevronRight,
+  ClipboardCheck,
   CircleDollarSign,
   Copy,
   Eye,
@@ -45,10 +46,11 @@ import SettingsView from "@/components/SettingsView";
 import { AudioView, ReactivateView, ReviewView } from "@/components/ExtraViews";
 import { consumeSharedContent } from "@/lib/share";
 import BreezeImport from "@/components/BreezeImport";
+import CallReportView from "@/components/CallReport";
 import { copyText, showResult } from "@/components/analysis-ui";
 import { ThemeToggle } from "@/lib/theme";
 
-type View = "home" | "whatsapp" | "audio" | "call" | "review" | "reactivate" | "actions" | "history" | "performance" | "settings";
+type View = "home" | "whatsapp" | "audio" | "call" | "report" | "review" | "reactivate" | "actions" | "history" | "performance" | "settings";
 type AnalysisKind = "whatsapp" | "call" | "review" | "reactivate" | "audio";
 type Priority = "alta" | "media" | "baixa";
 type InterestLevel = "alto" | "médio" | "baixo" | "incerto";
@@ -167,13 +169,14 @@ const dayNames: Record<string, string> = { Mon: "Seg", Tue: "Ter", Wed: "Qua", T
 // are shown. The agenda (next actions) and the weekly report stay hidden but are kept in code and backend.
 // To bring them back, set SHOW_EXTRA_FEATURES to true.
 const SHOW_EXTRA_FEATURES = false;
-const MVP_VIEWS: View[] = ["home", "whatsapp", "audio", "call", "review", "reactivate", "history", "settings"];
+const MVP_VIEWS: View[] = ["home", "whatsapp", "audio", "call", "report", "review", "reactivate", "history", "settings"];
 
 const allNavItems: { id: View; label: string; icon: typeof ScanEye }[] = [
   { id: "home", label: "Clareza", icon: ScanEye },
   { id: "whatsapp", label: "WhatsApp", icon: MessageCircle },
   { id: "audio", label: "Áudio do WhatsApp", icon: FileAudio },
   { id: "call", label: "Ligação", icon: PhoneCall },
+  { id: "report", label: "Relatório da call", icon: ClipboardCheck },
   { id: "review", label: "Revisar antes de enviar", icon: PenLine },
   { id: "reactivate", label: "Reativar lead", icon: UserRoundSearch },
   { id: "actions", label: "Próximas ações", icon: ListChecks },
@@ -402,6 +405,7 @@ export default function Clarity({ user }: { user: AuthUser }) {
         {view === "whatsapp" && isNewUser && whatsappResult?.id !== EXAMPLE_ID && <FirstSteps onExample={showExample} onStart={startFirstAnalysis} />}
         {view === "whatsapp" && <WhatsAppView contact={contact} setContact={setContact} conversation={conversation} setConversation={setConversation} image={image} setImage={setImage} result={whatsappResult} pending={whatsappMutation.isPending} onAnalyze={() => whatsappMutation.mutate()} onSaveAction={saveAsAction} />}
         {view === "audio" && <AudioView key={sharedAudio ? `${sharedAudio.name}-${sharedAudio.size}` : "audio"} initialFile={sharedAudio} />}
+        {view === "report" && <CallReportView />}
         {view === "review" && <ReviewView />}
         {view === "reactivate" && <ReactivateView />}
         {view === "call" && <CallView contact={contact} setContact={setContact} transcript={transcript} setTranscript={setTranscript} audio={audio} setAudio={setAudio} result={callResult} pending={callMutation.isPending} onAnalyze={() => callMutation.mutate()} onSaveAction={saveAsAction} />}

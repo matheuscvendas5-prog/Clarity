@@ -38,7 +38,7 @@ def max_audio_bytes() -> int:
 
 
 
-async def _ask_groq(prompt: str, image_data_url: str | None = None) -> str:
+async def _ask_groq(prompt: str, image_data_url: str | None = None, max_tokens: int = 3000) -> str:
     key = os.environ.get("GROQ_API_KEY", "")
     if not key:
         raise RuntimeError("GROQ_API_KEY não configurada")
@@ -72,7 +72,7 @@ async def _ask_groq(prompt: str, image_data_url: str | None = None) -> str:
         ],
         "response_format": {"type": "json_object"},
         "temperature": 0.2,
-        "max_completion_tokens": 3000,
+        "max_completion_tokens": max_tokens,
     }
 
     async with httpx.AsyncClient(timeout=timeout_seconds) as client:
