@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root {
+        --ink: #2b211c;
+        --creme: #fff3ea;
+        --laranja: #e8692a;
+        --laranja-esc: #c9521a;
+        --verde: #1faf55;
+        --mu: #6e625b;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--ink); }
+      #root { position: relative; width: 100%; height: 100%; font-family: Inter, sans-serif; color: var(--ink); }
+      .cena { position: absolute; inset: 0; overflow: hidden; }
+      .fundo { position: absolute; inset: 0; }
+      .titulo {
+        position: absolute; left: 120px; width: 740px;
+        font-family: Montserrat, sans-serif; font-weight: 800;
+        font-size: 84px; line-height: 1.04; letter-spacing: -0.02em;
+      }
+      .titulo .p { display: inline-block; }
+      .destaque { color: var(--laranja-esc); }
+      .claro .destaque, .destaque.no-escuro { color: var(--laranja); }
+      .claro { color: var(--creme); }
+
+      /* telefone */
+      .fone {
+        position: absolute; left: 50%; width: 384px; height: 820px; margin-left: -192px;
+        border: 12px solid #1a1411; border-radius: 58px; background: #fff; overflow: hidden;
+        box-shadow: 0 40px 80px rgba(43, 33, 28, 0.28);
+      }
+      .fone .tela { position: absolute; left: 0; top: 0; width: 360px; }
+
+      /* perfil */
+      .perfil {
+        position: absolute; left: 120px; width: 740px; background: #fff; border-radius: 36px;
+        padding: 44px 44px 40px; box-shadow: 0 30px 70px rgba(43, 33, 28, 0.16);
+      }
+      .perfil .topo { display: flex; align-items: center; gap: 30px; }
+      .perfil .foto { width: 150px; height: 150px; border-radius: 50%; object-fit: cover; border: 5px solid var(--laranja); }
+      .perfil .arroba { font-weight: 700; font-size: 36px; }
+      .perfil .nome { font-size: 30px; color: var(--mu); margin-top: 6px; }
+      .perfil .bio { font-size: 31px; line-height: 1.4; margin-top: 30px; }
+      .perfil .link {
+        margin-top: 26px; height: 74px; border-radius: 18px; display: flex; align-items: center;
+        padding: 0 26px; font-size: 31px; font-weight: 700;
+      }
+      .link.vazio { border: 3px dashed #cdb9ab; color: #8a7b71; justify-content: space-between; }
+      .link.vazio b { background: #fbe3e1; color: #b3261e; border-radius: 99px; padding: 6px 18px; font-size: 30px; }
+      .link.cheio { background: var(--creme); color: var(--laranja-esc); gap: 14px; }
+
+      /* card ampliado */
+      .ampliado { position: absolute; left: 120px; width: 740px; border-radius: 34px; box-shadow: 0 34px 80px rgba(43, 33, 28, 0.25); }
+
+      /* whatsapp */
+      .chat { position: absolute; left: 120px; width: 740px; height: 520px; border-radius: 36px; overflow: hidden; background: #ece5dd; box-shadow: 0 34px 80px rgba(43, 33, 28, 0.25); }
+      .chat .barra { height: 120px; background: #075e54; color: #fff; display: flex; align-items: center; gap: 22px; padding: 0 34px; font: 700 34px Inter, sans-serif; }
+      .chat .barra i { width: 64px; height: 64px; border-radius: 50%; background: #128c7e; display: block; }
+      .chat .msg {
+        position: absolute; right: 30px; bottom: 140px; width: 600px; background: #dcf8c6; border-radius: 22px 22px 6px 22px;
+        padding: 26px 30px; font-size: 40px; line-height: 1.35;
+      }
+      .chat .campo { position: absolute; left: 24px; right: 24px; bottom: 24px; height: 92px; border-radius: 46px; background: #fff; display: flex; align-items: center; padding: 0 34px; color: #767676; font-size: 30px; }
+
+      .cta-site {
+        position: absolute; left: 120px; width: 740px; text-align: left;
+        font-family: Montserrat, sans-serif; font-weight: 900; font-size: 138px; line-height: 0.95; letter-spacing: -0.03em; color: var(--creme);
+      }
+      .cta-site .caixa { display: inline-block; background: var(--laranja); color: #fff; border-radius: 26px; padding: 6px 34px 14px; margin-top: 18px; }
+    
+      .gancho .ln { display: block; color: rgba(255, 243, 234, 0.5); }
+      .perfil .barra-arroba { width: 300px; height: 30px; border-radius: 99px; background: #e6d9cf; }
+      .perfil .barra-nome { width: 190px; height: 24px; border-radius: 99px; background: #efe5dd; margin-top: 14px; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="25" data-width="1080" data-height="1920">
+
+      <!-- 1. Gancho -->
+      <div id="c1" class="cena clip" data-start="0" data-duration="3.8" data-track-index="0">
+        <div class="fundo" style="background: var(--ink)"></div>
+        <h1 class="titulo gancho" style="top: 420px; font-size: 90px">
+          <span id="c1-a" class="ln" style="color: var(--creme)">Tem um bom produto</span>
+          <span id="c1-b" class="ln">e não sabe nem por onde começar</span>
+          <span id="c1-c" class="ln">seu <span class="destaque no-escuro">site?</span></span>
+        </h1>
+      </div>
+
+      <!-- 2. Tranquilo -->
+      <div id="c2" class="cena clip" data-start="3.8" data-duration="2.8" data-track-index="0">
+        <div class="fundo" style="background: var(--verde-fundo, #fff3ea)"></div>
+        <h1 id="c2-a" class="titulo" style="top: 520px; font-size: 104px">Fica tranquilo.</h1>
+        <h1 id="c2-b" class="titulo" style="top: 760px; font-size: 92px">Isso a gente faz <span class="destaque">com você.</span></h1>
+      </div>
+
+      <!-- 3. O caso -->
+      <div id="c3" class="cena clip" data-start="6.6" data-duration="4.6" data-track-index="0">
+        <div class="fundo" style="background: var(--creme)"></div>
+        <h1 id="c3-a" class="titulo" style="top: 300px">Ela tinha Instagram.</h1>
+        <h1 id="c3-b" class="titulo" style="top: 500px"><span class="destaque">Não tinha como agendar.</span></h1>
+        <div id="c3-perfil" class="perfil" style="top: 760px">
+          <div class="topo">
+            <img class="foto" src="assets/avatar.jpg" alt="" />
+            <div><div class="barra-arroba"></div><div class="barra-nome"></div></div>
+          </div>
+          <div class="bio">Extensão de cílios</div>
+          <div id="c3-link" class="link vazio">link na bio <b>nenhum</b></div>
+        </div>
+      </div>
+
+      <!-- 4. Catálogo -->
+      <div id="c4" class="cena clip" data-start="11.2" data-duration="4.7" data-track-index="0">
+        <div class="fundo" style="background: var(--creme)"></div>
+        <h1 id="c4-t" class="titulo" style="top: 300px">Catálogo de <span class="destaque">1&nbsp;página.</span></h1>
+        <div id="c4-fone" class="fone" style="top: 540px" data-layout-allow-overflow>
+          <img id="c4-tela" class="tela" src="assets/site-catalogo.png" alt="" />
+        </div>
+        <h1 id="c4-t2" class="titulo" style="top: 300px">Cada técnica com <span class="destaque">foto e valor.</span></h1>
+        <img id="c4-card" class="ampliado" src="assets/card-b.png" alt="" style="top: 640px" />
+      </div>
+
+      <!-- 5. Um toque -->
+      <div id="c5" class="cena clip" data-start="15.9" data-duration="4.7" data-track-index="0">
+        <div class="fundo" style="background: var(--creme)"></div>
+        <h1 id="c5-t" class="titulo" style="top: 300px">Um toque.</h1>
+        <img id="c5-botao" src="assets/botao.png" alt="" style="position: absolute; left: 120px; top: 760px; width: 740px" />
+        <h1 id="c5-t2" class="titulo" style="top: 300px">Mensagem <span class="destaque">pronta.</span></h1>
+        <div id="c5-chat" class="chat" style="top: 600px">
+          <div class="barra"><i></i>WhatsApp</div>
+          <div id="c5-msg" class="msg">Oi, vi seu catálogo no Instagram e quero agendar</div>
+          <div class="campo">Mensagem</div>
+        </div>
+      </div>
+
+      <!-- 6. Chamada -->
+      <div id="c6" class="cena clip" data-start="20.6" data-duration="4.4" data-track-index="0">
+        <div class="fundo" style="background: var(--ink)"></div>
+        <h1 id="c6-t" class="titulo claro" style="top: 420px; font-size: 72px">Seu comércio só tem Instagram?</h1>
+        <div id="c6-cta" class="cta-site" style="top: 720px" data-hold>Comenta<br /><span class="caixa">SITE</span></div>
+      </div>
+
+      <audio id="voz1" class="clip" src="assets/voz/n1.wav" data-start="0.1" data-duration="3.52" data-track-index="2" data-volume="1"></audio>
+      <audio id="voz2" class="clip" src="assets/voz/n2.wav" data-start="3.95" data-duration="2.5" data-track-index="2" data-volume="1"></audio>
+      <audio id="voz3" class="clip" src="assets/voz/n3.wav" data-start="6.75" data-duration="4.2" data-track-index="2" data-volume="1"></audio>
+      <audio id="voz4" class="clip" src="assets/voz/n4.wav" data-start="11.35" data-duration="4.25" data-track-index="2" data-volume="1"></audio>
+      <audio id="voz5" class="clip" src="assets/voz/n5.wav" data-start="16.0" data-duration="3.37" data-track-index="2" data-volume="1"></audio>
+      <audio id="voz6" class="clip" src="assets/voz/n6.wav" data-start="20.75" data-duration="2.65" data-track-index="2" data-volume="1"></audio>
+      <audio id="sfx1" class="clip" src="assets/sfx/impact-bass-1.mp3" data-start="0.0" data-duration="2.1" data-track-index="3" data-volume="0.3"></audio>
+      <audio id="sfx2" class="clip" src="assets/sfx/whoosh-short.mp3" data-start="3.8" data-duration="0.57" data-track-index="4" data-volume="0.35"></audio>
+      <audio id="sfx3" class="clip" src="assets/sfx/whoosh-short.mp3" data-start="6.6" data-duration="0.57" data-track-index="3" data-volume="0.35"></audio>
+      <audio id="sfx4" class="clip" src="assets/sfx/error.mp3" data-start="10.2" data-duration="1.6" data-track-index="4" data-volume="0.18"></audio>
+      <audio id="sfx5" class="clip" src="assets/sfx/whoosh-short.mp3" data-start="11.2" data-duration="0.57" data-track-index="3" data-volume="0.35"></audio>
+      <audio id="sfx6" class="clip" src="assets/sfx/whoosh.mp3" data-start="13.55" data-duration="0.57" data-track-index="4" data-volume="0.3"></audio>
+      <audio id="sfx7" class="clip" src="assets/sfx/whoosh-short.mp3" data-start="15.9" data-duration="0.57" data-track-index="3" data-volume="0.35"></audio>
+      <audio id="sfx8" class="clip" src="assets/sfx/click.mp3" data-start="16.9" data-duration="0.36" data-track-index="4" data-volume="0.6"></audio>
+      <audio id="sfx9" class="clip" src="assets/sfx/pop.mp3" data-start="17.4" data-duration="0.72" data-track-index="3" data-volume="0.45"></audio>
+      <audio id="sfx10" class="clip" src="assets/sfx/pop.mp3" data-start="17.85" data-duration="0.72" data-track-index="4" data-volume="0.35"></audio>
+      <audio id="sfx11" class="clip" src="assets/sfx/whoosh-short.mp3" data-start="20.6" data-duration="0.57" data-track-index="3" data-volume="0.35"></audio>
+      <audio id="sfx12" class="clip" src="assets/sfx/impact-bass-1.mp3" data-start="22.3" data-duration="2.1" data-track-index="4" data-volume="0.45"></audio>
+    </div>
+
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      const entra = (sel, t) => tl.fromTo(sel, { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power4.out" }, t);
+      const sai = (sel, t) => tl.to(sel, { opacity: 0, filter: "blur(8px)", duration: 0.18, ease: "power2.in" }, t);
+      const acende = (sel, t) => tl.fromTo(sel, { color: "rgba(255, 243, 234, 0.5)" }, { color: "#fff3ea", duration: 0.25, ease: "power2.out" }, t);
+
+      // 1. Gancho: as 3 linhas já estão na tela; acendem com a fala
+      acende("#c1-b", 1.05);
+      acende("#c1-c", 2.35);
+      tl.fromTo("#c1-c .destaque", { color: "rgba(232, 105, 42, 0.6)" }, { color: "#e8692a", duration: 0.25, ease: "power2.out" }, 2.35);
+
+      // 2. Tranquilo
+      tl.fromTo("#c2-a", { opacity: 0, scale: 1.12, filter: "blur(10px)" }, { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.35, ease: "expo.out" }, 3.85);
+      tl.fromTo("#c2-b", { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 0.4, ease: "expo.out" }, 4.8);
+
+      // 3. O caso
+      tl.fromTo("#c3-perfil", { y: 160, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: "expo.out" }, 6.7);
+      entra("#c3-a", 8.45);
+      entra("#c3-b", 9.6);
+      tl.fromTo("#c3-link", { scale: 1 }, { scale: 1.07, duration: 0.2, ease: "power2.out", yoyo: true, repeat: 1 }, 10.2);
+
+      // 4. Catálogo
+      entra("#c4-t", 11.25);
+      tl.fromTo("#c4-fone", { y: 700 }, { y: 0, duration: 0.7, ease: "expo.out" }, 11.3);
+      tl.fromTo("#c4-tela", { y: 0 }, { y: -1500, duration: 2.4, ease: "power2.inOut" }, 11.7);
+      sai("#c4-t", 13.45);
+      entra("#c4-t2", 13.6);
+      tl.to("#c4-fone", { opacity: 0.25, filter: "blur(6px)", duration: 0.3, ease: "power2.out" }, 13.6);
+      tl.fromTo("#c4-card", { opacity: 0, scale: 0.55, y: 140 }, { opacity: 1, scale: 1, y: 0, duration: 0.6, ease: "expo.out" }, 13.65);
+      tl.fromTo("#c4-card", { x: 0 }, { x: -20, duration: 1.6, ease: "power2.inOut" }, 14.25);
+
+      // 5. Um toque (toque em ~16,95s)
+      entra("#c5-t", 15.95);
+      tl.fromTo("#c5-botao", { opacity: 0, y: 80 }, { opacity: 1, y: 0, duration: 0.45, ease: "expo.out" }, 16.0);
+      tl.to("#c5-botao", { scale: 0.93, duration: 0.12, ease: "power2.in" }, 16.9);
+      tl.to("#c5-botao", { scale: 1, duration: 0.2, ease: "power2.out" }, 17.02);
+      sai("#c5-t", 17.25);
+      tl.to("#c5-botao", { opacity: 0, scale: 1.3, duration: 0.25, ease: "power3.in" }, 17.25);
+      entra("#c5-t2", 17.45);
+      tl.fromTo("#c5-chat", { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.45, ease: "expo.out" }, 17.4);
+      tl.fromTo("#c5-msg", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.35, ease: "expo.out" }, 17.85);
+
+      // 6. Chamada ("Comenta" em ~22,3s)
+      entra("#c6-t", 20.65);
+      tl.fromTo("#c6-cta", { opacity: 0, y: 60, filter: "blur(8px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.35, ease: "expo.out" }, 22.3);
+
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>
