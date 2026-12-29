@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bruna · Lash Designer</title>
+<meta name="claude:search" content="Página de link da bio de uma lash designer em São José dos Campos, com catálogo de técnicas de extensão de cílios, fotos, valores de aplicação e manutenção e botões para agendar pelo WhatsApp. Visual branco e laranja, feito para celular, no estilo de cardápio ou link na bio.">
+<meta name="description" content="Extensão de cílios em São José dos Campos, Zona Sul. Veja as técnicas, valores e agende pelo WhatsApp.">
+<meta name="theme-color" content="#E8692A">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--or:#E8692A;--ord:#C9521A;--pe:#FFF3EA;--tag:#FFE6D5;--ink:#2B211C;--mu:#6E625B;--line:#F3E1D5}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;padding-bottom:96px}
+main{max-width:520px;margin:0 auto}
+h1,h2{font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;line-height:1.05;margin:0}
+a{color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+
+<style>
+.hero img{display:block;width:100%;height:auto;aspect-ratio:1600/1070;object-fit:cover;background:var(--pe)}
+.intro{background:var(--or);color:#fff;padding:22px 22px 26px}
+.intro .who{font-weight:700;font-size:14px;color:var(--tag);margin:0 0 6px}
+.intro h1{font-size:44px}
+.intro p{margin:10px 0 0;font-size:17px;color:#FFF1E6}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.chips span{background:rgba(255,255,255,.16);border-radius:99px;padding:6px 12px;font-size:13px;font-weight:600}
+</style>
+<header class="hero">
+  <!-- FOTO DO TOPO: troque o arquivo img/capa.jpg -->
+  <img src="img/capa.jpg" alt="Extensão de cílios feita pela Bruna" width="1080" height="722" fetchpriority="high">
+  <div class="intro">
+    <p class="who">@bruna.carvalhodesign</p>
+    <h1>Bruna · Lash Designer</h1>
+    <p>Cílios feitos pra valorizar o seu olhar, do natural ao marcante.</p>
+    <div class="chips"><span>Zona Sul · São José dos Campos</span><span>Manutenção de 15 a 21 dias</span></div>
+  </div>
+</header>
+
+<style>
+.cat{padding:28px 18px 8px}
+.cat h2{font-size:34px;margin:0 4px 4px}
+.cat>p{margin:0 4px 18px;color:var(--mu);font-size:15px}
+.card{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;background:var(--pe);border-radius:16px;padding:12px;margin-bottom:12px}
+.card img,.card .noimg{width:96px;height:96px;border-radius:12px;object-fit:cover;display:block;background:var(--tag)}
+.noimg{display:flex!important;align-items:center;justify-content:center;font:700 13px Manrope,sans-serif;color:var(--ord);text-align:center;padding:6px}
+.card h3{margin:0;font-size:18px;font-weight:800}
+.card .tag{display:inline-block;background:var(--tag);color:var(--ord);font-size:12px;font-weight:700;border-radius:99px;padding:2px 9px;margin:4px 0 4px}
+.card .d{margin:0;font-size:14px;line-height:1.4;color:var(--mu)}
+.prices{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.prices div{background:#fff;border-radius:12px;padding:8px 12px}
+.prices small{display:block;font-size:12px;color:var(--mu)}
+.prices b{font-size:22px;font-weight:800}
+.prices .m b{color:var(--ord)}
+.pick{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border-radius:12px;border:1.5px solid var(--or);color:var(--ord);font-weight:700;text-decoration:none;font-size:15px}
+.pick:active{background:var(--tag)}
+.help{display:block;background:#fff;border:1.5px dashed var(--or);border-radius:16px;padding:14px 16px;text-decoration:none;margin-bottom:12px}
+.help b{color:var(--ord);font-size:16px}
+.help span{display:block;font-size:14px;color:var(--mu);margin-top:2px}
+a:focus-visible{outline:3px solid var(--ord);outline-offset:2px}
+</style>
+<section class="cat" aria-labelledby="t-cat">
+  <h2 id="t-cat">Técnicas e valores</h2>
+  <p>Toque em "Quero essa" e a conversa já abre com a técnica escolhida.</p>
+  <div id="lista"></div>
+  <a class="help" id="ajuda" href="#">
+    <b>Não sabe qual escolher? Tudo bem!</b>
+    <span>A Bruna faz um atendimento personalizado e indica a técnica ideal pro seu olhar.</span>
+  </a>
+</section>
+
+<style>
+.foot{background:var(--pe);margin-top:20px;padding:26px 22px 30px}
+.foot h2{font-size:28px;margin-bottom:10px}
+.foot ul{margin:0 0 22px;padding-left:20px;font-size:15px}
+.foot li{margin-bottom:6px}
+.info{display:grid;gap:10px;font-size:15px}
+.info a{font-weight:700;color:var(--ord)}
+</style>
+<footer class="foot">
+  <h2>Antes do atendimento</h2>
+  <ul>
+    <li>Venha sem maquiagem nos olhos e sem rímel.</li>
+    <li>No dia, não use cremes ou óleos na região dos olhos.</li>
+    <li>Se usa lente de contato, venha sem ou traga o estojo.</li>
+    <li>Tem alergia ou sensibilidade nos olhos? Avise antes.</li>
+    <li>Na manutenção, venha com os cílios limpos e penteados.</li>
+  </ul>
+  <div class="info">
+    <div>📍 Chácaras Reunidas · Zona Sul · São José dos Campos</div>
+    <div>Instagram: <a href="https://instagram.com/bruna.carvalhodesign">@bruna.carvalhodesign</a></div>
+  </div>
+</footer>
+</main>
+
+<style>
+.fab{position:fixed;left:0;right:0;bottom:0;padding:10px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#fff 30%);z-index:5}
+.fab a{display:flex;align-items:center;justify-content:center;gap:10px;max-width:488px;margin:0 auto;min-height:56px;border-radius:99px;background:#1FAF55;color:#fff;font-weight:800;font-size:17px;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.fab svg{width:22px;height:22px;fill:#fff}
+</style>
+<div class="fab"><a id="agendar" href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7a2.8 2.8 0 0 0 1.8-1.3 2.3 2.3 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3z"/></svg>Agendar no WhatsApp</a></div>
+
+<script>
+{
+// ===== TROQUE AQUI O NÚMERO DO WHATSAPP =====
+// Só números: 55 + DDD + número. Exemplo: "5512991234567"
+const WHATSAPP = "";
+// =============================================
+const IG = "https://ig.me/m/bruna.carvalhodesign";
+const link = msg => WHATSAPP ? "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(msg) : IG;
+
+// Para trocar a foto de uma técnica, substitua o arquivo em img/ com o mesmo nome.
+// Sirena está sem foto: coloque img/sirena.jpg e troque foto:"" por foto:"img/sirena.jpg".
+const TECNICAS = [
+  {nome:"Brasileiro", tag:"Mais natural", desc:"Fios em Y que preenchem o olhar com leveza e naturalidade.", ap:"R$ 100", man:"R$ 70", foto:"img/brasileiro.jpg"},
+  {nome:"Fox Eyes", tag:"Olhar alongado", desc:"Fios mais longos no canto de fora, que puxam e alongam o olhar.", ap:"R$ 120", man:"R$ 90", foto:"img/fox-eyes.jpg"},
+  {nome:"5D Beauty", tag:"Volume", desc:"Leques de fios finos: olhar cheio e marcado, mas leve de usar.", ap:"R$ 110", man:"R$ 80", foto:"img/5d-beauty.jpg"},
+  {nome:"Sirena", tag:"Olhar delicado", desc:"Efeito sereia com acabamento delicado, mas com personalidade.", ap:"R$ 100", man:"R$ 70", foto:""},
+  {nome:"Express", tag:"Mais prática", desc:"Aplicação mais rápida, pra um resultado bonito no dia a dia.", ap:"R$ 100", man:"R$ 70", foto:"img/express.jpg"},
+  {nome:"4D Duplo", tag:"Mais volume", desc:"Camada dupla de fios pra quem ama cílio bem cheio e escuro.", ap:"R$ 120", man:"R$ 90", foto:"img/4d-duplo.jpg"}
+];
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+document.getElementById("lista").innerHTML = TECNICAS.map(t => `
+  <article class="card">
+    ${t.foto ? `<img src="${esc(t.foto)}" alt="Exemplo de ${esc(t.nome)}" width="96" height="96" loading="lazy" decoding="async">` : `<div class="noimg">Fotos em breve</div>`}
+    <div>
+      <h3>${esc(t.nome)}</h3>
+      <span class="tag">${esc(t.tag)}</span>
+      <p class="d">${esc(t.desc)}</p>
+    </div>
+    <div class="prices">
+      <div><small>Aplicação</small><b>${esc(t.ap)}</b></div>
+      <div class="m"><small>Manutenção</small><b>${esc(t.man)}</b></div>
+    </div>
+    <a class="pick" href="${esc(link("Oi, vi seu catálogo no Instagram e quero agendar " + t.nome))}" target="_blank" rel="noopener">Quero essa ›</a>
+  </article>`).join("");
+
+const a = document.getElementById("agendar");
+a.href = link("Oi, vi seu catálogo no Instagram e quero agendar"); a.target = "_blank"; a.rel = "noopener";
+const h = document.getElementById("ajuda");
+h.href = link("Oi, vi seu catálogo no Instagram e ainda não sei qual técnica escolher. Pode me ajudar?"); h.target = "_blank"; h.rel = "noopener";
+}
+</script>
+</body>
+</html>
