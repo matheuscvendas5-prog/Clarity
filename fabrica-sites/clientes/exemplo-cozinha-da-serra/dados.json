@@ -1,0 +1,62 @@
+{
+  "_observacao": "COMÉRCIO FICTÍCIO, criado só para demonstrar o visual de alimentação.",
+  "visual": "alimentacao",
+  "nome": "Cozinha da Serra",
+  "categoria": "Comida caseira",
+  "bairro": "Jardim Satélite",
+  "slogan": "Almoço de casa, feito todo dia.",
+  "descricao": "Comércio fictício para demonstração. Marmitas e pratos feitos na hora, com tempero caseiro e entrega na Zona Sul de São José dos Campos.",
+  "whatsapp": "5512900000000",
+  "mensagem_whatsapp": "Olá! Vi o site e gostaria de fazer um pedido.",
+  "telefone": "",
+  "instagram": "",
+  "endereco": "Endereço fictício · Jardim Satélite, São José dos Campos - SP",
+  "mapa": "Jardim Satélite, São José dos Campos - SP",
+  "horario": [
+    {"dias": ["seg", "ter", "qua", "qui", "sex"], "abre": "11:00", "fecha": "15:00"},
+    {"dias": ["sab"], "abre": "11:00", "fecha": "14:00"},
+    {"dias": ["dom"], "fechado": true}
+  ],
+  "observacao_horario": "Feriados: a confirmar",
+  "foto_capa": "modelo:alimentacao/capa",
+  "itens": {
+    "titulo": "Cardápio",
+    "nota": "Valores ilustrativos de um comércio fictício.",
+    "grupos": [
+      {
+        "nome": "Pratos do dia",
+        "itens": [
+          {"nome": "Feijoada completa", "descricao": "Arroz, couve, farofa, torresmo e laranja.", "preco": "R$ 32", "detalhe": "Quartas e sábados", "foto": "modelo:alimentacao/prato-3"},
+          {"nome": "Frango assado", "descricao": "Coxa e sobrecoxa com arroz, feijão e salada.", "preco": "R$ 26", "foto": "modelo:alimentacao/prato-2"},
+          {"nome": "Bife acebolado", "descricao": "Arroz, feijão, fritas e salada da casa.", "preco": "R$ 29"}
+        ]
+      },
+      {
+        "nome": "Marmitas",
+        "nota": "Escolha 1 carne e 3 acompanhamentos.",
+        "itens": [
+          {"nome": "Marmita P", "descricao": "Para quem come pouco.", "preco": "R$ 18"},
+          {"nome": "Marmita G", "descricao": "Bem servida.", "preco": "R$ 24"},
+          {"nome": "Marmita fitness", "descricao": "Arroz integral, legumes e frango grelhado.", "preco": "a confirmar"}
+        ]
+      }
+    ]
+  },
+  "diferenciais": [
+    {"titulo": "Feito na hora", "texto": "Nada de comida requentada: a panela vai ao fogo todo dia cedo."},
+    {"titulo": "Entrega no bairro", "texto": "Pedidos pelo WhatsApp com entrega na Zona Sul."},
+    {"titulo": "Tempero de casa", "texto": "Receitas de família, sem exagero no sal."}
+  ],
+  "sobre": {
+    "titulo": "Nossa história",
+    "texto": "Este é um comércio fictício, criado para mostrar como ficaria o site de um restaurante de bairro.\nAqui entra a história real do cliente: quem cozinha, desde quando e o que torna a comida especial.",
+    "foto": "modelo:alimentacao/espaco"
+  },
+  "fotos": [
+    {"imagem": "modelo:alimentacao/prato-1", "legenda": "Pizza de sexta"},
+    {"imagem": "modelo:alimentacao/prato-2", "legenda": "Massa artesanal"},
+    {"imagem": "modelo:alimentacao/prato-3", "legenda": "Sobremesa da casa"}
+  ],
+  "dominio": "",
+  "projeto": "exemplo-cozinha-da-serra"
+}

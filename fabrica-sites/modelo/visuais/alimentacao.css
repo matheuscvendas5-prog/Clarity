@@ -1,0 +1,94 @@
+/* ===== Visual ALIMENTAÇÃO: cardápio impresso, papel creme, serifa quente ===== */
+:root{
+  --cor-fundo:#f6efe3; --cor-texto:#2a1d15; --cor-principal:#a8432a; --cor-destaque:#5d6b38;
+  --cor-linha:#e2d5c1; --cor-topo:#f6efe3f2; --cor-whatsapp:#a8432a; --cor-sobre-principal:#fff8ef;
+  --fonte-titulo:"Fraunces",Georgia,"Times New Roman",serif; --fonte-texto:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --peso-titulo:600; --raio:14px; --raio-botao:999px; --largura:1040px;
+}
+.v-alimentacao .topo{backdrop-filter:saturate(1.2) blur(8px)}
+.v-alimentacao .marca{font-size:1.2rem;letter-spacing:-.01em}
+
+/* Hero: nome grande em serifa, foto em arco */
+.v-alimentacao .hero{display:grid;gap:28px;padding-top:36px;padding-bottom:48px}
+.v-alimentacao .sobrelinha{font-size:.8rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--cor-destaque);margin-bottom:12px}
+.v-alimentacao .hero h1{font-size:clamp(2.6rem,11vw,4.6rem);font-weight:700;letter-spacing:-.025em;line-height:1}
+.v-alimentacao .slogan{font-family:var(--fonte-titulo);font-style:italic;font-weight:600;font-size:1.35rem;
+  color:var(--cor-principal);margin-top:14px;line-height:1.3}
+.v-alimentacao .descricao{margin-top:14px;max-width:34em;color:#5a4636}
+.v-alimentacao .hero-acoes{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.v-alimentacao .hero-acoes .btn{flex:1 1 200px}
+.v-alimentacao .hero-foto{border-radius:999px 999px var(--raio) var(--raio);overflow:hidden;aspect-ratio:4/5;
+  max-height:520px;box-shadow:0 1px 0 var(--cor-linha)}
+.v-alimentacao .hero-foto img{width:100%;height:100%;object-fit:cover}
+@media (min-width:860px){
+  .v-alimentacao .hero{grid-template-columns:1.15fr .85fr;align-items:center;gap:56px;padding-top:64px;padding-bottom:72px}
+  .v-alimentacao .hero-acoes .btn{flex:0 0 auto}
+}
+
+/* Títulos de seção com fio decorativo */
+.v-alimentacao .secao-cab{text-align:center}
+.v-alimentacao .secao-cab h2{justify-content:center;font-size:clamp(1.9rem,7vw,2.6rem)}
+.v-alimentacao .secao-cab h2::before,.v-alimentacao .secao-cab h2::after{content:"";height:1px;width:28px;background:var(--cor-principal);opacity:.6}
+.v-alimentacao .secao-cab h2 .ic{display:none}
+.v-alimentacao .itens-nota{margin-top:10px;color:#6b5646;font-size:.95rem}
+
+/* Cardápio como menu impresso */
+.v-alimentacao .itens{background:#fffaf2;border-top:1px solid var(--cor-linha);border-bottom:1px solid var(--cor-linha)}
+.v-alimentacao .grupos{display:grid;gap:40px}
+.v-alimentacao .grupo-titulo{font-size:1.05rem;font-family:var(--fonte-texto);font-weight:700;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--cor-destaque);padding-bottom:10px;border-bottom:2px solid var(--cor-texto);margin-bottom:6px}
+.v-alimentacao .grupo-nota{font-size:.92rem;color:#6b5646;margin:8px 0 4px}
+.v-alimentacao .item{display:flex;gap:14px;padding:16px 0;border-bottom:1px dashed var(--cor-linha)}
+.v-alimentacao .item:last-child{border-bottom:0}
+.v-alimentacao .item-foto{flex:none;width:76px;height:76px;border-radius:12px;overflow:hidden}
+.v-alimentacao .item-foto img{width:100%;height:100%;object-fit:cover}
+.v-alimentacao .item-foto .selo-ilustrativa{display:none}
+.v-alimentacao .item-corpo{flex:1;min-width:0}
+.v-alimentacao .item-linha{display:flex;align-items:baseline;gap:8px}
+.v-alimentacao .item h4{font-size:1.18rem;font-weight:600}
+.v-alimentacao .pontilhado{flex:1;border-bottom:2px dotted #c9b79f;transform:translateY(-4px);min-width:16px}
+.v-alimentacao .preco{font-family:var(--fonte-titulo);font-weight:700;font-size:1.12rem;color:var(--cor-principal);white-space:nowrap}
+.v-alimentacao .item-desc{color:#6b5646;font-size:.95rem;margin-top:4px}
+.v-alimentacao .item-extra{font-size:.82rem;font-weight:700;color:var(--cor-destaque);margin-top:6px;letter-spacing:.02em}
+@media (min-width:860px){.v-alimentacao .grupos{grid-template-columns:1fr 1fr;column-gap:56px}}
+
+/* Diferenciais: três colunas com selo */
+.v-alimentacao .dif-lista{display:grid;gap:14px}
+.v-alimentacao .dif-lista li{display:flex;gap:14px;align-items:flex-start;padding:20px;background:#fffaf2;
+  border:1px solid var(--cor-linha);border-radius:var(--raio)}
+.v-alimentacao .dif-lista .ic{width:34px;height:34px;padding:7px;border-radius:50%;background:var(--cor-destaque);color:#fff}
+.v-alimentacao .dif-lista h3{font-size:1.15rem}
+.v-alimentacao .dif-lista p{color:#6b5646;font-size:.95rem;margin-top:4px}
+@media (min-width:860px){.v-alimentacao .dif-lista{grid-template-columns:repeat(3,1fr)}}
+
+/* Sobre */
+.v-alimentacao .sobre{display:grid;gap:28px;align-items:center}
+.v-alimentacao .sobre h2{font-size:clamp(1.9rem,7vw,2.6rem);margin-bottom:14px}
+.v-alimentacao .sobre-texto p+p{margin-top:12px}
+.v-alimentacao .sobre-texto p{color:#4e3c2f}
+.v-alimentacao .sobre-foto{border-radius:var(--raio);overflow:hidden;aspect-ratio:1}
+.v-alimentacao .sobre-foto img{width:100%;height:100%;object-fit:cover}
+@media (min-width:860px){.v-alimentacao .sobre.com-foto{grid-template-columns:.9fr 1.1fr;gap:56px}}
+
+/* Fotos: rolagem lateral no celular, grade no computador */
+.v-alimentacao .fotos-lista{display:grid;grid-auto-flow:column;grid-auto-columns:78%;gap:14px;overflow-x:auto;
+  scroll-snap-type:x mandatory;scroll-padding-inline:20px;padding:0 20px 8px;margin:0 -20px}
+.v-alimentacao .fotos-lista li{scroll-snap-align:start}
+.v-alimentacao .fotos-lista .foto{border-radius:var(--raio);overflow:hidden;aspect-ratio:1}
+.v-alimentacao .fotos-lista img{width:100%;height:100%;object-fit:cover}
+.v-alimentacao .fotos-lista p{font-size:.9rem;color:#6b5646;margin-top:8px}
+@media (min-width:860px){.v-alimentacao .fotos-lista{grid-auto-flow:row;grid-template-columns:repeat(3,1fr);overflow:visible;margin:0;padding:0}}
+
+/* Horário e local lado a lado no computador */
+.v-alimentacao .horario{background:#fffaf2;border-top:1px solid var(--cor-linha)}
+.v-alimentacao .horario .secao-cab,.v-alimentacao .horario{text-align:center}
+.v-alimentacao .horario-tabela{margin:0 auto;font-size:1.05rem}
+.v-alimentacao .horario-tabela tr.hoje{color:var(--cor-principal)}
+.v-alimentacao .local-texto address{font-size:1.1rem}
+
+.v-alimentacao .contato{border-top:1px solid var(--cor-linha)}
+.v-alimentacao .contato .secao-cab{text-align:center}
+.v-alimentacao .contato-lista{margin:0 auto}
+.v-alimentacao .contato-lista a{background:#fffaf2}
+.v-alimentacao .rodape{background:#2a1d15;color:#efe4d3;opacity:1;border:0;text-align:center}
