@@ -9,13 +9,12 @@
 <link rel="icon" href="img/icone.png">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Site no Ar · Site de 1 página para comércio local">
-<meta property="og:description" content="A gente faz seu site de 1 página e coloca no ar. Criação R$ 297, mensalidade R$ 59 sem fidelidade.">
+<meta property="og:description" content="Veja modelos prontos para o seu ramo. A gente faz seu site de 1 página e coloca no ar em 5 dias úteis.">
 <meta property="og:image" content="https://sitenoar-oficial.vercel.app/img/compartilhar.jpg">
 <meta property="og:locale" content="pt_BR">
 <link rel="preload" href="fontes/archivo-800.woff2" as="font" type="font/woff2" crossorigin>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"ProfessionalService","name":"Site no Ar","description":"Sites de 1 página para comércios locais.","areaServed":"BR","url":"https://sitenoar-oficial.vercel.app/","sameAs":["https://instagram.com/sitenoar.oficial"],
-"makesOffer":[{"@type":"Offer","name":"Criação do site","price":"297","priceCurrency":"BRL"},{"@type":"Offer","name":"Mensalidade","price":"59","priceCurrency":"BRL"}]}
+{"@context":"https://schema.org","@type":"ProfessionalService","name":"Site no Ar","description":"Sites de 1 página para comércios locais.","areaServed":"BR","url":"https://sitenoar-oficial.vercel.app/","sameAs":["https://instagram.com/sitenoar.oficial"]}
 </script>
 <style>
 @font-face{font-family:Archivo;src:url(fontes/archivo-400.woff2) format("woff2");font-weight:400;font-display:swap}
@@ -83,16 +82,33 @@ h2{font-size:clamp(32px,8vw,52px)}
 .case li::before{content:"";position:absolute;left:0;top:8px;width:16px;height:16px;border-radius:50%;background:var(--verde)}
 .case .obs{font-size:14px;color:var(--cinza);margin-top:16px}
 
-/* preço */
-.precos{display:grid;gap:14px;margin-top:28px}
-.preco{border-radius:24px;padding:26px 24px;background:var(--card);border:1px solid var(--linha)}
-.preco.dest{background:linear-gradient(120deg,var(--verde),#1fc8a0 60%,var(--azul));color:#00103a;border:0}
-.preco .rot{font-weight:700;font-size:15px;letter-spacing:.06em;text-transform:uppercase;opacity:.8}
-.preco .val{font-weight:800;font-size:clamp(48px,14vw,64px);letter-spacing:-.04em;line-height:1.05;margin-top:6px}
-.preco .val span{font-size:22px;letter-spacing:0;opacity:.75}
-.preco ul{list-style:none;margin-top:12px;display:grid;gap:6px}
-.preco li::before{content:"✓  ";font-weight:800}
-.preco:not(.dest) li::before{color:var(--verde)}
+/* modelos */
+.mods{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:20px 14px;margin-top:28px}
+.mods a{display:block;text-decoration:none}
+.mods img{width:100%;border-radius:18px;border:4px solid #1a2b5e}
+.mods b{display:block;font-weight:800;font-size:17px;line-height:1.2;margin-top:10px}
+.mods span{display:inline-flex;align-items:center;min-height:32px;font-size:15px;color:var(--verde);text-decoration:underline;text-underline-offset:3px}
+
+/* com e sem site */
+.compara{display:grid;gap:14px;margin-top:28px}
+.compara>div{border-radius:24px;padding:26px 24px;background:var(--card);border:1px solid var(--linha)}
+.compara .com{background:var(--verde);color:#00103a;border:0}
+.compara h3{font-size:26px;margin-bottom:14px}
+.compara ul{list-style:none;display:grid;gap:14px}
+.compara li{padding-left:30px;position:relative}
+.compara li b{display:block}
+.compara li::before{position:absolute;left:0;top:0;font-weight:800;content:"✕";color:#ff8f7d}
+.compara .com li::before{content:"✓";color:#00103a}
+.dado{display:grid;gap:4px 24px;margin-top:36px;align-items:center}
+.dado strong{font-size:clamp(76px,22vw,120px);font-weight:800;letter-spacing:-.05em;line-height:1;color:var(--verde)}
+.dado p{font-size:20px;max-width:34ch}
+.dado .fonte{font-size:14px;color:var(--cinza)}.fonte a{display:inline-block;padding:6px 0}
+
+/* fala */
+.fala{background:#fff;color:#00103a}
+.fala blockquote{font-size:clamp(25px,6.6vw,40px);font-weight:800;letter-spacing:-.02em;line-height:1.2;max-width:24ch;text-wrap:pretty}
+.fala figcaption{margin-top:22px;font-size:16px;color:#3d4a6b}.fala figcaption b{display:block;color:#00103a;font-size:18px}
+.fala a{display:inline-block;padding:8px 0}
 
 /* faq */
 details{background:var(--card);border:1px solid var(--linha);border-radius:18px;margin-top:12px}
@@ -123,7 +139,9 @@ details p{padding:0 22px 20px;color:var(--cinza)}
   .lista{grid-template-columns:1fr 1fr}
   .passos{grid-template-columns:repeat(3,1fr)}
   .case .grade{grid-template-columns:auto 1fr;gap:60px}
-  .precos{grid-template-columns:1fr 1fr}
+  .mods{grid-template-columns:repeat(4,1fr);gap:28px 22px}
+  .compara{grid-template-columns:1fr 1fr}
+  .dado{grid-template-columns:auto 1fr}
   .wa-fixo{left:auto;right:24px;bottom:24px;padding:0;background:none}
   .wa-fixo a{padding:0 24px}
   .rodape{padding-bottom:40px}
@@ -140,7 +158,7 @@ details p{padding:0 22px 20px;color:var(--cinza)}
     <p>A gente faz seu site de 1 página e coloca no ar.</p>
     <div class="acoes">
       <a class="btn btn-wa js-wa" href="#contato"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-wa"/></svg>Quero meu site</a>
-      <a class="btn btn-sec" href="#preco">Ver preço</a>
+      <a class="btn btn-sec" href="#modelos">Ver modelos</a>
     </div>
     <p class="nota">Atendemos todo o Brasil.</p>
   </div>
@@ -153,6 +171,50 @@ details p{padding:0 22px 20px;color:var(--cinza)}
   <div class="busca" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#4a5568" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>seu comércio perto de mim</div>
   <div class="vazio" aria-hidden="true">Nenhum site encontrado.</div>
   <p class="frase">Quem não acha, <span class="v">não compra.</span></p>
+</section>
+
+<section class="sec" id="modelos" aria-labelledby="t-mod">
+  <h2 id="t-mod">Veja como fica <span class="v">no seu ramo.</span></h2>
+  <p class="leve" style="margin-top:14px">Toque e navegue como se fosse seu cliente. São modelos de demonstração: o seu leva suas fotos, suas cores e seu nome.</p>
+  <ul class="mods">
+    <li><a href="modelos/estetica/"><img src="img/modelo-estetica.webp" alt="" width="480" height="788" loading="lazy"><b>Estética</b><span>Abrir modelo</span></a></li>
+    <li><a href="modelos/salao/"><img src="img/modelo-salao.webp" alt="" width="480" height="788" loading="lazy"><b>Salão de beleza</b><span>Abrir modelo</span></a></li>
+    <li><a href="modelos/barbearia/"><img src="img/modelo-barbearia.webp" alt="" width="480" height="788" loading="lazy"><b>Barbearia</b><span>Abrir modelo</span></a></li>
+    <li><a href="modelos/pizzaria/"><img src="img/modelo-pizzaria.webp" alt="" width="480" height="788" loading="lazy"><b>Restaurante e pizzaria</b><span>Abrir modelo</span></a></li>
+    <li><a href="modelos/cafe/"><img src="img/modelo-cafe.webp" alt="" width="480" height="788" loading="lazy"><b>Café e confeitaria</b><span>Abrir modelo</span></a></li>
+    <li><a href="modelos/pet/"><img src="img/modelo-pet.webp" alt="" width="480" height="788" loading="lazy"><b>Pet shop e veterinário</b><span>Abrir modelo</span></a></li>
+    <li><a href="modelos/oficina/"><img src="img/modelo-oficina.webp" alt="" width="480" height="788" loading="lazy"><b>Oficina</b><span>Abrir modelo</span></a></li>
+    <li><a href="modelos/loja/"><img src="img/modelo-loja.webp" alt="" width="480" height="788" loading="lazy"><b>Loja de roupas</b><span>Abrir modelo</span></a></li>
+  </ul>
+  <p class="leve" style="margin-top:24px">Não achou o seu ramo? A gente monta do mesmo jeito.</p>
+</section>
+
+<section class="sec" aria-labelledby="t-pq" style="padding-top:0">
+  <h2 id="t-pq">Por que ter um site?</h2>
+  <div class="dado"><strong>97%</strong><div><p>dos brasileiros que usam internet buscam informação online antes de comprar em loja física.</p><p class="fonte">Pesquisa CNDL e SPC Brasil, 2019. <a href="https://www.moneytimes.com.br/internautas-buscam-informacoes-online-antes-de-comprar-em-lojas-fisicas-diz-pesquisa/" target="_blank" rel="noopener">Ver a fonte</a></p></div></div>
+  <div class="compara">
+    <div class="com"><h3>Com site</h3><ul>
+      <li><b>Tudo num lugar só</b>Serviço, foto, horário e endereço em um link.</li>
+      <li><b>Mais confiança</b>Quem ainda não te conhece vê que o comércio é de verdade.</li>
+      <li><b>Menos pergunta repetida</b>O cliente chega no WhatsApp já sabendo o que quer.</li>
+      <li><b>Funciona de madrugada</b>Você fechou, o site continua mostrando seu trabalho.</li>
+      <li><b>Um endereço seu</b>Vai na bio, no cartão, na sacola e no perfil do Google.</li>
+    </ul></div>
+    <div><h3>Sem site</h3><ul>
+      <li><b>O cliente desiste no caminho</b>Procura horário e endereço, não acha e vai em outro.</li>
+      <li><b>Você depende de uma rede só</b>Se a conta cair ou for invadida, some tudo junto.</li>
+      <li><b>A informação se perde</b>O post com seus serviços já desceu no perfil.</li>
+      <li><b>Você vira atendente de dúvida</b>"Onde fica?", "abre hoje?", "o que vocês fazem?"</li>
+      <li><b>O concorrente sai na frente</b>Quem tem site dá mais motivo para ser escolhido.</li>
+    </ul></div>
+  </div>
+</section>
+
+<section class="sec fala" aria-label="Opinião de especialista">
+  <figure>
+    <blockquote>“Diferente de uma página no Facebook ou Instagram, que pode ser apagada a qualquer momento, um site é um espaço que você controla 100%.”</blockquote>
+    <figcaption><b>Emerson Roca de Brito</b>Analista de SEO, em artigo na Comunidade Sebrae, 2025.<br><a href="https://sebraepr.com.br/comunidade/artigo/por-que-todo-mei-precisa-de-um-website-em-2025" target="_blank" rel="noopener">Ler o artigo</a></figcaption>
+  </figure>
 </section>
 
 <section class="sec" aria-labelledby="t-inc">
@@ -197,26 +259,17 @@ details p{padding:0 22px 20px;color:var(--cinza)}
   </div>
 </section>
 
-<section class="sec" id="preco" aria-labelledby="t-preco">
-  <span class="olho">Preço aberto</span>
-  <h2 id="t-preco">Quanto custa.</h2>
-  <div class="precos">
-    <div class="preco dest">
-      <div class="rot">Criação</div>
-      <div class="val">R$ 297</div>
-      <ul><li>Metade no aceite</li><li>Metade na entrega</li></ul>
-    </div>
-    <div class="preco">
-      <div class="rot">Mensalidade</div>
-      <div class="val">R$ 59<span>/mês</span></div>
-      <ul><li>Hospedagem</li><li>Suporte</li><li>2 alterações pequenas por mês</li><li>Sem fidelidade</li><li>Só começa 30 dias depois da entrega</li></ul>
-    </div>
-  </div>
-</section>
-
-<section class="sec" aria-labelledby="t-faq" style="padding-top:0">
+<section class="sec" aria-labelledby="t-faq">
   <span class="olho">Dúvidas</span>
   <h2 id="t-faq">Perguntas frequentes.</h2>
+  <details>
+    <summary>Quanto custa?</summary>
+    <p>Depende do que o seu comércio precisa. Chama no WhatsApp, conta o seu ramo e a gente te passa tudo por escrito antes de começar.</p>
+  </details>
+  <details>
+    <summary>Depois que o site está no ar, quem cuida?</summary>
+    <p>A gente. Hospedagem, suporte e pequenas alterações ficam com o Site no Ar.</p>
+  </details>
   <details>
     <summary>Preciso ter domínio?</summary>
     <p>Não. Seu site vai ao ar com um endereço gratuito. Se quiser um endereço com o nome do seu comércio (tipo seucomercio.com.br), você registra no Registro.br e a gente conecta pra você.</p>
@@ -227,7 +280,7 @@ details p{padding:0 22px 20px;color:var(--cinza)}
   </details>
   <details>
     <summary>E se eu quiser cancelar?</summary>
-    <p>Não tem fidelidade. É só avisar e a mensalidade para a partir do mês seguinte.</p>
+    <p>Não tem fidelidade. É só avisar.</p>
   </details>
 </section>
 
