@@ -1,6 +1,6 @@
 # Calendário (@sitenoar.oficial)
 
-4 posts por semana, sempre às 12h. 1 meme a cada 5 posts. Preço só no último card do checklist.
+4 posts por semana, sempre às 12h. 1 meme a cada 5 posts. Sem preço em nenhum post: o valor é negociado na conversa.
 
 | Data | Post |
 |---|---|

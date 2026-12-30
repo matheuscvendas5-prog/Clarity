@@ -89,6 +89,10 @@ h2{font-size:clamp(32px,8vw,52px)}
 .mods b{display:block;font-weight:800;font-size:17px;line-height:1.2;margin-top:10px}
 .mods span{display:inline-flex;align-items:center;min-height:32px;font-size:15px;color:var(--verde);text-decoration:underline;text-underline-offset:3px}
 
+.medida{margin-top:40px;background:#fff;color:#00103a;border-radius:24px;padding:28px 24px}
+.medida h3{font-size:clamp(26px,7vw,36px);text-wrap:balance}.medida p{margin:12px 0 20px;max-width:56ch}
+.extra{margin:26px 0 28px}.extra div{padding:18px 0;border-top:1px solid var(--linha)}.extra dt{font-weight:800;font-size:23px}.extra dd{color:var(--cinza);margin-top:2px}
+
 /* com e sem site */
 .compara{display:grid;gap:14px;margin-top:28px}
 .compara>div{border-radius:24px;padding:26px 24px;background:var(--card);border:1px solid var(--linha)}
@@ -140,6 +144,8 @@ details p{padding:0 22px 20px;color:var(--cinza)}
   .passos{grid-template-columns:repeat(3,1fr)}
   .case .grade{grid-template-columns:auto 1fr;gap:60px}
   .mods{grid-template-columns:repeat(4,1fr);gap:28px 22px}
+  .medida{padding:44px}
+  .extra{display:grid;grid-template-columns:repeat(3,1fr);gap:32px}
   .compara{grid-template-columns:1fr 1fr}
   .dado{grid-template-columns:auto 1fr}
   .wa-fixo{left:auto;right:24px;bottom:24px;padding:0;background:none}
@@ -186,7 +192,11 @@ details p{padding:0 22px 20px;color:var(--cinza)}
     <li><a href="modelos/oficina/"><img src="img/modelo-oficina.webp" alt="" width="480" height="788" loading="lazy"><b>Oficina</b><span>Abrir modelo</span></a></li>
     <li><a href="modelos/loja/"><img src="img/modelo-loja.webp" alt="" width="480" height="788" loading="lazy"><b>Loja de roupas</b><span>Abrir modelo</span></a></li>
   </ul>
-  <p class="leve" style="margin-top:24px">Não achou o seu ramo? A gente monta do mesmo jeito.</p>
+  <div class="medida">
+    <h3>Gostou de outro estilo? Manda pra gente.</h3>
+    <p>Seu site é personalizado. Pode ser um site que você viu e gostou, um print ou só uma ideia na cabeça. A gente cria no estilo que você quer, com a cara do seu comércio, para qualquer ramo.</p>
+    <a class="btn btn-wa js-wa" data-msg="Oi, vi o site do Site no Ar e quero mandar uma ideia de estilo para o meu site." href="#contato"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-wa"/></svg>Mandar minha ideia</a>
+  </div>
 </section>
 
 <section class="sec" aria-labelledby="t-pq" style="padding-top:0">
@@ -227,7 +237,7 @@ details p{padding:0 22px 20px;color:var(--cinza)}
     <li><i><svg viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg></i><span>Mapa<small>com botão "Como chegar"</small></span></li>
     <li><i><svg viewBox="0 0 24 24"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9 9.5c.3 1.8 2.6 4.3 4.6 4.9l1.2-1.2 2 .9"/></svg></i><span>Botão de WhatsApp<small>a conversa já abre com a mensagem pronta</small></span></li>
   </ul>
-  <p class="fora">Não inclui loja virtual, pagamento online, agendamento automático nem área de login.</p>
+  <p class="fora">O site de 1 página não inclui loja virtual, pagamento online, agendamento automático nem área de login.</p>
 </section>
 
 <section class="sec" aria-labelledby="t-como" style="padding-top:0">
@@ -259,7 +269,18 @@ details p{padding:0 22px 20px;color:var(--cinza)}
   </div>
 </section>
 
-<section class="sec" aria-labelledby="t-faq">
+<section class="sec" aria-labelledby="t-sis">
+  <h2 id="t-sis">Precisa de mais que um site?</h2>
+  <p class="leve" style="margin-top:14px;max-width:52ch">A gente também desenvolve sob medida. São projetos à parte, com proposta própria.</p>
+  <dl class="extra">
+    <div><dt>Sistemas</dt><dd>Para organizar o que hoje está no caderno ou na planilha.</dd></div>
+    <div><dt>Automações</dt><dd>Para tirar da sua mão a tarefa que se repete todo dia.</dd></div>
+    <div><dt>SaaS</dt><dd>Para quem quer transformar uma ideia em um sistema online por assinatura.</dd></div>
+  </dl>
+  <a class="btn btn-sec js-wa" data-msg="Oi, vi o site do Site no Ar e quero falar sobre um sistema ou automação." href="#contato">Contar o que eu preciso</a>
+</section>
+
+<section class="sec" aria-labelledby="t-faq" style="padding-top:0">
   <span class="olho">Dúvidas</span>
   <h2 id="t-faq">Perguntas frequentes.</h2>
   <details>
@@ -312,7 +333,7 @@ const WHATSAPP = "5512983014906";
 // ==============================================================
 const MSG = "Oi, vi o site do Site no Ar e quero um site para meu comércio.";
 const link = WHATSAPP ? "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(MSG) : "https://ig.me/m/sitenoar.oficial";
-document.querySelectorAll(".js-wa").forEach(a => { a.href = link; a.target = "_blank"; a.rel = "noopener"; });
+document.querySelectorAll(".js-wa").forEach(a => { a.href = WHATSAPP && a.dataset.msg ? "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(a.dataset.msg) : link; a.target = "_blank"; a.rel = "noopener"; });
 // esconde o botão fixo enquanto o botão do topo está visível
 const fixo = document.querySelector(".wa-fixo"), topo = document.querySelector(".topo .btn-wa");
 if ("IntersectionObserver" in window && topo) new IntersectionObserver(([e]) => {
