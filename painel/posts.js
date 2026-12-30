@@ -1,7 +1,7 @@
 const POSTS=[
  {
   "id": "reel-1",
-  "data": "2027-01-04",
+  "data": "2026-12-30",
   "hora": "18:30",
   "tipo": "Reel",
   "titulo": "Antes e depois",
@@ -11,8 +11,8 @@ const POSTS=[
  },
  {
   "id": "reel-2",
-  "data": "2027-01-05",
-  "hora": "18:30",
+  "data": "2026-12-31",
+  "hora": "12:00",
   "tipo": "Reel",
   "titulo": "Site sendo montado",
   "capa": "p/reel-2.jpg",
@@ -21,7 +21,7 @@ const POSTS=[
  },
  {
   "id": "reel-3",
-  "data": "2027-01-06",
+  "data": "2027-01-01",
   "hora": "12:00",
   "tipo": "Reel",
   "titulo": "Seu cliente não te achou",
@@ -31,7 +31,7 @@ const POSTS=[
  },
  {
   "id": "carrossel-1",
-  "data": "2027-01-06",
+  "data": "2027-01-01",
   "hora": "18:30",
   "tipo": "Carrossel",
   "titulo": "5 coisas que o cliente procura",
@@ -48,7 +48,7 @@ const POSTS=[
  },
  {
   "id": "reel-4",
-  "data": "2027-01-07",
+  "data": "2027-01-02",
   "hora": "12:00",
   "tipo": "Reel",
   "titulo": "Bastidor do catálogo da lash",
@@ -58,7 +58,7 @@ const POSTS=[
  },
  {
   "id": "meme-1",
-  "data": "2027-01-07",
+  "data": "2027-01-02",
   "hora": "18:30",
   "tipo": "Meme",
   "titulo": "Só atende no direct",
@@ -68,7 +68,7 @@ const POSTS=[
  },
  {
   "id": "reel-5",
-  "data": "2027-01-08",
+  "data": "2027-01-03",
   "hora": "12:00",
   "tipo": "Reel",
   "titulo": "O que vem num site de 1 página",
@@ -78,7 +78,7 @@ const POSTS=[
  },
  {
   "id": "carrossel-2",
-  "data": "2027-01-08",
+  "data": "2027-01-03",
   "hora": "18:30",
   "tipo": "Carrossel",
   "titulo": "Instagram ou site?",
@@ -95,7 +95,7 @@ const POSTS=[
  },
  {
   "id": "reel-6",
-  "data": "2027-01-09",
+  "data": "2027-01-04",
   "hora": "12:00",
   "tipo": "Reel",
   "titulo": "O erro de quem só tem Instagram",
@@ -105,7 +105,7 @@ const POSTS=[
  },
  {
   "id": "reel-7",
-  "data": "2027-01-10",
+  "data": "2027-01-05",
   "hora": "12:00",
   "tipo": "Reel",
   "titulo": "Quer um desse pro seu comércio?",
@@ -115,7 +115,7 @@ const POSTS=[
  },
  {
   "id": "carrossel-3",
-  "data": "2027-01-10",
+  "data": "2027-01-05",
   "hora": "18:30",
   "tipo": "Carrossel",
   "titulo": "Seu comércio é fácil de achar?",
@@ -132,7 +132,7 @@ const POSTS=[
  },
  {
   "id": "meme-2",
-  "data": "2027-01-11",
+  "data": "2027-01-06",
   "hora": "18:30",
   "tipo": "Meme",
   "titulo": "Temos site sim",
