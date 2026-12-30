@@ -6,7 +6,7 @@ Postar como **Reel de teste** (Configurações avançadas → "Testar este reel"
 
 ---
 
-## 1. Antes e depois · segunda
+## 1. Antes e depois
 
 **Gancho (0–3 s):** tela dividida: em cima um perfil sem link na bio, embaixo o mesmo comércio com site aberto no celular.
 Texto: **Antes: só Instagram. Depois: site no ar.**
@@ -32,7 +32,7 @@ Comenta SITE que eu te mostro como fica o seu.
 
 ---
 
-## 2. Demo: site sendo montado · terça
+## 2. Demo: site sendo montado
 
 **Gancho:** celular vazio que vai se montando sozinho.
 Texto: **Olha um site de comércio sendo montado.**
@@ -60,7 +60,7 @@ Quer um desse? Comenta SITE.
 
 ---
 
-## 3. Dor: o Google não te acha · quarta
+## 3. Dor: o Google não te acha
 
 **Gancho:** barra de busca digitando "barbearia perto de mim" e resultados aparecendo, nenhum é o comércio.
 Texto: **Seu cliente te procurou agora. Não te achou.**
@@ -87,7 +87,7 @@ Cuidado: não prometer "primeiro lugar no Google". O vídeo diz só "você apare
 
 ---
 
-## 4. Bastidor do case da lash · quinta
+## 4. Bastidor do case da lash
 
 **Gancho:** o catálogo pronto no celular (preços desfocados), dedo tocando em "Quero essa".
 Texto: **Como eu fiz o catálogo de uma lash designer.**
@@ -115,7 +115,7 @@ Quer um assim pro seu comércio? Comenta SITE.
 
 ---
 
-## 5. O que vem no site · sexta
+## 5. O que vem no site
 
 (Era "preço aberto". Como você pediu para não expor preço no Instagram por enquanto, o fim leva pro direct.)
 
@@ -144,7 +144,7 @@ Quer saber quanto custa? Chama no direct.
 
 ---
 
-## 6. Erro comum · sábado
+## 6. Erro comum
 
 **Gancho:** bio com "Agende pelo direct" e um direct lotado de mensagens sem resposta.
 Texto: **O erro de quem só tem Instagram.**
@@ -171,7 +171,7 @@ Comenta SITE.
 
 ---
 
-## 7. Chamada: comenta SITE · domingo
+## 7. Chamada: comenta SITE
 
 **Gancho:** celular com site e o texto **Quer um desse pro seu comércio?**
 Narração: "Quer um desse pro seu comércio?"

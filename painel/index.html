@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8">
 <title>Painel de posts</title>
-<meta name="claude:search" content="Calendário de postagem do Instagram com 12 posts: vídeos, carrosséis e memes, cada um com data, horário e legenda para copiar. A pessoa marca o que já postou e registra visualizações, tempo médio, curtidas e outros resultados. Fundo branco com faixa azul-marinho. Também chamado de calendário editorial ou controle de conteúdo.">
+<meta name="claude:search" content="Calendário de postagem do Instagram: vídeos, carrosséis e memes, cada um com data, horário e legenda para copiar. A pessoa marca o que já postou e registra visualizações, tempo médio, curtidas e outros resultados. Traz também uma lista de comércios para abordar, com caixa de enviado. Fundo branco com faixa azul-marinho. Também chamado de calendário editorial ou controle de conteúdo.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap">
 <style>
@@ -40,19 +40,20 @@ h3{font-size:16px;margin:22px 0 8px}
 .res input,textarea{display:block;width:100%;margin-top:4px;min-height:44px;padding:8px 10px;font:600 18px Archivo,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--ln);border-radius:8px}
 .lei{margin:0;padding:14px 16px;border-radius:12px;background:var(--campo);white-space:pre-line}.lei.v{color:var(--mut)}
 .hist{margin:8px 0 0;padding-left:20px;font-size:15px;color:var(--mut)}
+#abordar{padding-block:24px 8px}.ab{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--ln)}.ab label{flex:1;display:flex;align-items:center;gap:12px;min-height:48px;cursor:pointer}.ab input{flex:none;width:24px;height:24px;accent-color:#0f7a35;margin:0}.ab small{display:block;font-size:14px;color:var(--mut)}.ab a{flex:none;color:var(--az);font-weight:600;min-height:44px;display:flex;align-items:center}.ab.ok b{color:var(--ok)}
 [hidden]{display:none!important}
 @media(max-width:700px){article{grid-template-columns:minmax(0,1fr);gap:18px}article video,article>.mid>img{max-width:260px;margin:auto}}
 </style></head><body>
-<header><div class="in"><h1>Painel de posts</h1><p id="resumo">@sitenoar.oficial · 30 de dezembro a 6 de janeiro</p></div><div id="tira"></div></header>
-<main class="in"><nav aria-label="Filtro"><button id="f-todos" data-f="todos" aria-pressed="true">Todos</button><button id="f-falta" data-f="falta" aria-pressed="false">A postar</button><button id="f-feito" data-f="feito" aria-pressed="false">Postados</button></nav>
-<p id="aviso" role="status">Carregando o que já foi marcado…</p><div id="lista"></div></main>
+<header><div class="in"><h1>Painel de posts</h1><p id="resumo">@sitenoar.oficial · 30 de dezembro a 18 de janeiro</p></div><div id="tira"></div></header>
+<main class="in"><nav aria-label="Filtro"><button id="f-todos" data-f="todos" aria-pressed="true">Todos</button><button id="f-falta" data-f="falta" aria-pressed="false">A postar</button><button id="f-feito" data-f="feito" aria-pressed="false">Postados</button><button id="f-abordar" data-f="abordar" aria-pressed="false">Abordagens</button></nav>
+<p id="aviso" role="status">Carregando o que já foi marcado…</p><section id="abordar"><h2>Abordagens</h2><p class="q" id="ab-resumo"></p><div id="ab-lista"></div></section><div id="lista"></div></main>
 <script src="posts.js"></script>
 <script>{
 const $=(s,e=document)=>e.querySelector(s), esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const CAMPOS=[['views','Visualizações'],['pessoas','Pessoas'],['tempo','Tempo médio (s)'],['curtidas','Curtidas'],['coment','Comentários'],['reposts','Reposts'],['envios','Envios'],['salvos','Salvos'],['seguidores','Novos seguidores']];
 const DIA=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
-const quando=(d,h)=>{const [a,m,x]=d.split('-').map(Number);return `${DIA[new Date(a,m-1,x).getDay()]}, ${String(x).padStart(2,'0')}/${String(m).padStart(2,'0')}${h?' às '+h:''}`};
-const curto=d=>quando(d).replace(/^(...)[^,]*/,'$1');
+const quando=(d,h)=>{if(!d)return 'Guardado, sem data';const [a,m,x]=d.split('-').map(Number);return `${DIA[new Date(a,m-1,x).getDay()]}, ${String(x).padStart(2,'0')}/${String(m).padStart(2,'0')}${h?' às '+h:''}`};
+const curto=d=>!d?'Guardado':quando(d).replace(/^(...)[^,]*/,'$1');
 let db=null,filtro='todos';const est={},fila={};
 $('#tira').innerHTML=POSTS.map(p=>`<a href="#${p.id}" id="t-${p.id}"><img src="${p.capa}" alt=""><b>${curto(p.data)}</b><span>${esc(p.tipo)}</span></a>`).join('');
 $('#lista').innerHTML=POSTS.map(p=>`<article id="${p.id}"><div class="mid">${p.slides?`<div class="slides" tabindex="0" aria-label="Cards do carrossel">${p.slides.map((s,i)=>`<img loading="lazy" src="${s}" alt="Card ${i+1}">`).join('')}</div><p>${p.slides.length} cards, arraste pro lado</p>`:p.video?`<video controls playsinline preload="none" poster="${p.capa}" src="${p.video}"></video>`:`<img src="${p.capa}" alt="Capa do post">`}
@@ -62,6 +63,10 @@ ${p.video||p.slides?`<button class="baixar" id="b-${p.id}" hidden>${p.slides?'Sa
 <h3>Legenda</h3><p class="leg">${esc(p.legenda)}</p><button class="copiar" id="c-${p.id}">Copiar legenda</button>
 <h3>Quanto rendeu <span class="idade"></span></h3><div class="res">${CAMPOS.map(([k,n])=>`<label for="${k}-${p.id}">${n}<input id="${k}-${p.id}" data-k="${k}" type="number" min="0" step="any" inputmode="decimal" disabled></label>`).join('')}</div><ul class="hist" hidden></ul>
 <h3>Leitura do resultado</h3><p class="lei v">Me mande o print dos insights no chat que eu preencho aqui.</p></div></article>`).join('');
+const envio={};
+$('#ab-lista').innerHTML=[...new Set(ABORDAGENS.map(a=>a.data))].map(d=>`<h3>${quando(d,'10:00')}</h3>`+ABORDAGENS.filter(a=>a.data===d).map(a=>`<div class="ab" id="${a.id}"><label for="ok-${a.id}"><input type="checkbox" id="ok-${a.id}" data-ab="${a.id}" disabled><span><b>${esc(a.nome)}</b><small>${esc(a.ramo)}</small></span></label><a href="${esc(a.link)}" target="_blank" rel="noopener">Abrir conversa</a></div>`).join('')).join('');
+function pintaAb(){for(const a of ABORDAGENS){const v=!!envio[a.id]?.enviado;$('#ok-'+a.id).checked=v;document.getElementById(a.id).classList.toggle('ok',v)}
+ $('#ab-resumo').textContent=`${ABORDAGENS.filter(a=>envio[a.id]?.enviado).length} de ${ABORDAGENS.length} enviadas. Confira se o comércio tem site antes de mandar.`}
 function pinta(id){const e=est[id]||{},a=document.getElementById(id);if(!a)return;const p=POSTS.find(x=>x.id===id);
  a.classList.toggle('feito',!!e.postado);$('#t-'+id).classList.toggle('ok',!!e.postado);$('#ok-'+id).checked=!!e.postado;
  $('.post span',a).textContent=e.postado?'Postado'+(e.postadoEm?' em '+quando(e.postadoEm):''):'Marcar como postado';
@@ -71,12 +76,12 @@ function pinta(id){const e=est[id]||{},a=document.getElementById(id);if(!a)retur
  const h=$('.hist',a),L=Array.isArray(e.hist)?e.hist:[];h.hidden=!L.length;h.replaceChildren(...L.map(t=>{const l=document.createElement('li');l.textContent=t;return l}));
  const l=$('.lei',a);l.classList.toggle('v',!e.leitura);if(e.leitura)l.textContent=e.leitura;
  geral()}
-function geral(){const S=POSTS.filter(p=>!p.antes),n=S.filter(p=>est[p.id]?.postado).length,x=S.filter(p=>!est[p.id]?.postado).sort((a,b)=>(a.data+a.hora).localeCompare(b.data+b.hora))[0];
- $('#resumo').textContent=`${n} de ${S.length} postados. `+(x?`Próximo: ${x.titulo}, ${quando(est[x.id]?.data||x.data,est[x.id]?.hora||x.hora)}`:'Semana completa.');
- for(const p of POSTS)document.getElementById(p.id).hidden=filtro!=='todos'&&(filtro==='feito')!==!!est[p.id]?.postado}
+function geral(){const S=POSTS.filter(p=>!p.antes&&p.data),n=S.filter(p=>est[p.id]?.postado).length,x=S.filter(p=>!est[p.id]?.postado).sort((a,b)=>(a.data+a.hora).localeCompare(b.data+b.hora))[0];
+ $('#resumo').textContent=`${n} de ${S.length} postados. `+(x?`Próximo: ${x.titulo}, ${quando(est[x.id]?.data||x.data,est[x.id]?.hora||x.hora)}`:'Calendário completo.');
+ $('#abordar').hidden=filtro!=='abordar';for(const p of POSTS)document.getElementById(p.id).hidden=filtro==='abordar'||filtro!=='todos'&&(filtro==='feito')!==!!est[p.id]?.postado}
 const aviso=t=>{$('#aviso').hidden=!t;$('#aviso').textContent=t||''};
 function salva(id,parte){const ant=fila[id]||Promise.resolve();return fila[id]=ant.then(()=>est[id]?db.doc('posts/'+id).update(parte):db.doc('posts/'+id).set(parte)).then(()=>aviso(''),()=>{aviso('Não consegui salvar. Confira a internet e tente de novo.');pinta(id)})}
-document.addEventListener('change',ev=>{const i=ev.target,a=i.closest('article');if(!a||!db)return;
+document.addEventListener('change',ev=>{const i=ev.target;if(i.dataset.ab&&db){const id=i.dataset.ab;db.doc('abordagens/'+id).set({enviado:i.checked,em:new Date().toISOString()}).catch(()=>{aviso('Não consegui salvar. Confira a internet e tente de novo.');pintaAb()});return}const a=i.closest('article');if(!a||!db)return;
  if(i.type==='checkbox'){const d=new Date(),h=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;salva(a.id,{postado:i.checked,postadoEm:i.checked?h:null})}
  else if(i.dataset.k)salva(a.id,{res:{[i.dataset.k]:i.value===''?null:Number(i.value)}})});
 document.addEventListener('click',async ev=>{const b=ev.target.closest('button');if(!b)return;
@@ -87,9 +92,9 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('button')
 let dl=null;
 if(window.claude?.use){claude.use('downloads').then(d=>{dl=d;if(d)for(const b of document.querySelectorAll('.baixar'))b.hidden=false});
  const tm=setTimeout(()=>aviso('As marcações estão demorando para carregar. Os vídeos e as legendas já funcionam.'),10000);
- claude.use('db').then(d=>{if(!d){clearTimeout(tm);return aviso('Entre na sua conta do Claude para marcar os posts.')}
+ claude.use('db').then(d=>{if(d)d.collection('abordagens').onSnapshot(s=>{for(const k in envio)delete envio[k];for(const x of s.docs)envio[x.id]=x.data();for(const i of document.querySelectorAll('[data-ab]'))i.disabled=false;pintaAb()},()=>aviso('Não consegui carregar as abordagens.'));if(!d){clearTimeout(tm);return aviso('Entre na sua conta do Claude para marcar os posts.')}
   d.collection('posts').onSnapshot(s=>{clearTimeout(tm);if(!db){db=d;for(const i of document.querySelectorAll('article input'))i.disabled=false}aviso('');
    for(const x of s.docs)est[x.id]=x.data();for(const p of POSTS)pinta(p.id)},()=>{clearTimeout(tm);aviso('Não consegui carregar as marcações. Feche e abra o painel.')})})}
 else aviso('Abra este painel pelo Claude para marcar os posts.');
-geral();
+pintaAb();geral();
 }</script></body></html>

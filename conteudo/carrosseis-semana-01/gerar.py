@@ -24,6 +24,9 @@ def miolo(h, corpo, top=300):
 def final(h, sub):
     return miolo(h, f'<p class="sub">{sub}</p><div class="cta"><div class="b1">Comenta SITE</div><div class="b2">ou chama no direct</div></div>', 330)
 
+def final_preco():
+    return miolo('Quer o seu <span class="v">site no ar?</span>', '<div class="caixa" style="margin-top:40px;font-size:46px"><span style="font-size:96px;font-weight:800;letter-spacing:-.03em;line-height:1.1">R$ 297</span> para criar<br><span style="font-size:64px;font-weight:800;letter-spacing:-.02em">+ R$ 59</span> por mês, sem fidelidade<br><span style="color:#5a6480;font-size:40px">Pronto em 5 dias úteis.</span></div><div class="cta" style="margin-top:36px"><div class="b1">Comenta SITE</div><div class="b2">ou chama no direct</div></div>', 290)
+
 C = {
  "a-cliente-procura": [
   capa('5 coisas que o cliente procura <span class="v">antes de te chamar</span>', 'Se ele não acha, vai no próximo.'),
@@ -47,7 +50,7 @@ C = {
   miolo('Continua:', '<div class="sn"><div>Meus serviços estão escritos?<span>sim / não</span></div><div>O cliente me chama com 1 toque?<span>sim / não</span></div><div>Tenho fotos do meu trabalho?<span>sim / não</span></div></div>'),
   miolo('Teve <span class="v">algum não?</span>', '<div class="caixa">Cada <b>não</b> é um cliente que desiste no meio do caminho e vai no próximo da lista.</div>'),
   miolo('Um site de 1 página <span class="v">resolve todos</span>', f'<ul class="lista">{"".join(f"<li>{CHK}{x}</li>" for x in ["Link pra bio","Horário e mapa","Serviços e fotos","Botão de WhatsApp"])}</ul>'),
-  final('Quer o seu <span class="v">site no ar?</span>', 'Pronto em 5 dias úteis.'),
+  final_preco(),
  ],
 }
 for nome, cards in C.items():
