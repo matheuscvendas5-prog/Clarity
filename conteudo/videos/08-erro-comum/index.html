@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=1080, height=1920">
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<style>
+:root{--navy:#000b2e;--navy2:#06205e;--verde:#2ee04a;--azul:#2f63ff;--branco:#fff;--cinza:#aab8d8}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--navy)}
+#root{position:relative;width:100%;height:100%;font-family:Montserrat,sans-serif;color:#fff}
+.cena{position:absolute;inset:0;overflow:hidden}
+.fundo{position:absolute;inset:0}
+.logo{position:absolute;left:120px;top:250px;height:64px;opacity:.95}
+.tit{position:absolute;left:120px;top:340px;width:740px;font-weight:800;font-size:76px;line-height:1.04;letter-spacing:-.025em}
+.tit b{color:var(--verde)}
+.tit .w{display:inline-block}
+.fone{position:absolute;left:50%;width:360px;height:600px;margin-left:-180px;border:11px solid #0b1430;border-radius:48px;background:#fff;overflow:hidden;box-shadow:0 0 70px rgba(46,224,74,.22)}
+.fone .tela{position:absolute;left:0;top:0;width:338px}
+.fone .ms-wa{position:absolute}
+.ms{font-family:Inter,sans-serif;color:#1b2333;padding-bottom:90px}
+.ms-wa{z-index:3}
+.ms-topo{position:relative;padding:30px 22px 22px;color:#fff}
+.ms-ex{position:absolute;right:12px;top:10px;font-size:13px;background:rgba(0,0,0,.3);border-radius:99px;padding:3px 10px}
+.ms-nome{font-family:Montserrat;font-weight:800;font-size:30px;line-height:1.05}
+.ms-sub{font-size:17px;opacity:.9;margin-top:4px}
+.ms-aberto{display:inline-block;margin-top:12px;background:#fff;color:#14843a;font-weight:700;font-size:15px;border-radius:99px;padding:5px 12px}
+.ms-sec{margin:12px 14px 0;padding:14px 16px;border-radius:16px;background:#f2f5fb}
+.ms-h{font-family:Montserrat;font-weight:800;font-size:19px;margin-bottom:6px}
+.ms-li{font-size:17px;padding:5px 0;border-bottom:1px solid #e1e6f0}
+.ms-li:last-child{border:0}
+.ms-mapa{height:96px;border-radius:12px;background:repeating-linear-gradient(0deg,#e3e9f4 0 2px,transparent 2px 26px),repeating-linear-gradient(90deg,#e3e9f4 0 2px,transparent 2px 26px),#eef2f9;position:relative}
+.ms-mapa i{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-22px 0 0 -13px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#e5484d}
+.ms-chegar{margin-top:10px;font-weight:700;font-size:17px;color:#1f4fd6}
+.ms-wa{position:absolute;left:14px;right:14px;bottom:14px;height:58px;border-radius:99px;background:#148a43;color:#fff;font-weight:800;font-size:22px;display:flex;align-items:center;justify-content:center;font-family:Inter}
+.destaque-on{outline:4px solid var(--verde);outline-offset:2px}
+.pf{position:absolute;background:#fff;color:#1b2333;border-radius:32px;padding:34px;font-family:Inter,sans-serif}
+.pf-topo{display:flex;align-items:center;gap:24px}
+.pf-av{width:110px;height:110px;border-radius:50%;background:linear-gradient(130deg,#1d2b4f,#2f63ff);color:#fff;font:800 50px Montserrat;display:flex;align-items:center;justify-content:center;flex:none}
+.pf-b1{width:260px;height:28px;border-radius:99px;background:#dfe5f0}
+.pf-b2{width:170px;height:22px;border-radius:99px;background:#eceff6;margin-top:12px}
+.pf-bio{font-size:30px;margin-top:24px}
+.pf-link{margin-top:20px;height:68px;border-radius:16px;display:flex;align-items:center;padding:0 22px;font-size:28px;font-weight:700}
+.pf-link.vazio{border:3px dashed #c6cedd;color:#6b7690;justify-content:space-between}
+.pf-link.vazio b{background:#fde2e1;color:#b3261e;border-radius:99px;padding:4px 16px;font-size:28px}
+.pf-link.cheio{background:#eaf9ee;color:#14843a}
+.rot{position:absolute;font-weight:800;font-size:40px}
+.busca{position:absolute;left:120px;width:740px;height:96px;border-radius:99px;background:#fff;color:#4a5568;display:flex;align-items:center;gap:20px;padding:0 34px;font:400 34px Inter}
+.res{position:absolute;left:120px;width:740px;height:96px;border-radius:22px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);display:flex;align-items:center;padding:0 30px;font:600 32px Inter;gap:18px}
+.res i{width:40px;height:40px;border-radius:10px;background:rgba(255,255,255,.15);flex:none}
+.res.sua{border:3px dashed rgba(255,255,255,.3);background:none;color:var(--cinza);font-weight:400}
+.chk{position:absolute;left:120px;width:740px;height:96px;border-radius:24px;background:rgba(255,255,255,.07);display:flex;align-items:center;gap:24px;padding:0 28px;font:600 36px Inter}
+.chk i{width:56px;height:56px;border-radius:50%;border:4px solid rgba(255,255,255,.3);flex:none;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:30px;color:#00103a}
+.bolha{position:absolute;left:120px;max-width:600px;background:#262b3d;border-radius:30px 30px 30px 8px;padding:24px 30px;font:500 36px Inter}
+.bolha.eu{left:auto;right:240px;background:#2f63ff;border-radius:30px 30px 8px 30px}
+.bolha.wa{left:auto;right:240px;background:#dcf8c6;color:#111;border-radius:22px 22px 6px 22px;font-size:32px;max-width:640px}
+.cta{position:absolute;left:120px;top:820px;font-weight:900;font-size:140px;line-height:.95;letter-spacing:-.03em}
+.cta .cx{display:inline-block;margin-top:20px;border-radius:26px;padding:6px 34px 16px;background:linear-gradient(100deg,var(--verde),#1fc8a0 60%,var(--azul));color:#00103a}
+.grande{position:absolute;left:120px;font-weight:900;color:var(--verde);letter-spacing:-.05em;line-height:.85}
+</style></head><body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="19.14" data-width="1080" data-height="1920">
+<div id="s1" class="cena clip" data-start="0.0" data-duration="2.94" data-track-index="0">
+<div class="fundo" style="background:radial-gradient(110% 60% at 85% 10%,#06205e,var(--navy) 70%)"></div>
+<img class="logo" src="assets/logo.png" alt="">
+<h1 id="s1-tit" class="tit"><span class="w">O</span> <span class="w">erro</span> <span class="w">de</span> <span class="w">quem</span> <span class="w">só</span> <span class="w">tem</span> <b><span class="w">Instagram.</span></b></h1>
+<div id="s1-m0" class="bolha" style="top:760px">Quanto custa?</div>
+<div id="s1-m1" class="bolha" style="top:910px">Que horas abre?</div>
+<div id="s1-m2" class="bolha" style="top:1060px">Onde fica?</div>
+</div>
+<div id="s2" class="cena clip" data-start="2.94" data-duration="3.77" data-track-index="0">
+<div class="fundo" style="background:radial-gradient(110% 60% at 85% 10%,#0a2c7a,var(--navy2) 70%)"></div>
+<img class="logo" src="assets/logo.png" alt="">
+<h1 id="s2-tit" class="tit"><span class="w">O</span> <span class="w">cliente</span> <span class="w">pergunta</span> <b><span class="w">tudo</span> <span class="w">no</span> <span class="w">direct.</span></b></h1>
+<div id="s2-m0" class="bolha" style="top:760px">Quanto custa?</div>
+<div id="s2-m1" class="bolha" style="top:910px">Que horas abre?</div>
+<div id="s2-m2" class="bolha" style="top:1060px">Onde fica?</div>
+</div>
+<div id="s3" class="cena clip" data-start="6.71" data-duration="3.18" data-track-index="0">
+<div class="fundo" style="background:radial-gradient(110% 60% at 85% 10%,#06205e,var(--navy) 70%)"></div>
+<img class="logo" src="assets/logo.png" alt="">
+<h1 id="s3-tit" class="tit"><span class="w">E</span> <span class="w">fica</span> <b><span class="w">esperando.</span></b></h1>
+<svg style="position:absolute;left:390px;top:760px" width="300" height="300" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="#2ee04a" stroke-width="5"/>
+<line id="s3-pt" x1="50" y1="50" x2="50" y2="18" stroke="#fff" stroke-width="5" stroke-linecap="round" style="transform-origin:50px 50px"/></svg>
+<div id="s3-v" class="res sua" style="top:1110px;justify-content:center">Visto · sem resposta</div>
+</div>
+<div id="s4" class="cena clip" data-start="9.89" data-duration="3.01" data-track-index="0">
+<div class="fundo" style="background:radial-gradient(110% 60% at 85% 10%,#0a2c7a,var(--navy2) 70%)"></div>
+<img class="logo" src="assets/logo.png" alt="">
+<h1 id="s4-tit" class="tit"><span class="w">Num</span> <span class="w">site,</span> <span class="w">ele</span> <span class="w">vê</span> <b><span class="w">tudo</span> <span class="w">sozinho.</span></b></h1>
+<div id="s4-fone" class="fone" style="top:640px;transform-origin:50% 0;scale:1.3"><div id="s4-tela" class="tela"><div class="ms" data-layout-ignore>
+  <div id="s4-topo" class="ms-topo" style="background:linear-gradient(130deg,#7a2e12,#e8692a)" >
+    <div class="ms-ex">site de exemplo</div><div class="ms-nome">Sabor da Vila</div><div class="ms-sub">Restaurante · Zona Sul</div>
+    <div class="ms-aberto">● Aberto agora</div></div>
+  <div id="s4-serv" class="ms-sec" ><div class="ms-h">Serviços</div><div class="ms-li">Prato do dia</div><div class="ms-li">Marmita</div><div class="ms-li">Sobremesa</div></div>
+  <div id="s4-hor" class="ms-sec" ><div class="ms-h">Horário</div><div class="ms-li">Seg a Sáb · 11h às 15h</div></div>
+  <div id="s4-mapa" class="ms-sec" ><div class="ms-mapa"><i></i></div><div class="ms-chegar">Como chegar</div></div>
+</div></div><div id="s4-wa" class="ms-wa" >WhatsApp</div></div>
+</div>
+<div id="s5" class="cena clip" data-start="12.9" data-duration="2.47" data-track-index="0">
+<div class="fundo" style="background:radial-gradient(110% 60% at 85% 10%,#06205e,var(--navy) 70%)"></div>
+<img class="logo" src="assets/logo.png" alt="">
+<h1 id="s5-tit" class="tit"><span class="w">E</span> <span class="w">já</span> <span class="w">chama</span> <b><span class="w">decidido.</span></b></h1>
+<div id="s5-fone" class="fone" style="top:640px;transform-origin:50% 0;scale:1.3"><div id="s5-tela" class="tela"><div class="ms" data-layout-ignore>
+  <div id="s5-topo" class="ms-topo" style="background:linear-gradient(130deg,#7a2e12,#e8692a)" >
+    <div class="ms-ex">site de exemplo</div><div class="ms-nome">Sabor da Vila</div><div class="ms-sub">Restaurante · Zona Sul</div>
+    <div class="ms-aberto">● Aberto agora</div></div>
+  <div id="s5-serv" class="ms-sec" ><div class="ms-h">Serviços</div><div class="ms-li">Prato do dia</div><div class="ms-li">Marmita</div><div class="ms-li">Sobremesa</div></div>
+  <div id="s5-hor" class="ms-sec" ><div class="ms-h">Horário</div><div class="ms-li">Seg a Sáb · 11h às 15h</div></div>
+  <div id="s5-mapa" class="ms-sec" ><div class="ms-mapa"><i></i></div><div class="ms-chegar">Como chegar</div></div>
+</div></div><div id="s5-wa" class="ms-wa" >WhatsApp</div></div>
+</div>
+<div id="s6" class="cena clip" data-start="15.37" data-duration="3.77" data-track-index="0">
+<div class="fundo" style="background:radial-gradient(110% 60% at 85% 10%,#0a2c7a,var(--navy2) 70%)"></div>
+<img class="logo" src="assets/logo.png" alt="">
+<h1 id="s6-tit" class="tit"><span class="w">Seu</span> <span class="w">comércio</span> <span class="w">só</span> <span class="w">tem</span> <b><span class="w">Instagram?</span></b></h1>
+<div id="s6-cta" class="cta" style="font-size:140px" data-hold>Comenta<br><span class="cx">SITE</span></div>
+</div>
+<audio id="voz1" class="clip" src="assets/voz/n1.wav" data-start="0.12" data-duration="1.94" data-track-index="2" data-volume="1"></audio>
+<audio id="voz2" class="clip" src="assets/voz/n2.wav" data-start="3.06" data-duration="2.77" data-track-index="2" data-volume="1"></audio>
+<audio id="voz3" class="clip" src="assets/voz/n3.wav" data-start="6.83" data-duration="2.18" data-track-index="2" data-volume="1"></audio>
+<audio id="voz4" class="clip" src="assets/voz/n4.wav" data-start="10.01" data-duration="2.01" data-track-index="2" data-volume="1"></audio>
+<audio id="voz5" class="clip" src="assets/voz/n5.wav" data-start="13.02" data-duration="1.47" data-track-index="2" data-volume="1"></audio>
+<audio id="voz6" class="clip" src="assets/voz/n6.wav" data-start="15.49" data-duration="1.17" data-track-index="2" data-volume="1"></audio>
+<audio id="sfx1" class="clip" src="assets/sfx/whoosh-short.mp3" data-start="2.94" data-duration="0.57" data-track-index="4" data-volume="0.35"></audio>
+<audio id="sfx2" class="clip" src="assets/sfx/pop.mp3" data-start="4.21" data-duration="0.72" data-track-index="5" data-volume="0.3"></audio>
+<audio id="sfx3" class="clip" src="assets/sfx/pop.mp3" data-start="4.63" data-duration="0.72" data-track-index="3" data-volume="0.3"></audio>
+<audio id="sfx4" class="clip" src="assets/sfx/pop.mp3" data-start="5.17" data-duration="0.72" data-track-index="4" data-volume="0.3"></audio>
+<audio id="sfx5" class="clip" src="assets/sfx/whoosh-short.mp3" data-start="6.71" data-duration="0.57" data-track-index="5" data-volume="0.35"></audio>
+<audio id="sfx6" class="clip" src="assets/sfx/whoosh-short.mp3" data-start="9.89" data-duration="0.57" data-track-index="3" data-volume="0.35"></audio>
+<audio id="sfx7" class="clip" src="assets/sfx/whoosh-short.mp3" data-start="12.9" data-duration="0.57" data-track-index="4" data-volume="0.35"></audio>
+<audio id="sfx8" class="clip" src="assets/sfx/click.mp3" data-start="13.83" data-duration="0.36" data-track-index="5" data-volume="0.6"></audio>
+<audio id="sfx9" class="clip" src="assets/sfx/whoosh-short.mp3" data-start="15.37" data-duration="0.57" data-track-index="3" data-volume="0.35"></audio>
+<audio id="sfx10" class="clip" src="assets/sfx/impact-bass-1.mp3" data-start="15.49" data-duration="2.1" data-track-index="4" data-volume="0.4"></audio>
+</div>
+<script>
+const tl = gsap.timeline({ paused: true });
+tl.fromTo("#s2-tit .w",{opacity:0,filter:"blur(6px)"},{opacity:1,filter:"blur(0px)",duration:.14,stagger:.06,ease:"power4.out"},2.9899999999999998);
+tl.fromTo("#s2-m0",{opacity:0,y:30},{opacity:1,y:0,duration:.3,ease:"expo.out"},4.21);
+tl.fromTo("#s2-m1",{opacity:0,y:30},{opacity:1,y:0,duration:.3,ease:"expo.out"},4.63);
+tl.fromTo("#s2-m2",{opacity:0,y:30},{opacity:1,y:0,duration:.3,ease:"expo.out"},5.17);
+tl.fromTo("#s3-tit .w",{opacity:0,filter:"blur(6px)"},{opacity:1,filter:"blur(0px)",duration:.14,stagger:.06,ease:"power4.out"},6.76);
+tl.fromTo("#s3-pt",{rotation:0},{rotation:720,duration:3.18,ease:"none",svgOrigin:"50 50"},6.71);
+tl.fromTo("#s3-v",{opacity:0},{opacity:1,duration:.3},7.31);
+tl.fromTo("#s4-tit .w",{opacity:0,filter:"blur(6px)"},{opacity:1,filter:"blur(0px)",duration:.14,stagger:.06,ease:"power4.out"},9.940000000000001);
+tl.fromTo("#s4-fone",{y:600,opacity:0},{y:0,opacity:1,duration:.6,ease:"expo.out"},9.940000000000001);
+tl.fromTo("#s4-tela",{y:0},{y:-120,duration:2.11,ease:"power2.inOut"},10.59);
+tl.fromTo("#s5-tit .w",{opacity:0,filter:"blur(6px)"},{opacity:1,filter:"blur(0px)",duration:.14,stagger:.06,ease:"power4.out"},12.950000000000001);
+tl.fromTo("#s5-fone",{y:600,opacity:0},{y:0,opacity:1,duration:.6,ease:"expo.out"},12.950000000000001);
+tl.to("#s5-wa",{scale:.92,duration:.12,ease:"power2.in"},13.83);tl.to("#s5-wa",{scale:1,duration:.2,ease:"power2.out"},13.95);
+tl.fromTo("#s6-tit .w",{opacity:0,filter:"blur(6px)"},{opacity:1,filter:"blur(0px)",duration:.14,stagger:.06,ease:"power4.out"},15.42);
+tl.fromTo("#s6-cta",{opacity:0,y:60,filter:"blur(8px)"},{opacity:1,y:0,filter:"blur(0px)",duration:.35,ease:"expo.out"},15.49);
+window.__timelines = window.__timelines || {};
+window.__timelines["main"] = tl;
+</script></body></html>

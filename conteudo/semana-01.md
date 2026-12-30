@@ -1,6 +1,6 @@
 # Semana 01: 7 reels (@sitenoar.oficial)
 
-Padrão de todos: vertical 1080×1920, 20 a 30 s, motion com texto grande, narração masculina (mesma voz do reel 02), efeitos sonoros, identidade azul-marinho + verde.
+Padrão de todos: vertical 1080×1920, 13 a 24 s, motion com texto grande, narração masculina (mesma voz do reel 02), efeitos sonoros, identidade azul-marinho + verde.
 Regra nova: **nos primeiros 2 segundos aparece o resultado na tela** (celular com site, botão de WhatsApp), com o gancho por cima.
 Postar como **Reel de teste** (Configurações avançadas → "Testar este reel") até o perfil ganhar seguidores.
 
@@ -32,11 +32,11 @@ Comenta SITE que eu te mostro como fica o seu.
 
 ---
 
-## 2. Demo: site em 30 segundos · terça
+## 2. Demo: site sendo montado · terça
 
 **Gancho:** celular vazio que vai se montando sozinho.
 Texto: **Olha um site de comércio sendo montado.**
-Narração: "Olha um site de comércio sendo montado, em trinta segundos."
+Narração: "Olha um site de comércio sendo montado, parte por parte."
 
 | Cena | Na tela | Narração |
 |---|---|---|

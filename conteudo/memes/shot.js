@@ -1,0 +1,2 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1080,height:1350}});await p.goto('file://'+__dirname+'/memes.html');await p.evaluate(()=>document.fonts.ready);
+for(const i of [1,2]){console.log(await p.evaluate(i=>{const e=document.querySelector('#m'+i+' .chat,#m'+i+' .pf');return [e.scrollHeight,e.clientHeight]},i));await p.locator('#m'+i).screenshot({path:__dirname+'/meme-'+i+'.png'})}await b.close()})()
