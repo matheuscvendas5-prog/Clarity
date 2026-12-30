@@ -1,0 +1,36 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=1080, height=1920">
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script><style>.w{position:absolute;left:60px;top:75px;width:1080px;height:1920px;transform:scale(.8);transform-origin:0 0}*{box-sizing:border-box;margin:0;padding:0}html,body{width:1080px;height:1920px;overflow:hidden;background:#fff}
+#root{position:relative;width:1080px;height:1920px;background:#fff;color:#111;font-family:Inter,sans-serif}
+.cena{position:absolute;inset:0;background:#fff}
+h1{position:absolute;left:90px;top:250px;width:860px;font-weight:700;font-size:60px;line-height:1.16;letter-spacing:-.02em}
+.chat{position:absolute;left:90px;top:500px;width:820px;height:920px;background:#f0f2f6;border-radius:40px}
+.d{position:absolute;left:0;width:820px;text-align:center;color:#555;font-size:30px;font-weight:600}
+.b{position:absolute;font-size:44px;line-height:1.2;padding:20px 32px;border-radius:36px;white-space:nowrap}
+.c{left:36px;background:#fff;border-bottom-left-radius:10px}.e{right:36px;background:#1f4fe0;color:#fff;border-bottom-right-radius:10px}
+.pf{position:absolute;left:90px;top:510px;width:820px;height:850px;border:4px solid #d5d9e2;border-radius:40px}
+.av{position:absolute;left:44px;top:44px;width:150px;height:150px;border-radius:50%;background:#1f4fe0;color:#fff;font-size:76px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.nm{position:absolute;left:226px;top:66px;font-size:46px;font-weight:700}.sb{position:absolute;left:226px;top:126px;font-size:34px;color:#555}
+.li{position:absolute;left:44px;font-size:48px;white-space:nowrap}
+.at{position:absolute;left:90px;top:1440px;font-size:32px;color:#555}</style></head><body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="11.5" data-width="1080" data-height="1920">
+<div id="s1" class="cena clip" data-start="0" data-duration="11.5" data-track-index="0"><div class="w"><h1>Cliente querendo comprar x comércio que só atende no direct:</h1><div class="chat">
+<div class="d" style="top:34px">segunda, 09:12</div><div id="a1" class="b c" style="top:88px">Oi! Quanto custa?</div><div id="a2" class="b c" style="top:196px">Que horas vocês fecham?</div>
+<div id="d2" class="d" style="top:320px">segunda, 17:48</div><div id="a3" class="b c" style="top:374px">Oi?</div>
+<div id="d3" class="d" style="top:498px">terça, 10:03</div><div id="a4" class="b c" style="top:552px">Já fiz em outro lugar, valeu 🙏</div>
+<div id="d4" class="d" style="top:676px">quinta, 22:41</div><div id="a5" class="b e" style="top:730px">Oii bom dia!<br>Em que posso ajudar? 😍</div></div><div class="at">@sitenoar.oficial</div></div></div>
+<audio id="fx0" class="clip" src="assets/sfx/pop.mp3" data-start="0.3" data-duration="0.72" data-track-index="2" data-volume="0.5"></audio>
+<audio id="fx1" class="clip" src="assets/sfx/pop.mp3" data-start="1.3" data-duration="0.72" data-track-index="3" data-volume="0.5"></audio>
+<audio id="fx3" class="clip" src="assets/sfx/pop.mp3" data-start="2.9" data-duration="0.72" data-track-index="5" data-volume="0.5"></audio>
+<audio id="fx5" class="clip" src="assets/sfx/pop.mp3" data-start="4.5" data-duration="0.72" data-track-index="3" data-volume="0.5"></audio>
+<audio id="fx6" class="clip" src="assets/sfx/whoosh-short.mp3" data-start="6.4" data-duration="0.57" data-track-index="4" data-volume="0.4"></audio>
+<audio id="fx7" class="clip" src="assets/sfx/error.mp3" data-start="7.1" data-duration="1.6" data-track-index="5" data-volume="0.35"></audio>
+</div><script>const tl=gsap.timeline({paused:true});
+tl.fromTo("#a1",{opacity:0,y:26},{opacity:1,y:0,duration:.22,ease:"power3.out"},0.3);
+tl.fromTo("#a2",{opacity:0,y:26},{opacity:1,y:0,duration:.22,ease:"power3.out"},1.3);
+tl.fromTo("#d2",{opacity:0,y:26},{opacity:1,y:0,duration:.22,ease:"power3.out"},2.6);
+tl.fromTo("#a3",{opacity:0,y:26},{opacity:1,y:0,duration:.22,ease:"power3.out"},2.9);
+tl.fromTo("#d3",{opacity:0,y:26},{opacity:1,y:0,duration:.22,ease:"power3.out"},4.2);
+tl.fromTo("#a4",{opacity:0,y:26},{opacity:1,y:0,duration:.22,ease:"power3.out"},4.5);
+tl.fromTo("#d4",{opacity:0,y:26},{opacity:1,y:0,duration:.22,ease:"power3.out"},6.4);
+tl.fromTo("#a5",{opacity:0,y:26},{opacity:1,y:0,duration:.22,ease:"power3.out"},7.1);
+window.__timelines=window.__timelines||{};window.__timelines["main"]=tl;</script></body></html>

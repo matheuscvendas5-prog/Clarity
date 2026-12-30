@@ -1,0 +1,30 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=1080, height=1920">
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script><style>.w{position:absolute;left:60px;top:75px;width:1080px;height:1920px;transform:scale(.8);transform-origin:0 0}*{box-sizing:border-box;margin:0;padding:0}html,body{width:1080px;height:1920px;overflow:hidden;background:#fff}
+#root{position:relative;width:1080px;height:1920px;background:#fff;color:#111;font-family:Inter,sans-serif}
+.cena{position:absolute;inset:0;background:#fff}
+h1{position:absolute;left:90px;top:250px;width:860px;font-weight:700;font-size:60px;line-height:1.16;letter-spacing:-.02em}
+.chat{position:absolute;left:90px;top:500px;width:820px;height:920px;background:#f0f2f6;border-radius:40px}
+.d{position:absolute;left:0;width:820px;text-align:center;color:#555;font-size:30px;font-weight:600}
+.b{position:absolute;font-size:44px;line-height:1.2;padding:20px 32px;border-radius:36px;white-space:nowrap}
+.c{left:36px;background:#fff;border-bottom-left-radius:10px}.e{right:36px;background:#1f4fe0;color:#fff;border-bottom-right-radius:10px}
+.pf{position:absolute;left:90px;top:510px;width:820px;height:850px;border:4px solid #d5d9e2;border-radius:40px}
+.av{position:absolute;left:44px;top:44px;width:150px;height:150px;border-radius:50%;background:#1f4fe0;color:#fff;font-size:76px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.nm{position:absolute;left:226px;top:66px;font-size:46px;font-weight:700}.sb{position:absolute;left:226px;top:126px;font-size:34px;color:#555}
+.li{position:absolute;left:44px;font-size:48px;white-space:nowrap}
+.at{position:absolute;left:90px;top:1440px;font-size:32px;color:#555}</style></head><body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="10.5" data-width="1080" data-height="1920">
+<div id="s1" class="cena clip" data-start="0" data-duration="10.5" data-track-index="0"><div class="w"><h1>Cliente: “vocês têm site?”<br>Comércio: “temos sim!”<br>O site:</h1><div class="pf"><div class="av">C</div><div class="nm">Comércio do bairro</div><div class="sb">Loja local</div><div id="l0" class="li" style="top:250px">💰 Valores no direct</div><div id="l1" class="li" style="top:344px">⏰ Horário no direct</div><div id="l2" class="li" style="top:438px">📍 Endereço no direct</div><div id="l3" class="li" style="top:532px">📲 Lotou? Chama no Whats</div><div id="l4" class="li" style="top:626px">❌ Whats só no direct</div><div id="l5" class="li" style="top:720px">🔗 Link na bio: não tem</div></div><div class="at">@sitenoar.oficial</div></div></div>
+<audio id="fx0" class="clip" src="assets/sfx/pop.mp3" data-start="0.6" data-duration="0.72" data-track-index="2" data-volume="0.5"></audio>
+<audio id="fx1" class="clip" src="assets/sfx/pop.mp3" data-start="1.6" data-duration="0.72" data-track-index="3" data-volume="0.5"></audio>
+<audio id="fx2" class="clip" src="assets/sfx/pop.mp3" data-start="2.6" data-duration="0.72" data-track-index="4" data-volume="0.5"></audio>
+<audio id="fx3" class="clip" src="assets/sfx/pop.mp3" data-start="3.7" data-duration="0.72" data-track-index="5" data-volume="0.5"></audio>
+<audio id="fx4" class="clip" src="assets/sfx/error.mp3" data-start="5.2" data-duration="1.6" data-track-index="2" data-volume="0.35"></audio>
+<audio id="fx5" class="clip" src="assets/sfx/click.mp3" data-start="6.9" data-duration="0.36" data-track-index="3" data-volume="0.6"></audio>
+</div><script>const tl=gsap.timeline({paused:true});
+tl.fromTo("#l0",{opacity:0,y:26},{opacity:1,y:0,duration:.22,ease:"power3.out"},0.6);
+tl.fromTo("#l1",{opacity:0,y:26},{opacity:1,y:0,duration:.22,ease:"power3.out"},1.6);
+tl.fromTo("#l2",{opacity:0,y:26},{opacity:1,y:0,duration:.22,ease:"power3.out"},2.6);
+tl.fromTo("#l3",{opacity:0,y:26},{opacity:1,y:0,duration:.22,ease:"power3.out"},3.7);
+tl.fromTo("#l4",{opacity:0,y:26},{opacity:1,y:0,duration:.22,ease:"power3.out"},5.2);
+tl.fromTo("#l5",{opacity:0,y:26},{opacity:1,y:0,duration:.22,ease:"power3.out"},6.9);
+window.__timelines=window.__timelines||{};window.__timelines["main"]=tl;</script></body></html>
