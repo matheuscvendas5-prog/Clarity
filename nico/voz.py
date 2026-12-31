@@ -1,8 +1,8 @@
 """Gera as falas do episódio com a voz Faber (Piper, CC0) e a imitação leve."""
 import subprocess, json, sys, os, numpy as np
 # (semitons, length_scale): Nico normal; pai/Valdir mais graves; mãe/Bia mais agudas
-IMIT = {"nico": (0, 0.9), "jorge": (-3.0, 1.0), "valdir": (-3.5, 1.05), "cida": (2.5, 0.92), "bia": (4.0, 0.86)}
-SLOW = {23: 1.0}  # bordão um pouco mais lento para "só guardar" sair separado
+IMIT = {"aluno": (-1.5, 0.88), "nico": (0, 0.9), "jorge": (-3.0, 1.0), "valdir": (-3.5, 1.05), "cida": (2.5, 0.92), "bia": (4.0, 0.86)}
+SLOW = {}
 CLEAR = "highpass=f=90,equalizer=f=250:t=q:w=1:g=-3,equalizer=f=3500:t=q:w=1.2:g=4,treble=g=3:f=7000,aexciter=amount=1.5:drive=4:freq=4500"
 
 def gen(lines, model, outdir):
@@ -22,5 +22,5 @@ def gen(lines, model, outdir):
 
 if __name__ == "__main__":
     sys.path.insert(0, os.path.dirname(__file__))
-    from roteiro_ep01 import LINES
+    from importlib import import_module; LINES = import_module(sys.argv[3]).LINES
     gen(LINES, sys.argv[1], sys.argv[2])

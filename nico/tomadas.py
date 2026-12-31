@@ -4,14 +4,14 @@ import sys, re, subprocess, difflib, shutil, wave, json
 import numpy as np
 from faster_whisper import WhisperModel
 from piper import PiperVoice, SynthesisConfig
-from roteiro_ep01 import LINES
+import os; from importlib import import_module; LINES = import_module(os.environ["ROTEIRO"]).LINES
 from voz import IMIT, SLOW, CLEAR
 model, d, n, ids = sys.argv[1], sys.argv[2], int(sys.argv[3]), [int(x) for x in sys.argv[4:]]
 V = PiperVoice.load(model); W = WhisperModel("medium", compute_type="int8", cpu_threads=2)
 
 def norm(t):
     t = t.lower()
-    for a, b in [("para", "pra"), ("estava", "tava"), ("está", "tá"), ("10 ", "dez "), ("niko", "nico")]: t = t.replace(a, b)
+    for a, b in [("para", "pra"), ("estava", "tava"), ("está", "tá"), ("2 reais","dois reais"), ("r$ 2","dois reais"), ("5 reais","cinco reais"), ("nota 10","nota dez"), ("10 ", "dez "), ("niko", "nico")]: t = t.replace(a, b)
     return re.sub(r"[^\w]", "", t)
 
 for i, cena, who, text in [l for l in LINES if l[0] in ids]:

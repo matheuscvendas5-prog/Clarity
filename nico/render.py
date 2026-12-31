@@ -4,9 +4,10 @@ from multiprocessing import Pool
 import numpy as np, cairosvg
 import chars as C
 from cenarios import *
-from roteiro_ep01 import QUESTION
+from importlib import import_module
+EP = os.environ.get("EP", "01"); X = import_module(f"cenas_ep{EP}") if EP != "01" else None   # ep. 01 está neste arquivo
 W, H, FPS, SR = 1080, 1920, 30, 44100
-D = sys.argv[1]; TOTAL, FIM = 70.0, 3.0; LEAD = .18
+D = sys.argv[1]; TOTAL, FIM, LEAD, CORTE = (X.TOTAL, X.FIM, X.LEAD, X.CORTE) if X else (70.0, 3.0, .18, 3.05)
 
 def load(i):
     with wave.open(f"{D}/l{i:02d}.wav") as f: return np.frombuffer(f.readframes(f.getnframes()), np.int16).astype(np.float32) / 32768
@@ -15,14 +16,17 @@ for L in F:
     a = load(L["id"]); loud = np.where(np.abs(a) > .02)[0]
     a0, a1 = max(0, loud[0] - int(.04*SR)), min(len(a), loud[-1] + int(.08*SR))   # só tira silêncio das pontas, com folga
     AUD[L["id"]] = a[a0:a1]; L["off"] = a0 / SR; L["dur"] = (a1 - a0) / SR
-need = [max(2.0, L["dur"] + LEAD + .12) for L in F]
-rest = TOTAL - FIM - sum(need); room = [max(0, 3.0 - n) for n in need]
+G = F.pop() if F[-1]["cena"] == "fimfala" else None; G_T = .8   # fala por cima da cena final
+need = []
+for L in F: need.append(max((X.MIN[0] if sum(need) < 6 else X.MIN[1]) if X else 2.0, L["dur"] + LEAD + (.06 if X else .12)))
+rest = TOTAL - FIM - sum(need); room = [max(0, 3.0 - n) if not X or sum(need[:i]) > 11 else 0 for i, n in enumerate(need)]
+print("fala", round(sum(L["dur"] for L in F), 1), "folga", round(rest, 1)) if __name__ == "__main__" else None
 if rest > 0: need = [n + rest * r / sum(room) for n, r in zip(need, room)]
 t = 0
 for L, n in zip(F, need): L["t0"] = round(t*FPS)/FPS; t += n; L["t1"] = round(t*FPS)/FPS
 F[-1]["t1"] = TOTAL - FIM
 env = {}
-for L in F:
+for L in F + ([G] if G else []):
     a = AUD[L["id"]]; h = SR // FPS; e = np.array([np.sqrt((a[k*h:(k+1)*h]**2).mean()) for k in range(len(a)//h)]); env[L["id"]] = np.clip(e / (np.percentile(e, 90) + 1e-6), 0, 1)
 
 def P(g, x, y, s=1.7, rot=0): return f'<g transform="translate({x:.1f},{y:.1f}) rotate({rot:.2f}) scale({s})">{g}</g>'
@@ -31,11 +35,15 @@ def pop(u, t0, d=.25):
     v = (u - t0) / d
     return 0 if v <= 0 else 1 if v >= 1 else 1 + 1.6*(v-1)**3 + .6*(v-1)**2
 
+def boca(L, a):
+    k = int(a * FPS); e = env[L["id"]]; v = float(e[k]) if 0 <= k < len(e) else 0
+    return v if v >= .2 else 0
 def cena(L, u, T0):
     """u = segundos desde o início da cena. Devolve (svg, zoom0, zoom1, cx, cy)."""
     n, dur = L["cena"], L["t1"] - L["t0"]; p = u / dur
     k = int((u - LEAD) * FPS); e = env[L["id"]]; tk = float(e[k]) if 0 <= k < len(e) else 0
     if tk < .2: tk = 0
+    if X: return X.cena(L, u, T0, tk, globals())
     bl = ((T0 + 1.3) % 2.7) < .12; bob = math.sin(T0 * 7) * 5; sh = math.sin(T0 * 42) * 7
     N = lambda ex, arms=("down", "down"), look=0, talk=True: C.nico(ex, tk if talk else 0, bl, arms, look)
     if n == "hook": return sala() + P(N("shock", ("head", "head"))[0], 470 + sh*.5, 1760 + bob, 1.85), 1.0, 1.18, 500, 960
@@ -148,7 +156,13 @@ def legenda(L, u):
 
 def frame(fi):
     T0 = fi / FPS
-    if T0 >= TOTAL - FIM:
+    if X and T0 >= TOTAL - FIM:      # pergunta por cima da última piada, sem tela separada
+        u = T0 - (TOTAL - FIM); L = dict(id=F[-1]["id"], cena="fim", t0=TOTAL-FIM, t1=TOTAL)
+        s, z0, z1, cx, cy = X.cena(L, u, T0, boca(G, u - G_T) if G else 0, globals()); z = z0 + (z1-z0)*u/FIM
+        g = f'<g transform="translate(540,960) scale({z:.4f}) translate({-cx},{-cy})">{s}</g>'
+        for i, (t, y, sz, c) in enumerate(X.PERGUNTA): g += f'<g transform="translate(540,{y}) scale({max(.01, pop(u, .1+i*.22)):.3f})">{txt(t, 0, 0, sz, c, 22)}</g>'
+        if G: g += legenda(G, u - G_T + LEAD)
+    elif T0 >= TOTAL - FIM:
         u = T0 - (TOTAL - FIM); z = max(.01, pop(u, 0))
         g = R(-10, -10, 1100, 1940, "#2f7fe0", 0, 0) + ''.join(f'<circle cx="{(x+u*60)%1300-110:.0f}" cy="{y}" r="50" fill="#3f8df0"/>' for x in range(0, 1300, 260) for y in range(100, 1900, 260))
         g += P(C.nico("smug" if u < 1.6 else "happy", 0, ((T0 + 1.3) % 2.7) < .12, ("down", "wave" if int(u*5) % 2 else "up"))[0], 540, 1700 + math.sin(u*7)*6, 1.35)
@@ -156,11 +170,14 @@ def frame(fi):
     else:
         L = next(l for l in F if l["t0"] <= T0 < l["t1"] - 1e-6 or l is F[-1]); u = T0 - L["t0"]; dur = L["t1"] - L["t0"]
         s, z0, z1, cx, cy = cena(L, u, T0); p = u / dur; z = z0 + (z1 - z0)*p
-        if dur > 3.05 and p > .5: z *= 1.2; cy -= 90         # corte de câmera no meio das falas longas
+        if dur > CORTE and p > .5: z *= 1.2; cy -= 90         # corte de câmera no meio das falas longas
         cx = min(max(cx, 540/z - 250), 1080 + 250 - 540/z)
         g = f'<g transform="translate(540,960) scale({z:.4f}) translate({-cx},{-cy})">{s}</g>' + legenda(L, u)
-        if L["cena"] == "hook": g += f'<g transform="translate(540,330) scale({1+.02*math.sin(u*8):.3f})">{txt("MEU PAI VENDEU", 0, 0, 104, "#fff", 22)}{txt("MEU XBOX", 0, 130, 140, "#ffe14d", 24)}</g>'
-        if L["cena"] == "bordao": g += f'<g transform="translate(540,330) scale({max(.01,pop(u,.1)):.3f})">{txt("ERA SÓ GUARDAR,", 0, 0, 100, "#fff", 22)}{txt("MÃE.", 0, 125, 130, "#ffe14d", 22)}</g>'
+        if L["cena"] == "hook" and not X: g += f'<g transform="translate(540,330) scale({1+.02*math.sin(u*8):.3f})">{txt("MEU PAI VENDEU", 0, 0, 104, "#fff", 22)}{txt("MEU XBOX", 0, 130, 140, "#ffe14d", 24)}</g>'
+        if X:
+            for c0, c1, linhas in X.TOPO:
+                if c0 <= L["id"] <= c1: g += ''.join(f'<g transform="translate(540,{y})">{txt(t, 0, 0, sz, c, 22)}</g>' for t, y, sz, c in linhas)
+        elif L["cena"] == "bordao": g += f'<g transform="translate(540,330) scale({max(.01,pop(u,.1)):.3f})">{txt("ERA SÓ GUARDAR,", 0, 0, 100, "#fff", 22)}{txt("MÃE.", 0, 125, 130, "#ffe14d", 22)}</g>'
     return cairosvg.svg2png(bytestring=f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">{g}</svg>'.encode())
 
 def audio(path):
@@ -174,10 +191,17 @@ def audio(path):
         n = rng.standard_normal(int(d*SR)); n = np.convolve(n, np.ones(18)/18, "same"); return n*np.sin(np.pi*np.linspace(0, 1, len(n)))**2
     for L in F:
         a = AUD[L["id"]]; add(a * (.16 / (np.sqrt((a**2).mean()) + 1e-6)), L["t0"] + LEAD); s = L["t0"]
+        if X:
+            if L["cena"] in X.SOM["whoosh"]: add(whoosh(), s, .5)
+            if L["cena"] in X.SOM["moeda"]: [add(ding(1500+j*260, .16), s + .12 + j*.13, .09) for j in range(3)]
+            if L["cena"] in X.SOM["ding"]: add(ding(900), s + .3, .12)
+            if L["cena"] in X.SOM["flash"]: add(whoosh(.09), s + .02, .7)
+            continue
         if L["cena"] in ("chega", "corre", "bia1", "metade", "surta", "cida2"): add(whoosh(), s, .5)
         if L["cena"] == "bate": [add(toc(), s + LEAD + L["dur"] + .1 + j*.17, .3) for j in range(3)]
         if L["cena"] == "explode": [add(ding(1100 + 120*(j % 3)), s + .05 + j*.24, .10) for j in range(7)]
         if L["cena"] in ("posta", "recibo", "estante"): add(ding(900), s + .3, .12)
+    if G: a = AUD[G["id"]]; add(a * (.16 / (np.sqrt((a**2).mean()) + 1e-6)), TOTAL - FIM + G_T)
     add(ding(700, .3), TOTAL-FIM, .14); add(ding(1050, .3), TOTAL-FIM+.12, .14)
     x = np.clip(x, -1, 1)
     with wave.open(path, "wb") as f: f.setnchannels(1); f.setsampwidth(2); f.setframerate(SR); f.writeframes((x*32767).astype(np.int16).tobytes())
@@ -185,10 +209,10 @@ def audio(path):
 if __name__ == "__main__":
     from PIL import Image; import io, time
     if "--folha" in sys.argv:
-        ts = [L["t0"] + (L["t1"]-L["t0"])*.55 for L in F] + [68.5]
+        ts = [L["t0"] + (L["t1"]-L["t0"])*.55 for L in F] + [TOTAL-1.2]
         with Pool(4) as p: im = p.map(frame, [int(t*FPS) for t in ts])
-        S = Image.new("RGB", (9*240, 3*427))
-        for i, b in enumerate(im): S.paste(Image.open(io.BytesIO(b)).convert("RGB").resize((240, 427)), (i % 9*240, i//9*427))
+        S = Image.new("RGB", (10*240, 3*427))
+        for i, b in enumerate(im): S.paste(Image.open(io.BytesIO(b)).convert("RGB").resize((240, 427)), (i % 10*240, i//10*427))
         S.save(sys.argv[2]); print([(L["cena"], round(L["t1"]-L["t0"], 2)) for L in F]); sys.exit()
     audio(f"{D}/mix.wav"); t0 = time.time()
     ff = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "image2pipe", "-framerate", str(FPS), "-c:v", "png", "-i", "-", "-i", f"{D}/mix.wav", "-af", "loudnorm=I=-14:TP=-1.5", "-ar", "44100",
