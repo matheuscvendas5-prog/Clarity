@@ -5,7 +5,7 @@ U='/root/.claude/uploads/0a045871-5149-5750-a7de-99b25789df65/'
 T='/tmp/claude-0/s/048360681891/scratchpad/reel-bruna/'; os.makedirs(T+'q',exist_ok=True)
 # (arquivo, giro, x, y, largura) em 9:16
 J=[('7ff1e395',0,215,480,448),('36d32631',-90,300,0,540),('557eb098',0,250,0,481),('036106d0',0,150,0,710),
-   ('b1f32715',0,345,70,440),('1e0c240a',0,398,60,562),('5acc1870',0,0,60,591),('e67c8b62',-90,330,0,540)]
+   ('b1f32715',0,345,70,440),('1e0c240a',0,398,60,562),('5acc1870',0,0,60,591),('b2893d60',0,222,0,540)]
 Image.open(U+'976ae94a-image.jpg').convert('RGB').crop((100,230,1033,1180)).save(T+'0.jpg',quality=96)
 for k,(f,g,x,y,w) in enumerate(J,1):
     i=Image.open(U+f+'-image.jpg').convert('RGB'); i=i.rotate(g,expand=True) if g else i

@@ -6,7 +6,7 @@ T='/tmp/claude-0/s/048360681891/scratchpad/obrigada/'; os.makedirs(T,exist_ok=Tr
 # (nome original, arquivo, giro, recorte x0,y0,largura; altura = largura*1.25)
 J=[('75774','36d32631',-90,(300,0,768)),('75769','3d9940f5',0,(120,240,640)),('75781','7ff1e395',0,(170,440,640)),
    ('75783','557eb098',0,(150,0,684)),('75777','036106d0',0,(130,330,690)),('75767','b1f32715',0,(215,70,600)),
-   ('75787','1e0c240a',0,(390,110,560)),('75772','5acc1870',0,(20,235,520)),('75768','e67c8b62',-90,(90,0,769)),('75784','382205eb',0,(450,340,450))]
+   ('75787','1e0c240a',0,(390,110,560)),('75772','5acc1870',0,(20,235,520)),('75789','b2893d60',0,(185,135,640)),('75784','382205eb',0,(450,340,450))]
 CSS='''*{box-sizing:border-box;margin:0}body{width:1080px;height:1350px;background:#FFF6EE;color:#2B211C;font-family:Manrope,sans-serif;position:relative;overflow:hidden}
 h1,.t{font-family:"Cormorant Garamond",serif;font-weight:700;letter-spacing:-.01em}img{display:block;object-fit:cover}'''
 FO='<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&family=Manrope:wght@500;600&display=swap" rel="stylesheet">'
