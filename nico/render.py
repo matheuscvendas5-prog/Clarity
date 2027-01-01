@@ -18,7 +18,8 @@ for L in F:
     AUD[L["id"]] = a[a0:a1]; L["off"] = a0 / SR; L["dur"] = (a1 - a0) / SR
 G = F.pop() if F[-1]["cena"] == "fimfala" else None; G_T = .8   # fala por cima da cena final
 need = []
-for L in F: need.append(max((X.MIN[0] if sum(need) < 6 else X.MIN[1]) if X else 2.0, L["dur"] + LEAD + (.06 if X else .12)))
+for L in F: need.append(max((X.MIN[0] if sum(need) < 6 else X.MIN[1]) if X else 2.0, L["dur"] + LEAD + (.06 if X else .12)) + (getattr(X, "EXTRA", {}).get(L["cena"], 0) if X else 0))
+if TOTAL is None: TOTAL = round((sum(need) + FIM)*FPS)/FPS
 rest = TOTAL - FIM - sum(need); room = [max(0, 3.0 - n) if not X or sum(need[:i]) > 11 else 0 for i, n in enumerate(need)]
 print("fala", round(sum(L["dur"] for L in F), 1), "folga", round(rest, 1)) if __name__ == "__main__" else None
 if rest > 0: need = [n + rest * r / sum(room) for n, r in zip(need, room)]
@@ -144,6 +145,9 @@ def txt(t, x, y, s, f="#fff", o=16):
     a = f'x="{x}" y="{y}" font-family="Inter" font-weight="900" font-size="{s}" text-anchor="middle"'
     return f'<text {a} fill="#000" stroke="#000" stroke-width="{o}" stroke-linejoin="round">{t}</text><text {a} fill="{f}">{t}</text>'
 
+import cairocffi
+_cx = cairocffi.Context(cairocffi.ImageSurface(cairocffi.FORMAT_A8, 8, 8)); _cx.select_font_face("Inter", cairocffi.FONT_SLANT_NORMAL, cairocffi.FONT_WEIGHT_BOLD)
+def largura(t, s): _cx.set_font_size(100); return _cx.text_extents(t)[4] * s / 100
 def legenda(L, u):
     """Uma palavra por vez, grande, no centro inferior."""
     a = u - LEAD + L["off"]; cur = None
@@ -151,6 +155,17 @@ def legenda(L, u):
         fim = L["words"][i+1]["s"] if i+1 < len(L["words"]) else w["e"] + .45
         if w["s"] - .03 <= a < fim - .03: cur = (w, a - w["s"])
     if not cur: return ""
+    if X and getattr(X, "GRUPO", 0):    # até 3 palavras na tela, a falada em destaque
+        gr, g = [], []
+        for w in L["words"]:
+            if g and (len(g) == 3 or len(" ".join(y["w"] for y in g + [w])) > 15 or g[-1]["w"][-1] in ".,!?"): gr.append(g); g = []
+            g.append(w)
+        g = next(q for q in gr + [g] if cur[0] in q); lim = lambda t: re.sub(r"[.,…]", "", t).upper(); cor = "#ffe14d" if L["who"] == "nico" else "#7cf0ff"
+        ps = [lim(w["w"]) for w in g]; s = min(118, int(930/largura(" ".join(ps), 1))); esp = largura("A A", s) - 2*largura("A", s); tot = sum(largura(q, s) for q in ps) + esp*(len(ps)-1); px = -tot/2; fundo = frente = ""
+        for w, q in zip(g, ps):
+            lw = largura(q, s); at = f'x="{px+lw/2:.1f}" y="0" font-family="Inter" font-weight="900" font-size="{s}" text-anchor="middle"'; px += lw + esp
+            fundo += f'<text {at} fill="#000" stroke="#000" stroke-width="22" stroke-linejoin="round">{q}</text>'; frente += f'<text {at} fill="{cor if w is cur[0] else "#fff"}">{q}</text>'
+        return f'<g transform="translate(540,1470)">{fundo}{frente}</g>'
     w, d = cur; t = re.sub(r"[.,…]", "", w["w"]).upper(); s = 130 if len(t) <= 9 else 112; z = .85 + .15*ease((d+.03)/.1)
     return f'<g transform="translate(540,1470) scale({z:.3f})">{txt(t, 0, 0, s, "#ffe14d" if L["who"]=="nico" else "#7cf0ff", 22)}</g>'
 
